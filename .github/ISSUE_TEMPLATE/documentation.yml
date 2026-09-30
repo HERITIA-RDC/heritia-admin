@@ -1,0 +1,62 @@
+name: Documentation
+description: Créer, modifier ou améliorer la documentation HERITIA Admin.
+title: "[DOCS] "
+labels:
+  - "type:documentation"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Utilise ce template pour les modifications de documentation du projet.
+
+  - type: dropdown
+    id: document
+    attributes:
+      label: Document concerné
+      options:
+        - README
+        - Admin Platform Specification
+        - Architecture
+        - Access Control
+        - API Integration
+        - GitHub / Workflow
+        - Documentation de feature
+        - Nouveau document
+        - Autre
+    validations:
+      required: true
+
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objectif
+      description: Quel contenu doit être ajouté, corrigé ou clarifié ?
+    validations:
+      required: true
+
+  - type: textarea
+    id: changes
+    attributes:
+      label: Modifications attendues
+      placeholder: |
+        - Ajouter...
+        - Corriger...
+        - Clarifier...
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Références
+      description: Documents, Issues, PR ou décisions d'architecture associées.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vérifications
+      options:
+        - label: Le contenu respecte les décisions architecturales validées.
+          required: true
+        - label: La documentation n'introduit pas de fonctionnalité non validée.
+          required: true

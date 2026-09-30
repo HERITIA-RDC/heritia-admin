@@ -1,0 +1,108 @@
+name: Feature
+description: Proposer ou développer une nouvelle fonctionnalité dans HERITIA Admin.
+title: "[FEATURE] "
+labels:
+  - "type:feature"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cette Issue doit décrire clairement la fonctionnalité, son objectif et son impact dans HERITIA Admin.
+
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objectif
+      description: Quel problème cette fonctionnalité doit-elle résoudre ?
+      placeholder: Décris l'objectif principal de la fonctionnalité.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: portal
+    attributes:
+      label: Portal concerné
+      options:
+        - HERITIA Admin
+        - École
+        - Université
+        - Musée
+        - Parc national
+        - Expert
+        - Global / Shared
+    validations:
+      required: true
+
+  - type: input
+    id: feature
+    attributes:
+      label: Feature / domaine concerné
+      placeholder: museum, verification, users, parks...
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description fonctionnelle
+      description: Explique ce qui doit être développé.
+      placeholder: Décris le comportement attendu.
+    validations:
+      required: true
+
+  - type: textarea
+    id: roles
+    attributes:
+      label: Rôles concernés
+      description: Quels rôles utiliseront cette fonctionnalité ?
+      placeholder: Museum Admin, HERITIA Admin, Historian...
+
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Permissions nécessaires
+      description: Indique les permissions connues ou attendues.
+      placeholder: |
+        museum.objects.read
+        museum.objects.create
+
+  - type: dropdown
+    id: api
+    attributes:
+      label: Dépendance API
+      options:
+        - Aucune pour le moment
+        - API future requise
+        - Endpoint existant
+        - Backend requis avant développement
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d'acceptation
+      description: Décris les conditions permettant de considérer la fonctionnalité comme terminée.
+      placeholder: |
+        - [ ] La page est accessible avec la bonne permission.
+        - [ ] Les états loading/empty/error sont gérés.
+        - [ ] Le responsive est vérifié.
+        - [ ] Le build passe.
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes techniques
+      description: Architecture, fichiers concernés, dépendances ou contraintes particulières.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vérifications
+      options:
+        - label: La fonctionnalité respecte l'architecture Features / Portals.
+          required: true
+        - label: La fonctionnalité ne dépend pas directement de heritia-web.
+          required: true

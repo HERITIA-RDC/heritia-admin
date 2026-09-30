@@ -1,0 +1,117 @@
+name: API Dependency
+description: Documenter une dépendance entre HERITIA Admin et heritia-api.
+title: "[API] "
+labels:
+  - "api-required"
+  - "backend-dependency"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Utilise cette Issue lorsqu'une fonctionnalité frontend dépend d'une capacité qui doit être fournie par `heritia-api`.
+
+        Ce template sert aussi de point de communication avec les développeurs backend.
+
+  - type: input
+    id: feature
+    attributes:
+      label: Feature frontend concernée
+      placeholder: Museum Objects
+    validations:
+      required: true
+
+  - type: dropdown
+    id: portal
+    attributes:
+      label: Portal concerné
+      options:
+        - HERITIA Admin
+        - École
+        - Université
+        - Musée
+        - Parc national
+        - Expert
+        - Global / Shared
+    validations:
+      required: true
+
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin frontend
+      description: Explique ce dont le frontend a besoin pour fonctionner.
+      placeholder: Le frontend doit pouvoir récupérer la liste paginée des objets d'un musée.
+    validations:
+      required: true
+
+  - type: input
+    id: endpoint
+    attributes:
+      label: Endpoint attendu
+      description: Laisser vide s'il n'est pas encore défini.
+      placeholder: /museums/:museumId/objects
+
+  - type: dropdown
+    id: method
+    attributes:
+      label: Méthode HTTP attendue
+      options:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - À définir
+
+  - type: textarea
+    id: request
+    attributes:
+      label: Données envoyées
+      description: Décris le body, query params ou path params attendus si connus.
+
+  - type: textarea
+    id: response
+    attributes:
+      label: Données attendues en réponse
+      description: Décris la structure fonctionnelle attendue, sans imposer un schéma non validé.
+      placeholder: |
+        Liste d'objets avec :
+        - id
+        - title
+        - status
+        - thumbnail
+        - updatedAt
+
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Permissions associées
+      placeholder: |
+        museum.objects.read
+        museum.objects.create
+
+  - type: dropdown
+    id: frontend-status
+    attributes:
+      label: État frontend
+      options:
+        - Non commencé
+        - Mock localStorage
+        - Interface prête
+        - Bloqué en attente API
+        - Intégration en cours
+        - Intégré
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d'acceptation
+      placeholder: |
+        - [ ] Endpoint disponible.
+        - [ ] Permissions vérifiées côté backend.
+        - [ ] Erreurs API documentées.
+        - [ ] Frontend connecté sans modifier son architecture.
+    validations:
+      required: true
