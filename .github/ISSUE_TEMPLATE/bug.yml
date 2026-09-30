@@ -1,0 +1,97 @@
+name: Bug
+description: Signaler un problème ou un comportement inattendu dans HERITIA Admin.
+title: "[BUG] "
+labels:
+  - "type:bug"
+  - "status:triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de fournir suffisamment d'informations pour permettre de reproduire et corriger le problème.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description du problème
+      description: Décris clairement le bug rencontré.
+      placeholder: Explique ce qui ne fonctionne pas.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: portal
+    attributes:
+      label: Portal concerné
+      options:
+        - HERITIA Admin
+        - École
+        - Université
+        - Musée
+        - Parc national
+        - Expert
+        - Global / Shared
+        - Autre
+    validations:
+      required: true
+
+  - type: input
+    id: feature
+    attributes:
+      label: Feature concernée
+      description: Exemple : authentication, museum, parks, users, verification...
+      placeholder: museum
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      description: Liste les étapes exactes qui permettent de reproduire le problème.
+      placeholder: |
+        1. Se connecter avec...
+        2. Aller dans...
+        3. Cliquer sur...
+        4. Observer...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Résultat attendu
+      placeholder: Explique ce qui devrait normalement se produire.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Résultat obtenu
+      placeholder: Explique ce qui se produit actuellement.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, erreurs ou captures
+      description: Ajoute ici les messages d'erreur, captures d'écran ou informations utiles.
+      render: shell
+
+  - type: input
+    id: browser
+    attributes:
+      label: Navigateur / environnement
+      placeholder: Chrome 154, Windows 11
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vérifications
+      options:
+        - label: J'ai vérifié qu'une Issue similaire n'existe pas déjà.
+          required: true
+        - label: Le problème est reproductible.
+          required: false

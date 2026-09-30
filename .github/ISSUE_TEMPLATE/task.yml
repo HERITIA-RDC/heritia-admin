@@ -1,0 +1,86 @@
+name: Task
+description: Créer une tâche technique, de configuration, de refactor ou de maintenance.
+title: "[TASK] "
+labels:
+  - "type:task"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Utilise ce template pour une tâche technique qui n'est pas nécessairement une nouvelle fonctionnalité.
+
+  - type: input
+    id: title
+    attributes:
+      label: Tâche
+      placeholder: Configurer Tailwind CSS
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Explique précisément ce qui doit être fait.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Domaine
+      options:
+        - Architecture
+        - Auth
+        - RBAC
+        - Routing
+        - UI
+        - Storage
+        - API
+        - Testing
+        - Build
+        - Documentation
+        - GitHub
+        - Autre
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Fichiers ou dossiers concernés
+      placeholder: |
+        src/app/router/
+        src/services/storage/
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères de fin
+      placeholder: |
+        - [ ] La configuration est terminée.
+        - [ ] TypeScript passe.
+        - [ ] Lint passe.
+        - [ ] Build passe.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dependency
+    attributes:
+      label: Dépendance
+      options:
+        - Aucune
+        - Frontend
+        - Backend
+        - API
+        - Documentation
+        - Autre
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vérifications
+      options:
+        - label: La tâche ne duplique pas une Issue existante.
+          required: true

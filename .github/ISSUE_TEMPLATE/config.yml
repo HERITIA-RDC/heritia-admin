@@ -1,0 +1,10 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Documentation HERITIA Admin
+    url: https://github.com/
+    about: Consulter la documentation du projet avant de créer une nouvelle Issue.
+
+  - name: HERITIA API
+    url: https://github.com/
+    about: Consulter le repository API pour les dépendances backend.
