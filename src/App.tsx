@@ -1,21 +1,7 @@
-import {
-  cn,
-} from "./shared/utils/cn";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { DesignSystemPage } from "@/app/pages/DesignSystemPage";
+import { Toaster } from "@/shared/components/ui/sonner";
 
 export default function App() {
-  const isActive = true;
-
-  return (
-    <main className="min-h-screen bg-white p-8">
-      <button
-        className={cn(
-          "rounded-lg px-4 py-2 font-medium",
-          "bg-gray-200 text-gray-700",
-          isActive && "bg-green-700 text-white",
-        )}
-      >
-        HERITIA Admin
-      </button>
-    </main>
-  );
+  return <><Routes><Route path="/dev/design-system" element={<DesignSystemPage />} /><Route path="*" element={<Navigate to="/dev/design-system" replace />} /></Routes><Toaster /></>;
 }

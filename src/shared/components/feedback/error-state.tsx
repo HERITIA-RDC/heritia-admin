@@ -1,0 +1,5 @@
+import { AlertTriangle, RotateCcw } from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
+import { cn } from "@/shared/utils/cn";
+interface ErrorStateProps { title?: string; description?: string; onRetry?: () => void; onBack?: () => void; className?: string; }
+export function ErrorState({ title = "Impossible de charger les données", description = "Une erreur est survenue. Réessayez dans quelques instants.", onRetry, onBack, className }: ErrorStateProps) { return <section role="alert" className={cn("flex min-h-56 flex-col items-center justify-center rounded-xl border border-destructive/15 bg-destructive/5 p-6 text-center", className)}><span className="grid size-11 place-items-center rounded-xl bg-destructive/10 text-destructive"><AlertTriangle className="size-5" /></span><h3 className="mt-4 font-semibold">{title}</h3><p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">{description}</p>{onRetry || onBack ? <div className="mt-5 flex gap-2">{onBack ? <Button variant="outline" onClick={onBack}>Retour</Button> : null}{onRetry ? <Button onClick={onRetry}><RotateCcw />Réessayer</Button> : null}</div> : null}</section>; }
