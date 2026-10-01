@@ -558,7 +558,7 @@ export function DesignSystemPage() {
                     </CardHeader>
                     <CardContent>
                       <dl>
-                        <KeyValue label="Workspace" value="museum:kinshasa" />
+                        <KeyValue label="Espace de travail" value="museum:kinshasa" />
                         <KeyValue
                           label="Accès"
                           value={<StatusBadge status="verified" />}

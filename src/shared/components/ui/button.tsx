@@ -22,7 +22,7 @@ import {
 export const buttonVariants = cva(
   [
     "relative inline-flex shrink-0 items-center justify-center gap-2",
-    "rounded-lg font-semibold",
+    "rounded-[10px] font-medium",
     "transition-[background,color,border-color,box-shadow,transform] duration-150",
     "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/25",
     "disabled:pointer-events-none disabled:opacity-45 active:translate-y-px",
@@ -31,11 +31,11 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground shadow-sm hover:bg-[#125c31]",
+        primary: "bg-primary text-primary-foreground shadow-sm hover:bg-[#036b4e]",
         secondary: "bg-secondary text-secondary-foreground hover:bg-[#dcebdd]",
         outline: [
           "border border-border bg-card text-foreground shadow-sm",
-          "hover:border-primary/35 hover:bg-secondary/55",
+          "hover:border-primary/30 hover:bg-secondary/65",
         ],
         ghost: "text-foreground hover:bg-muted",
         destructive: "bg-destructive text-white shadow-sm hover:bg-[#961d14]",

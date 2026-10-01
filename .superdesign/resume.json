@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/admin": {
+      "targetKind": "existing-ui",
+      "projectId": "3fa9e5f8-35c7-431e-ad50-01a8d1c3492b",
+      "baselineDraftId": "3abe37ff-deea-4c2a-a3d5-e5147e3b00f4",
+      "activeDraftId": "3abe37ff-deea-4c2a-a3d5-e5147e3b00f4",
+      "designSystemPath": ".superdesign/design-system.md",
+      "referenceIds": [
+        "6807bdb6-29b3-424b-85c2-73fb0cb35f4e",
+        "brand-heritia-mark"
+      ],
+      "brandAssets": {
+        "logo": {
+          "assetKey": "brand-heritia-mark",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/3fa9e5f8-35c7-431e-ad50-01a8d1c3492b/brand-assets/brand-heritia-mark/logo-Herita2.png",
+          "sourcePath": "src/assets/logos/logo-Herita2.png"
+        }
+      },
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "src/index.css",
+        "src/app/layouts/admin-shell.tsx",
+        "src/features/dashboard/pages/dashboard-page.tsx",
+        "src/shared/components/ui/card.tsx",
+        "src/shared/components/ui/button.tsx",
+        "src/shared/components/navigation/page-header.tsx",
+        "src/shared/components/data-display/stat-card.tsx",
+        "src/shared/components/ui/badge.tsx"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "df6003471de47fb4247cc18d82771970501b1f6f17562dcde18418493391e48a",
+        "src/index.css": "0af76720f438c28bf1f578b051d533a90bf76204611d2a7e4c05abf571303173",
+        "src/app/layouts/admin-shell.tsx": "b4f8aa23aaeae59c55b24dd310bc2c014636602563e227642b0a6a2b2039dc4d",
+        "src/features/dashboard/pages/dashboard-page.tsx": "22962479e17600100fea2d10964349b9183c32e4075b869097e8852aa477be66",
+        "src/shared/components/ui/card.tsx": "d339cee5f7004f7b2c45ffa1fbf62509b775e18f16d9971c3485ea1f289aa09f",
+        "src/shared/components/ui/button.tsx": "3d698c8835c9a1dfb6cd3eb2f3ef80f336cffff2c9ff8e72aa01efadfc4d07c8",
+        "src/shared/components/navigation/page-header.tsx": "c1af8ac1cf339b6b3e2be6efb7a2ac1f6295c97e36eeab374d09ceac232c9b38",
+        "src/shared/components/data-display/stat-card.tsx": "71403ab1e1e0fa47a0c3a3efa0290cfb1b3bccd1a3aeb90d01a6ca140794448b",
+        "src/shared/components/ui/badge.tsx": "f201cfc9d71a69aec84e9cf81eb3426ee9da5c4f197021b94cac866e412a6b38"
+      },
+      "components": [
+        {
+          "name": "AdminShell",
+          "sourcePath": "src/app/layouts/admin-shell.tsx",
+          "logoAssetKey": "brand-heritia-mark"
+        }
+      ],
+      "drafts": {
+        "3abe37ff-deea-4c2a-a3d5-e5147e3b00f4": {
+          "title": "HERITIA Admin — Vue générale",
+          "visualDirection": "institutional emerald dashboard with soft slate surfaces",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-10-01T13:50:00Z"
+    }
+  }
+}
