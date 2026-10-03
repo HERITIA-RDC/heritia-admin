@@ -44,7 +44,7 @@ export function CardSkeleton() {
     <div
       role="status"
       aria-label="Chargement de la carte"
-      className="rounded-xl border bg-card p-5 shadow-[var(--shadow-sm)]"
+      className="rounded-xl border bg-card p-5 shadow-(--shadow-sm)"
     >
       <div className="flex items-start justify-between gap-4">
         <Skeleton className="size-10 rounded-xl" />
@@ -117,7 +117,7 @@ export function ProfileSkeleton() {
     <div
       role="status"
       aria-label="Chargement du profil"
-      className="rounded-xl border bg-card p-5 shadow-[var(--shadow-sm)]"
+      className="rounded-xl border bg-card p-5 shadow-(--shadow-sm)"
     >
       <div className="flex items-center gap-4">
         <Skeleton className="size-14 shrink-0 rounded-full" />
@@ -156,7 +156,7 @@ export function StatsSkeleton() {
         (_, index) => (
           <div
             key={index}
-            className="rounded-xl border bg-card p-4 shadow-[var(--shadow-sm)]"
+            className="rounded-xl border bg-card p-4 shadow-(--shadow-sm)"
           >
             <div className="flex items-center justify-between gap-3">
               <Skeleton className="h-3 w-20" />
