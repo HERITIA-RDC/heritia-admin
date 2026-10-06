@@ -27,12 +27,16 @@ export function LoginPage() {
     const form = new FormData(event.currentTarget);
 
     try {
-      await login({
+      const nextSession = await login({
         email: String(form.get("email") ?? ""),
         password: String(form.get("password") ?? ""),
       });
       const requestedPath = (location.state as { from?: string } | null)?.from;
-      navigate(requestedPath ?? "/admin", { replace: true });
+      navigate(
+        requestedPath
+          ?? getWorkspaceHome(nextSession.user.memberships[0].workspace),
+        { replace: true },
+      );
     } catch (loginError) {
       setError(loginError instanceof Error ? loginError.message : "Connexion impossible.");
     } finally {
@@ -63,14 +67,14 @@ export function LoginPage() {
               <Label htmlFor="email">Adresse e-mail</Label>
               <div className="relative">
                 <Mail className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input id="email" name="email" type="email" className="pl-9" defaultValue="admin@heritia.demo" autoComplete="username" required />
+                <Input id="email" name="email" type="email" className="pl-9" defaultValue="admin@demo.heritia.invalid" autoComplete="username" required />
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Mot de passe</Label>
               <div className="relative">
                 <LockKeyhole className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input id="password" name="password" type={showPassword ? "text" : "password"} className="px-9" defaultValue="heritia-demo" autoComplete="current-password" minLength={6} required aria-describedby={error ? "login-error" : undefined} aria-invalid={Boolean(error)} />
+                <Input id="password" name="password" type={showPassword ? "text" : "password"} className="px-9" defaultValue="HeritiaDemo2026!" autoComplete="current-password" minLength={6} required aria-describedby={error ? "login-error" : undefined} aria-invalid={Boolean(error)} />
                 <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
@@ -82,7 +86,7 @@ export function LoginPage() {
 
           <div className="mt-6 rounded-xl border border-primary/15 bg-secondary/60 p-4 text-sm">
             <p className="font-semibold">Environnement de démonstration</p>
-            <p className="mt-1 leading-6 text-muted-foreground">Les identifiants préremplis ouvrent une session locale. Aucun mot de passe n’est enregistré.</p>
+            <p className="mt-1 leading-6 text-muted-foreground">Les identifiants fictifs de <span className="font-medium">public/cles.json</span> ouvrent une session locale. Aucun mot de passe n’est enregistré dans la session.</p>
           </div>
         </div>
       </section>

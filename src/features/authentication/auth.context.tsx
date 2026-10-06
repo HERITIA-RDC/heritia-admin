@@ -14,7 +14,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const login = useCallback(async (credentials: LoginCredentials) => {
-    setSession(await authService.login(credentials));
+    const nextSession = await authService.login(credentials);
+    setSession(nextSession);
+    return nextSession;
+  }, []);
+
+  const updateProfile = useCallback((name: string, title: string) => {
+    const nextSession = authService.updateProfile(name, title);
+    if (nextSession) setSession(nextSession);
   }, []);
 
   const logout = useCallback(() => {
@@ -52,8 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       switchWorkspace,
+      updateProfile,
     }),
-    [activeMembership, login, logout, session, switchWorkspace],
+    [activeMembership, login, logout, session, switchWorkspace, updateProfile],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

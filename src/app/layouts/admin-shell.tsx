@@ -1,9 +1,11 @@
 import {
+  Archive,
   Bell,
   BookOpen,
   Building2,
   CalendarRange,
   ChevronDown,
+  ClipboardCheck,
   FileCheck2,
   FileText,
   Flag,
@@ -19,11 +21,12 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import heritiaLogo from "@/assets/logos/logo-Herita2.png";
 import { getWorkspaceHome } from "@/app/router/workspace-routing";
 import { useAuth } from "@/features/authentication/use-auth";
+import { notificationService } from "@/services/notifications/notification.service";
 import { ConfirmDialog } from "@/shared/components/overlays/confirm-dialog";
 import { AvatarDisplay } from "@/shared/components/data-display/avatar-display";
 import { Button } from "@/shared/components/ui/button";
@@ -52,6 +55,9 @@ const platformNavigation: readonly NavigationItem[] = [
   { label: "Institutions", path: "/admin/institutions", permission: "institutions.read", icon: Building2 },
   { label: "Vérifications", path: "/admin/verification", permission: "verification.read", icon: FileCheck2, section: "Conformité" },
   { label: "Articles", path: "/admin/articles", permission: "articles.read", icon: FileText },
+  { label: "Contributions", path: "/admin/contributions", permission: "articles.read", icon: FileText },
+  { label: "Validation", path: "/admin/validation", permission: "articles.review", icon: ClipboardCheck },
+  { label: "Archives", path: "/admin/archives", permission: "archives.read", icon: Archive },
   { label: "Musée", path: "/admin/museum", permission: "museum.read", icon: Landmark },
   { label: "Parcs", path: "/admin/parks", permission: "parks.read", icon: Trees },
   { label: "Explorer", path: "/admin/explorer", permission: "explorer.read", icon: Map, section: "Découverte" },
@@ -70,6 +76,19 @@ export function AdminShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!session) return;
+    const workspaceIds = session.user.memberships.map(({ workspace }) => workspace.id);
+    const refresh = () => setUnreadCount(
+      notificationService.listFor(session.user.id, workspaceIds)
+        .filter((item) => !item.read).length,
+    );
+    refresh();
+    window.addEventListener("heritia:notifications-updated", refresh);
+    return () => window.removeEventListener("heritia:notifications-updated", refresh);
+  }, [session]);
 
   const navigation = useMemo(() => {
     if (!activeMembership) return [];
@@ -89,6 +108,7 @@ export function AdminShell() {
       { label: "Patrimoine naturel", path: `${home}/nature`, permission: "parks.read", icon: Trees },
       { label: "Expéditions", path: `${home}/expeditions`, permission: "expeditions.read", icon: BookOpen },
       { label: "Contributions", path: `${home}/contributions`, permission: "articles.read", icon: FileCheck2 },
+      { label: "Archives", path: `${home}/archives`, permission: "archives.read", icon: Archive },
       { label: "Notifications", path: `${home}/notifications`, permission: "notifications.read", icon: Bell },
       { label: "Paramètres", path: `${home}/settings`, permission: "settings.read", icon: Settings },
     ];
@@ -97,6 +117,7 @@ export function AdminShell() {
       { label: "Profil", path: `${home}/profile`, permission: "settings.read", icon: Users },
       { label: "Contributions", path: `${home}/contributions`, permission: "articles.read", icon: FileText },
       { label: "Documents", path: `${home}/documents`, permission: "verification.read", icon: FileCheck2 },
+      { label: "Archives", path: `${home}/archives`, permission: "archives.read", icon: Archive },
       { label: "Notifications", path: `${home}/notifications`, permission: "notifications.read", icon: Bell },
       { label: "Paramètres", path: `${home}/settings`, permission: "settings.read", icon: Settings },
     ];
@@ -164,10 +185,11 @@ export function AdminShell() {
       </nav>
 
       <div className="border-t p-3">
-        <button className={cn("flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", collapsed && "justify-center")} onClick={() => setLogoutOpen(true)}>
-          <AvatarDisplay name={session.user.name} subtitle={collapsed ? undefined : session.user.title} />
-          {!collapsed ? <LogOut className="ml-auto size-4 text-muted-foreground" /> : null}
+        <button className={cn("flex w-full min-w-0 items-center gap-3 rounded-xl p-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", collapsed && "justify-center")} onClick={() => navigate(`${getWorkspaceHome(activeMembership.workspace)}/settings`)} title={collapsed ? `${session.user.name} · ${activeMembership.roles.map(({ name }) => name).join(", ")} · ${activeMembership.workspace.name}` : undefined}>
+          <AvatarDisplay name={session.user.name} subtitle={session.user.title} compact={collapsed} />
+          {!collapsed ? <Settings className="ml-auto size-4 shrink-0 text-muted-foreground" /> : null}
         </button>
+        {!collapsed ? <Button variant="ghost" size="sm" className="mt-1 w-full justify-start text-muted-foreground" onClick={() => setLogoutOpen(true)}><LogOut />Se déconnecter</Button> : null}
       </div>
     </>
   );
@@ -183,7 +205,7 @@ export function AdminShell() {
             <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Déployer la navigation" : "Réduire la navigation"}><PanelLeftClose className={cn(collapsed && "rotate-180")} /></Button>
             <div className="ml-1"><p className="text-sm font-semibold">{activeMembership.workspace.name}</p><p className="hidden text-xs text-muted-foreground sm:block">Données de démonstration · {activeMembership.permissions.length} permissions actives</p></div>
           </div>
-          <Button variant="ghost" size="icon" aria-label="Consulter les notifications" onClick={() => navigate(`${getWorkspaceHome(activeMembership.workspace)}/notifications`)}><Bell /></Button>
+          <Button variant="ghost" size="icon" className="relative" aria-label={`Consulter les notifications · ${unreadCount} non lue${unreadCount === 1 ? "" : "s"}`} onClick={() => navigate(`${getWorkspaceHome(activeMembership.workspace)}/notifications`)}><Bell />{unreadCount ? <span className="absolute top-0 right-0 grid min-h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">{unreadCount > 9 ? "9+" : unreadCount}</span> : null}</Button>
         </header>
         <main className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8"><Outlet /></main>
       </div>

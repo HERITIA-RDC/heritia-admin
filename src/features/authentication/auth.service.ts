@@ -1,4 +1,4 @@
-import { demoUser } from "@/mocks/session.mock";
+import { demoAccounts } from "@/mocks/demo-accounts.mock";
 import { storageService } from "@/services/storage/storage.service";
 import type { AuthSession, LoginCredentials } from "./types";
 
@@ -12,16 +12,18 @@ export const authService = {
   async login(credentials: LoginCredentials) {
     await new Promise((resolve) => window.setTimeout(resolve, 500));
 
-    if (!credentials.email.includes("@") || credentials.password.length < 6) {
-      throw new Error("Vérifiez l’adresse e-mail et le mot de passe saisis.");
+    const normalizedEmail = credentials.email.trim().toLocaleLowerCase("fr");
+    const account = demoAccounts.find(
+      ({ user }) => user.email.toLocaleLowerCase("fr") === normalizedEmail,
+    );
+
+    if (!account || account.password !== credentials.password) {
+      throw new Error("Compte de démonstration ou mot de passe incorrect.");
     }
 
     const session: AuthSession = {
-      user: {
-        ...demoUser,
-        email: credentials.email,
-      },
-      activeWorkspaceId: demoUser.memberships[0].workspace.id,
+      user: account.user,
+      activeWorkspaceId: account.user.memberships[0].workspace.id,
     };
 
     // Le mot de passe n'entre jamais dans l'objet de session persistant.
@@ -31,6 +33,21 @@ export const authService = {
 
   updateSession(session: AuthSession) {
     storageService.write(SESSION_KEY, session);
+  },
+
+  updateProfile(name: string, title: string) {
+    const session = this.getSession();
+    if (!session) return null;
+    const next = {
+      ...session,
+      user: {
+        ...session.user,
+        name,
+        title,
+      },
+    };
+    storageService.write(SESSION_KEY, next);
+    return next;
   },
 
   logout() {

@@ -1,4 +1,4 @@
-import type { DemoUser } from "@/mocks/session.mock";
+import type { DemoUser } from "@/mocks/demo-accounts.mock";
 
 export interface AuthSession {
   user: DemoUser;
