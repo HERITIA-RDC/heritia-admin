@@ -1,6 +1,7 @@
 import { Archive, RotateCcw, Search } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/features/authentication/use-auth";
+import type { WorkflowActor } from "@/features/content-governance/types";
 import { ContributionDetail } from "@/features/contributions/components/contribution-detail";
 import { WorkflowBadge } from "@/features/contributions/components/workflow-badge";
 import type { Contribution } from "@/features/contributions/types";
@@ -41,6 +42,14 @@ export function ArchivesPage() {
     .filter((item) => author === "ALL" || item.contributorName === author)
     .filter((item) => !date || item.updatedAt.slice(0, 10) === date);
   const canRestore = activeMembership.permissions.includes("archives.restore");
+  const actor: WorkflowActor = {
+    userId: session.user.id,
+    name: session.user.name,
+    workspaceId: activeMembership.workspace.id,
+    workspaceName: activeMembership.workspace.name,
+    workspaceType: activeMembership.workspace.type,
+    permissions: activeMembership.permissions,
+  };
 
   return (
     <div className="space-y-6">
@@ -56,9 +65,9 @@ export function ArchivesPage() {
       {filtered.length ? <div className="grid gap-4 xl:grid-cols-2">{filtered.map((item) => <Card key={item.id}><CardContent className="space-y-4 p-5">
         <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold text-primary uppercase">{item.category} · {item.type.replaceAll("_", " ")}</p><h2 className="mt-2 font-semibold">{item.title}</h2></div><WorkflowBadge status={item.status} /></div>
         <dl className="grid gap-3 text-xs sm:grid-cols-2"><div><dt className="text-muted-foreground">Auteur</dt><dd className="mt-1 font-medium">{item.contributorName}</dd></div><div><dt className="text-muted-foreground">Workspace</dt><dd className="mt-1 font-medium">{item.workspaceName}</dd></div><div><dt className="text-muted-foreground">Archivé le</dt><dd className="mt-1 font-medium">{formatDateTime(item.updatedAt)}</dd></div><div><dt className="text-muted-foreground">Statut avant archivage</dt><dd className="mt-1 font-medium">{item.archivedFromStatus ?? "Non renseigné"}</dd></div></dl>
-        <div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => setSelected(item)}>Voir</Button>{canRestore ? <Button size="sm" onClick={() => { contributionService.restore(item.id, session.user.name); setVersion((value) => value + 1); notifySuccess("Contribution restaurée"); }}><RotateCcw />Restaurer</Button> : null}</div>
+        <div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => setSelected(item)}>Voir</Button>{canRestore ? <Button size="sm" onClick={() => { contributionService.restore(item.id, actor); setVersion((value) => value + 1); notifySuccess("Contribution restaurée"); }}><RotateCcw />Restaurer</Button> : null}</div>
       </CardContent></Card>)}</div> : <EmptyState icon={Archive} title="Aucune archive" description="Aucun élément archivé ne correspond aux filtres actuels." />}
-      <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}><DialogContent className="max-h-[94vh] max-w-5xl overflow-y-auto">{selected ? <><DialogHeader><DialogTitle>{selected.title}</DialogTitle><DialogDescription>Copie conservée avec son historique complet.</DialogDescription></DialogHeader><div className="mt-5"><ContributionDetail contribution={selected} /></div></> : null}</DialogContent></Dialog>
+      <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}><DialogContent className="max-h-[94vh] max-w-5xl overflow-x-hidden overflow-y-auto">{selected ? <><DialogHeader><DialogTitle>{selected.title}</DialogTitle><DialogDescription>Copie conservée avec son historique complet.</DialogDescription></DialogHeader><div className="mt-5"><ContributionDetail contribution={selected} /></div></> : null}</DialogContent></Dialog>
     </div>
   );
 }

@@ -74,13 +74,11 @@
 }
 
 html {
-  min-width: 320px;
   scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
@@ -108,14 +106,3 @@ select {
   }
 }
 
-/* Le reflet relie les blocs Skeleton sans ajouter de mouvement agressif. */
-@keyframes heritia-skeleton {
-  0% {
-    transform: translateX(-100%);
-  }
-
-  55%,
-  100% {
-    transform: translateX(100%);
-  }
-}

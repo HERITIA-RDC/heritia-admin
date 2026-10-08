@@ -14,10 +14,12 @@ import {
   LogOut,
   Map,
   Menu,
+  MessageSquare,
   PanelLeftClose,
   Settings,
   ShieldCheck,
   Trees,
+  Trophy,
   Users,
   X,
 } from "lucide-react";
@@ -50,24 +52,27 @@ interface NavigationItem {
 }
 
 const platformNavigation: readonly NavigationItem[] = [
-  { label: "Vue d’ensemble", path: "/admin", permission: "dashboard.read", icon: Gauge, section: "Pilotage" },
-  { label: "Utilisateurs", path: "/admin/users", permission: "users.read", icon: Users },
+  { label: "Overview", path: "/admin", permission: "dashboard.read", icon: Gauge, section: "Operations" },
+  { label: "Governance", path: "/admin/governance", permission: "governance.read", icon: ShieldCheck },
+  { label: "Messages", path: "/admin/messages", permission: "messages.read", icon: MessageSquare },
+  { label: "Users", path: "/admin/users", permission: "users.read", icon: Users },
+  { label: "Players", path: "/admin/players", permission: "players.read", icon: Trophy },
   { label: "Institutions", path: "/admin/institutions", permission: "institutions.read", icon: Building2 },
-  { label: "Vérifications", path: "/admin/verification", permission: "verification.read", icon: FileCheck2, section: "Conformité" },
+  { label: "Verification", path: "/admin/verification", permission: "verification.read", icon: FileCheck2, section: "Compliance" },
   { label: "Articles", path: "/admin/articles", permission: "articles.read", icon: FileText },
   { label: "Contributions", path: "/admin/contributions", permission: "articles.read", icon: FileText },
   { label: "Validation", path: "/admin/validation", permission: "articles.review", icon: ClipboardCheck },
   { label: "Archives", path: "/admin/archives", permission: "archives.read", icon: Archive },
-  { label: "Musée", path: "/admin/museum", permission: "museum.read", icon: Landmark },
-  { label: "Parcs", path: "/admin/parks", permission: "parks.read", icon: Trees },
-  { label: "Explorer", path: "/admin/explorer", permission: "explorer.read", icon: Map, section: "Découverte" },
-  { label: "Chronologie", path: "/admin/chronology", permission: "chronology.read", icon: CalendarRange },
-  { label: "Expéditions", path: "/admin/expeditions", permission: "expeditions.read", icon: BookOpen },
-  { label: "Communautés", path: "/admin/communities", permission: "communities.read", icon: Users },
-  { label: "Modération", path: "/admin/moderation", permission: "moderation.read", icon: Flag },
-  { label: "Notifications", path: "/admin/notifications", permission: "notifications.read", icon: Bell, section: "Système" },
+  { label: "Museum", path: "/admin/museum", permission: "museum.read", icon: Landmark },
+  { label: "Parks", path: "/admin/parks", permission: "parks.read", icon: Trees },
+  { label: "Explorer", path: "/admin/explorer", permission: "explorer.read", icon: Map, section: "Discovery" },
+  { label: "Chronology", path: "/admin/chronology", permission: "chronology.read", icon: CalendarRange },
+  { label: "Expeditions", path: "/admin/expeditions", permission: "expeditions.read", icon: BookOpen },
+  { label: "Communities", path: "/admin/communities", permission: "communities.read", icon: Users },
+  { label: "Moderation", path: "/admin/moderation", permission: "moderation.read", icon: Flag },
+  { label: "Notifications", path: "/admin/notifications", permission: "notifications.read", icon: Bell, section: "System" },
   { label: "Audit", path: "/admin/audit", permission: "audit.read", icon: ShieldCheck },
-  { label: "Paramètres", path: "/admin/settings", permission: "settings.read", icon: Settings },
+  { label: "Settings", path: "/admin/settings", permission: "settings.read", icon: Settings },
 ];
 
 export function AdminShell() {
@@ -99,31 +104,47 @@ export function AdminShell() {
 
     const home = getWorkspaceHome(activeMembership.workspace);
     const commonEntries: NavigationItem[] = [
-      { label: "Vue d’ensemble", path: home, permission: "dashboard.read", icon: Gauge },
-      { label: "Profil", path: `${home}/profile`, permission: "institutions.read", icon: Building2 },
-      { label: "Équipe", path: `${home}/team`, permission: "users.read", icon: Users },
-      { label: "Vérification", path: `${home}/verification`, permission: "verification.read", icon: FileCheck2 },
-      { label: "Contenus", path: `${home}/content`, permission: "articles.read", icon: FileText },
+      { label: "Overview", path: home, permission: "dashboard.read", icon: Gauge },
+      { label: "Profile", path: `${home}/profile`, permission: "institutions.read", icon: Building2 },
+      { label: "Team", path: `${home}/team`, permission: "users.read", icon: Users },
+      { label: "Players", path: `${home}/players`, permission: "players.read", icon: Trophy },
+      { label: "Verification", path: `${home}/verification`, permission: "verification.read", icon: FileCheck2 },
+      { label: "Content", path: `${home}/content`, permission: "articles.read", icon: FileText },
       { label: "Collections", path: `${home}/collections`, permission: "museum.read", icon: Landmark },
-      { label: "Patrimoine naturel", path: `${home}/nature`, permission: "parks.read", icon: Trees },
-      { label: "Expéditions", path: `${home}/expeditions`, permission: "expeditions.read", icon: BookOpen },
+      { label: "Natural heritage", path: `${home}/nature`, permission: "parks.read", icon: Trees },
+      { label: "Expeditions", path: `${home}/expeditions`, permission: "expeditions.read", icon: BookOpen },
       { label: "Contributions", path: `${home}/contributions`, permission: "articles.read", icon: FileCheck2 },
       { label: "Archives", path: `${home}/archives`, permission: "archives.read", icon: Archive },
+      { label: "Messages", path: `${home}/messages`, permission: "messages.read", icon: MessageSquare },
       { label: "Notifications", path: `${home}/notifications`, permission: "notifications.read", icon: Bell },
-      { label: "Paramètres", path: `${home}/settings`, permission: "settings.read", icon: Settings },
+      { label: "Settings", path: `${home}/settings`, permission: "settings.read", icon: Settings },
     ];
     const expertEntries: NavigationItem[] = [
-      { label: "Vue d’ensemble", path: home, permission: "dashboard.read", icon: Gauge },
-      { label: "Profil", path: `${home}/profile`, permission: "settings.read", icon: Users },
+      { label: "Overview", path: home, permission: "dashboard.read", icon: Gauge },
+      { label: "Profile", path: `${home}/profile`, permission: "settings.read", icon: Users },
       { label: "Contributions", path: `${home}/contributions`, permission: "articles.read", icon: FileText },
       { label: "Documents", path: `${home}/documents`, permission: "verification.read", icon: FileCheck2 },
       { label: "Archives", path: `${home}/archives`, permission: "archives.read", icon: Archive },
+      { label: "Messages", path: `${home}/messages`, permission: "messages.read", icon: MessageSquare },
       { label: "Notifications", path: `${home}/notifications`, permission: "notifications.read", icon: Bell },
-      { label: "Paramètres", path: `${home}/settings`, permission: "settings.read", icon: Settings },
+      { label: "Settings", path: `${home}/settings`, permission: "settings.read", icon: Settings },
+    ];
+    const communityEntries: NavigationItem[] = [
+      { label: "Overview", path: home, permission: "dashboard.read", icon: Gauge },
+      { label: "Community", path: `${home}/community`, permission: "communities.read", icon: Users },
+      { label: "Members", path: `${home}/members`, permission: "users.read", icon: Users },
+      { label: "Players", path: `${home}/players`, permission: "players.read", icon: Trophy },
+      { label: "Contributions", path: `${home}/contributions`, permission: "articles.read", icon: FileText },
+      { label: "Expeditions", path: `${home}/expeditions`, permission: "expeditions.read", icon: BookOpen },
+      { label: "Messages", path: `${home}/messages`, permission: "messages.read", icon: MessageSquare },
+      { label: "Notifications", path: `${home}/notifications`, permission: "notifications.read", icon: Bell },
+      { label: "Settings", path: `${home}/settings`, permission: "settings.read", icon: Settings },
     ];
     const entries = activeMembership.workspace.type === "EXPERT"
       ? expertEntries
-      : commonEntries;
+      : activeMembership.workspace.type === "COMMUNITY"
+        ? communityEntries
+        : commonEntries;
     return entries.filter((item) => permissions.includes(item.permission));
   }, [activeMembership]);
 
@@ -144,7 +165,7 @@ export function AdminShell() {
           <img src={heritiaLogo} alt="" className="size-9 shrink-0 object-contain" />
           {!collapsed ? <div className="min-w-0"><p className="font-bold tracking-tight">HERITIA</p><p className="truncate text-[10px] font-semibold tracking-[0.16em] text-primary uppercase">Administration</p></div> : null}
         </div>
-        <button className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Fermer la navigation"><X className="size-5" /></button>
+        <button className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X className="size-5" /></button>
       </div>
 
       <div className="p-3 pb-2">
@@ -156,7 +177,7 @@ export function AdminShell() {
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-72">
-            <DropdownMenuLabel>Changer d’espace de travail</DropdownMenuLabel>
+            <DropdownMenuLabel>Switch workspace</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {session.user.memberships.map(({ workspace }) => (
               <DropdownMenuItem key={workspace.id} onClick={() => selectWorkspace(workspace.id)}>
@@ -168,7 +189,7 @@ export function AdminShell() {
         </DropdownMenu>
       </div>
 
-      <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto px-3 pb-3">
+      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 pb-3">
         <ul className="space-y-1">
           {navigation.map(({ label, path, icon: Icon, section }, index) => (
             <Fragment key={path}>
@@ -189,32 +210,32 @@ export function AdminShell() {
           <AvatarDisplay name={session.user.name} subtitle={session.user.title} compact={collapsed} />
           {!collapsed ? <Settings className="ml-auto size-4 shrink-0 text-muted-foreground" /> : null}
         </button>
-        {!collapsed ? <Button variant="ghost" size="sm" className="mt-1 w-full justify-start text-muted-foreground" onClick={() => setLogoutOpen(true)}><LogOut />Se déconnecter</Button> : null}
+        {!collapsed ? <Button variant="ghost" size="sm" className="mt-1 w-full justify-start text-muted-foreground" onClick={() => setLogoutOpen(true)}><LogOut />Sign out</Button> : null}
       </div>
     </>
   );
 
   return (
     <div className="min-h-screen bg-background">
-      {mobileOpen ? <button className="fixed inset-0 z-40 bg-foreground/35 lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Fermer la navigation" /> : null}
+      {mobileOpen ? <button className="fixed inset-0 z-40 bg-foreground/35 lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation" /> : null}
       <aside className={cn("fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-card transition-transform lg:translate-x-0", mobileOpen ? "translate-x-0" : "-translate-x-full", collapsed && "lg:w-20")}>{sidebar}</aside>
       <div className={cn("transition-[padding] lg:pl-64", collapsed && "lg:pl-20")}>
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-card/95 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Ouvrir la navigation"><Menu /></Button>
-            <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Déployer la navigation" : "Réduire la navigation"}><PanelLeftClose className={cn(collapsed && "rotate-180")} /></Button>
-            <div className="ml-1"><p className="text-sm font-semibold">{activeMembership.workspace.name}</p><p className="hidden text-xs text-muted-foreground sm:block">Données de démonstration · {activeMembership.permissions.length} permissions actives</p></div>
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu /></Button>
+            <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}><PanelLeftClose className={cn(collapsed && "rotate-180")} /></Button>
+            <div className="ml-1"><p className="text-sm font-semibold">{activeMembership.workspace.name}</p><p className="hidden text-xs text-muted-foreground sm:block">Demo data · {activeMembership.permissions.length} active permissions</p></div>
           </div>
-          <Button variant="ghost" size="icon" className="relative" aria-label={`Consulter les notifications · ${unreadCount} non lue${unreadCount === 1 ? "" : "s"}`} onClick={() => navigate(`${getWorkspaceHome(activeMembership.workspace)}/notifications`)}><Bell />{unreadCount ? <span className="absolute top-0 right-0 grid min-h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">{unreadCount > 9 ? "9+" : unreadCount}</span> : null}</Button>
+          <Button variant="ghost" size="icon" className="relative" aria-label={`View notifications · ${unreadCount} unread`} onClick={() => navigate(`${getWorkspaceHome(activeMembership.workspace)}/notifications`)}><Bell />{unreadCount ? <span className="absolute top-0 right-0 grid min-h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">{unreadCount > 9 ? "9+" : unreadCount}</span> : null}</Button>
         </header>
         <main className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8"><Outlet /></main>
       </div>
       <ConfirmDialog
         open={logoutOpen}
         onOpenChange={setLogoutOpen}
-        title="Se déconnecter ?"
-        description="La session locale sera supprimée de cet appareil."
-        confirmLabel="Se déconnecter"
+        title="Sign out?"
+        description="The local session will be removed from this device."
+        confirmLabel="Sign out"
         variant="destructive"
         onConfirm={() => {
           logout();

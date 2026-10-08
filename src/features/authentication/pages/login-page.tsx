@@ -38,7 +38,7 @@ export function LoginPage() {
         { replace: true },
       );
     } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : "Connexion impossible.");
+      setError(loginError instanceof Error ? loginError.message : "Unable to sign in.");
     } finally {
       setLoading(false);
     }
@@ -57,36 +57,36 @@ export function LoginPage() {
           </div>
 
           <div className="mt-12">
-            <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">Espace sécurisé</p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Bienvenue dans HERITIA Admin</h1>
-            <p className="mt-4 text-sm leading-6 text-muted-foreground">Accédez aux outils de gestion, de vérification et de publication autorisés dans vos espaces de travail.</p>
+            <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">Secure workspace</p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Welcome to HERITIA Admin</h1>
+            <p className="mt-4 text-sm leading-6 text-muted-foreground">Access the management, verification, and publishing tools authorized for your workspaces.</p>
           </div>
 
           <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
             <div className="space-y-2">
-              <Label htmlFor="email">Adresse e-mail</Label>
+              <Label htmlFor="email">Email address</Label>
               <div className="relative">
                 <Mail className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <Input id="email" name="email" type="email" className="pl-9" defaultValue="admin@demo.heritia.invalid" autoComplete="username" required />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <LockKeyhole className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <Input id="password" name="password" type={showPassword ? "text" : "password"} className="px-9" defaultValue="HeritiaDemo2026!" autoComplete="current-password" minLength={6} required aria-describedby={error ? "login-error" : undefined} aria-invalid={Boolean(error)} />
-                <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
+                <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={showPassword ? "Hide password" : "Show password"}>
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
             </div>
             {error ? <p id="login-error" role="alert" className="rounded-lg bg-destructive/8 p-3 text-sm text-destructive">{error}</p> : null}
-            <Button type="submit" className="w-full" size="lg" loading={loading} loadingLabel="Connexion…">Se connecter</Button>
+            <Button type="submit" className="w-full" size="lg" loading={loading} loadingLabel="Signing in">Sign in</Button>
           </form>
 
           <div className="mt-6 rounded-xl border border-primary/15 bg-secondary/60 p-4 text-sm">
-            <p className="font-semibold">Environnement de démonstration</p>
-            <p className="mt-1 leading-6 text-muted-foreground">Les identifiants fictifs de <span className="font-medium">public/cles.json</span> ouvrent une session locale. Aucun mot de passe n’est enregistré dans la session.</p>
+            <p className="font-semibold">Demonstration environment</p>
+            <p className="mt-1 leading-6 text-muted-foreground">The demo credentials in <span className="font-medium">public/cles.json</span> open a local session. No password is stored in the session.</p>
           </div>
         </div>
       </section>
@@ -94,13 +94,13 @@ export function LoginPage() {
       <aside className="relative hidden overflow-hidden bg-[#123f27] p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute -top-24 -right-24 size-96 rounded-full border border-white/10" />
         <div className="absolute right-12 bottom-24 size-56 rounded-full border border-white/10" />
-        <p className="relative text-sm font-semibold tracking-[0.16em] text-white/65 uppercase">Mémoire · Connaissance · Transmission</p>
+        <p className="relative text-sm font-semibold tracking-[0.16em] text-white/65 uppercase">Memory · Knowledge · Transmission</p>
         <div className="relative max-w-xl">
           <ShieldCheck className="size-10 text-[#a8d8b8]" />
-          <p className="mt-8 text-4xl font-semibold leading-tight tracking-[-0.04em]">Une plateforme commune pour structurer et préserver la mémoire.</p>
-          <p className="mt-5 max-w-lg text-base leading-7 text-white/70">HERITIA Admin relie les équipes éditoriales, les institutions et les experts autour de workflows traçables.</p>
+          <p className="mt-8 text-4xl font-semibold leading-tight tracking-[-0.04em]">One shared platform to structure and preserve memory.</p>
+          <p className="mt-5 max-w-lg text-base leading-7 text-white/70">HERITIA Admin connects editorial teams, institutions, and experts through traceable workflows.</p>
         </div>
-        <p className="relative text-xs text-white/45">HERITIA · République démocratique du Congo</p>
+        <p className="relative text-xs text-white/45">HERITIA · Democratic Republic of the Congo</p>
       </aside>
     </main>
   );

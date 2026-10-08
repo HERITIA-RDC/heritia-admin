@@ -4,21 +4,45 @@ import type { AuthSession, LoginCredentials } from "./types";
 
 const SESSION_KEY = "session";
 
+function migrateLegacySession(session: AuthSession | null) {
+  if (!session) return null;
+
+  const legacyDemo = session.user.id === "usr-demo-admin"
+    || session.user.email === "admin@heritia.demo";
+  if (!legacyDemo) return session;
+
+  const currentDemo = demoAccounts.find(
+    ({ user }) => user.email === "admin@demo.heritia.invalid",
+  );
+  if (!currentDemo) return session;
+
+  const migrated: AuthSession = {
+    user: currentDemo.user,
+    activeWorkspaceId: currentDemo.user.memberships.some(
+      ({ workspace }) => workspace.id === session.activeWorkspaceId,
+    )
+      ? session.activeWorkspaceId
+      : currentDemo.user.memberships[0].workspace.id,
+  };
+  storageService.write(SESSION_KEY, migrated);
+  return migrated;
+}
+
 export const authService = {
   getSession() {
-    return storageService.read<AuthSession>(SESSION_KEY);
+    return migrateLegacySession(storageService.read<AuthSession>(SESSION_KEY));
   },
 
   async login(credentials: LoginCredentials) {
     await new Promise((resolve) => window.setTimeout(resolve, 500));
 
-    const normalizedEmail = credentials.email.trim().toLocaleLowerCase("fr");
+    const normalizedEmail = credentials.email.trim().toLocaleLowerCase("en");
     const account = demoAccounts.find(
-      ({ user }) => user.email.toLocaleLowerCase("fr") === normalizedEmail,
+      ({ user }) => user.email.toLocaleLowerCase("en") === normalizedEmail,
     );
 
     if (!account || account.password !== credentials.password) {
-      throw new Error("Compte de démonstration ou mot de passe incorrect.");
+      throw new Error("Incorrect demo account or password.");
     }
 
     const session: AuthSession = {

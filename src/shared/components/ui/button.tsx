@@ -31,14 +31,14 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground shadow-sm hover:bg-[#036b4e]",
+        primary: "bg-primary text-primary-foreground hover:bg-[#036b4e]",
         secondary: "bg-secondary text-secondary-foreground hover:bg-[#dcebdd]",
         outline: [
-          "border border-border bg-card text-foreground shadow-sm",
+          "border border-border bg-card text-foreground",
           "hover:border-primary/30 hover:bg-secondary/65",
         ],
         ghost: "text-foreground hover:bg-muted",
-        destructive: "bg-destructive text-white shadow-sm hover:bg-[#961d14]",
+        destructive: "bg-destructive text-white hover:bg-[#961d14]",
         link: "h-auto rounded-none p-0 text-primary underline-offset-4 hover:underline",
       },
       size: {

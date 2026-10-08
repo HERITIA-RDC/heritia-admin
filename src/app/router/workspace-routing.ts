@@ -10,6 +10,8 @@ export function getWorkspaceHome(workspace: WorkspaceSummary) {
       return `/museum/${workspace.id}`;
     case "NATIONAL_PARK":
       return `/park/${workspace.id}`;
+    case "COMMUNITY":
+      return `/community/${workspace.id}`;
     case "EXPERT":
       return "/expert";
     case "HERITIA":

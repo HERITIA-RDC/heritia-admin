@@ -89,6 +89,41 @@ export function ContributionDetail({ contribution }: { contribution: Contributio
         </CardContent>
       </Card>
 
+      <Card className="border-primary/20 bg-secondary/20">
+        <CardHeader><CardTitle>Provenance et responsabilité</CardTitle></CardHeader>
+        <CardContent>
+          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Metadata label="Type de source" value={contribution.provenance.sourceType} />
+            <Metadata label="Source déclarée" value={contribution.provenance.sourceName} />
+            <Metadata label="Auteur" value={contribution.provenance.authorName} />
+            <Metadata label="Créé par" value={contribution.provenance.createdByName} />
+            <Metadata label="Soumis par" value={contribution.provenance.submittedByName ?? "Pas encore soumis"} />
+            <Metadata label="Workspace source" value={contribution.provenance.workspaceName} />
+            {contribution.centralValidation ? (
+              <Metadata
+                label="Validation centrale"
+                value={`${contribution.centralValidation.validatedByName} · ${formatDateTime(contribution.centralValidation.validatedAt)}`}
+              />
+            ) : null}
+            {contribution.officialPublication ? (
+              <>
+                <Metadata
+                  label="Publication officielle"
+                  value={contribution.officialPublication.publisherName}
+                />
+                <Metadata
+                  label="Publié par"
+                  value={`${contribution.officialPublication.publishedByName} · ${formatDateTime(contribution.officialPublication.publishedAt)}`}
+                />
+              </>
+            ) : null}
+          </dl>
+          <p className="mt-4 rounded-xl border border-primary/15 bg-card p-4 text-sm leading-6">
+            La source d’origine reste {contribution.provenance.sourceName}. HERITIA valide et publie officiellement sans remplacer la provenance du contenu.
+          </p>
+        </CardContent>
+      </Card>
+
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>Sources et références</CardTitle></CardHeader>

@@ -14,22 +14,26 @@ import {
   useEffect,
   useState,
 } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/features/authentication/use-auth";
+import type { WorkflowActor } from "@/features/content-governance/types";
 import { ContributionDetail } from "@/features/contributions/components/contribution-detail";
 import { WorkflowBadge } from "@/features/contributions/components/workflow-badge";
 import type {
   Contribution,
   ContributionDraftInput,
+  ContentImpact,
   ContributionType,
+  HeritiaRelationType,
   MediaItem,
   MediaType,
 } from "@/features/contributions/types";
 import { contributionService } from "@/services/contributions/contribution.service";
-import { notificationService } from "@/services/notifications/notification.service";
 import { notifySuccess } from "@/shared/components/feedback/notifications";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { ConfirmDialog } from "@/shared/components/overlays/confirm-dialog";
+import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import {
@@ -60,6 +64,13 @@ const contributionTypes: readonly { value: ContributionType; label: string }[] =
   { value: "EDUCATIONAL_RESOURCE", label: "Ressource pédagogique" },
   { value: "PARK_OBSERVATION", label: "Observation de parc" },
   { value: "HERITAGE_RECORD", label: "Fiche patrimoine" },
+  { value: "STORY", label: "Récit" },
+  { value: "ARCHIVE", label: "Archive" },
+  { value: "NATURAL_HERITAGE", label: "Patrimoine naturel" },
+  { value: "EXPEDITION", label: "Expédition" },
+  { value: "COMMUNITY_CONTRIBUTION", label: "Contribution communautaire" },
+  { value: "EVENT", label: "Événement" },
+  { value: "MULTIMEDIA_REPORT", label: "Reportage multimédia" },
 ];
 
 const defaultTypeByWorkspace = {
@@ -95,9 +106,10 @@ function mediaType(file: File): MediaType {
 
 export function ContributionsPage() {
   const { session, activeMembership } = useAuth();
+  const [searchParams] = useSearchParams();
   const [contributions, setContributions] = useState(contributionService.list());
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("ALL");
+  const [status, setStatus] = useState(searchParams.get("status") ?? "ALL");
   const [type, setType] = useState("ALL");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Contribution | null>(null);
@@ -117,6 +129,14 @@ export function ContributionsPage() {
   const isPlatform = activeMembership.workspace.type === "HERITIA";
   const canCreate = activeMembership.permissions.includes("articles.create");
   const canSubmit = activeMembership.permissions.includes("articles.submit");
+  const actor: WorkflowActor = {
+    userId: session.user.id,
+    name: session.user.name,
+    workspaceId: activeMembership.workspace.id,
+    workspaceName: activeMembership.workspace.name,
+    workspaceType: activeMembership.workspace.type,
+    permissions: activeMembership.permissions,
+  };
   const scoped = isPlatform
     ? contributions
     : contributions.filter((item) => item.workspaceId === activeMembership.workspace.id);
@@ -170,6 +190,8 @@ export function ContributionsPage() {
     const linkUrl = String(form.get("linkUrl") ?? "").trim();
     const input: ContributionDraftInput = {
       title: String(form.get("title") ?? "").trim(),
+      subtitle: String(form.get("subtitle") ?? "").trim(),
+      slug: String(form.get("slug") ?? "").trim(),
       shortDescription: String(form.get("shortDescription") ?? "").trim(),
       fullDescription: String(form.get("fullDescription") ?? "").trim(),
       type: String(form.get("type")) as ContributionType,
@@ -178,6 +200,14 @@ export function ContributionsPage() {
       location: String(form.get("location") ?? "").trim(),
       period: String(form.get("period") ?? "").trim(),
       contentDate: String(form.get("contentDate") ?? ""),
+      language: String(form.get("language") ?? "fr"),
+      impact: String(form.get("impact") ?? "INSTITUTIONAL") as ContentImpact,
+      relations: form.getAll("relations").map(String) as HeritiaRelationType[],
+      quizEnabled: form.get("quizEnabled") === "on",
+      expeditionEnabled: form.get("expeditionEnabled") === "on",
+      permanent: form.get("permanent") === "on",
+      publishAt: String(form.get("publishAt") ?? "") || undefined,
+      expireAt: String(form.get("expireAt") ?? "") || undefined,
       tags: toTags(form.get("tags")),
       references: toLines(form.get("references")),
       sources: toLines(form.get("sources")),
@@ -191,7 +221,7 @@ export function ContributionsPage() {
     };
 
     if (editing) {
-      contributionService.update(editing.id, input, currentSession.user.name);
+      contributionService.update(editing.id, input, actor);
       notifySuccess("Brouillon mis à jour", "Les changements sont enregistrés localement.");
     } else {
       contributionService.create(input, {
@@ -200,6 +230,7 @@ export function ContributionsPage() {
         institution: currentMembership.workspace.name,
         workspaceId: currentMembership.workspace.id,
         workspaceName: currentMembership.workspace.name,
+        workspaceType: currentMembership.workspace.type,
       });
       notifySuccess("Brouillon créé", "Le contenu reste privé jusqu’à sa soumission.");
     }
@@ -212,23 +243,9 @@ export function ContributionsPage() {
     contributionService.transition(
       item.id,
       "SUBMITTED",
-      currentSession.user.name,
+      actor,
       item.status === "REVISION_REQUIRED" ? "Soumis à nouveau" : "Soumis",
     );
-    notificationService.push({
-      targetUserId: "demo-heritia-admin",
-      actor: currentSession.user.name,
-      action: item.status === "REVISION_REQUIRED"
-        ? "a soumis à nouveau"
-        : "a soumis une contribution",
-      resource: item.title,
-      resourceId: item.id,
-      resourcePath: "/admin/validation",
-      workspaceId: item.workspaceId,
-      workspaceName: item.workspaceName,
-      category: "CONTRIBUTION",
-      detail: `${item.type.replaceAll("_", " ")} · ${item.category}`,
-    });
     refreshSelection(item.id);
     notifySuccess("Contribution soumise", "HERITIA Admin peut maintenant l’examiner.");
   }
@@ -313,7 +330,7 @@ export function ContributionsPage() {
       )}
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto">
+        <DialogContent className="max-h-[92vh] max-w-4xl overflow-x-hidden overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? "Modifier la contribution" : "Nouvelle contribution"}</DialogTitle>
             <DialogDescription>Les fichiers restent en mémoire pour la prévisualisation ; seules leurs métadonnées sont conservées localement.</DialogDescription>
@@ -323,7 +340,7 @@ export function ContributionsPage() {
       </Dialog>
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[94vh] max-w-5xl overflow-y-auto">
+        <DialogContent className="max-h-[94vh] max-w-5xl overflow-x-hidden overflow-y-auto">
           {selected ? (
             <>
               <DialogHeader>
@@ -349,7 +366,7 @@ export function ContributionsPage() {
         variant="destructive"
         onConfirm={() => {
           if (!archiveTarget) return;
-          contributionService.archive(archiveTarget.id, session.user.name);
+          contributionService.archive(archiveTarget.id, actor);
           setArchiveTarget(null);
           refreshSelection();
           notifySuccess("Contribution archivée");
@@ -371,43 +388,426 @@ function ContributionForm({ contribution, files, workspaceType, onFiles, onSubmi
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onCancel: () => void;
 }) {
+  const [step, setStep] = useState(0);
+  const steps = [
+    "Informations",
+    "Contenu",
+    "Sources et médias",
+    "Relations HERITIA",
+    "Publication",
+    "Prévisualisation",
+  ] as const;
+  const relations: readonly { value: HeritiaRelationType; label: string }[] = [
+    { value: "EXPLORER", label: "Explorer" },
+    { value: "CHRONOLOGY", label: "Chronologie" },
+    { value: "MUSEUM", label: "Musée" },
+    { value: "PARK", label: "Parc" },
+    { value: "MAP", label: "Carte" },
+    { value: "EXPEDITION", label: "Expéditions" },
+    { value: "QUIZ", label: "Quiz" },
+    { value: "COMMUNITY", label: "Communautés" },
+    { value: "GUARDIAN", label: "Gardien de la Mémoire" },
+    { value: "PASSPORT", label: "Passeport culturel" },
+    { value: "BADGE", label: "Badges" },
+  ];
+
   return (
-    <form className="mt-5 space-y-6" onSubmit={onSubmit}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Titre" htmlFor="contribution-title"><Input id="contribution-title" name="title" defaultValue={contribution?.title} required autoFocus /></Field>
-        <Field label="Type de contenu" htmlFor="contribution-type">
-          <select id="contribution-type" name="type" defaultValue={contribution?.type ?? defaultTypeByWorkspace[workspaceType as keyof typeof defaultTypeByWorkspace]} className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm" required>
-            {contributionTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-          </select>
+    <form className="mt-5 space-y-5" onSubmit={onSubmit}>
+      <div className="rounded-xl border bg-muted/30 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+              Étape {step + 1} / {steps.length}
+            </p>
+            <p className="mt-1 font-semibold">{steps[step]}</p>
+          </div>
+          <span className="text-xs text-muted-foreground">
+            {Math.round(((step + 1) / steps.length) * 100)}%
+          </span>
+        </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-primary transition-[width]"
+            style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+          />
+        </div>
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          {steps.map((label, index) => (
+            <Button
+              key={label}
+              type="button"
+              size="sm"
+              variant={step === index ? "secondary" : "ghost"}
+              onClick={() => setStep(index)}
+            >
+              {index + 1}. {label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <section className={step === 0 ? "space-y-5" : "hidden"}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Titre" htmlFor="contribution-title">
+            <Input
+              id="contribution-title"
+              name="title"
+              defaultValue={contribution?.title}
+              required
+              autoFocus
+            />
+          </Field>
+          <Field label="Sous-titre" htmlFor="contribution-subtitle">
+            <Input
+              id="contribution-subtitle"
+              name="subtitle"
+              defaultValue={contribution?.subtitle}
+            />
+          </Field>
+          <Field label="Slug" htmlFor="contribution-slug">
+            <Input
+              id="contribution-slug"
+              name="slug"
+              defaultValue={contribution?.slug}
+              placeholder="généré à partir du titre si vide"
+            />
+          </Field>
+          <Field label="Type de contenu" htmlFor="contribution-type">
+            <select
+              id="contribution-type"
+              name="type"
+              defaultValue={contribution?.type ?? defaultTypeByWorkspace[workspaceType as keyof typeof defaultTypeByWorkspace]}
+              className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
+              required
+            >
+              {contributionTypes.map((item) => (
+                <option key={item.value} value={item.value}>{item.label}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Catégorie" htmlFor="contribution-category">
+            <Input
+              id="contribution-category"
+              name="category"
+              defaultValue={contribution?.category}
+              required
+            />
+          </Field>
+          <Field label="Sous-catégorie" htmlFor="contribution-subcategory">
+            <Input
+              id="contribution-subcategory"
+              name="subcategory"
+              defaultValue={contribution?.subcategory}
+            />
+          </Field>
+          <Field label="Langue" htmlFor="contribution-language">
+            <select
+              id="contribution-language"
+              name="language"
+              defaultValue={contribution?.language ?? "fr"}
+              className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
+            >
+              <option value="fr">Français</option>
+              <option value="ln">Lingala</option>
+              <option value="sw">Swahili</option>
+              <option value="kg">Kikongo</option>
+              <option value="lua">Tshiluba</option>
+            </select>
+          </Field>
+        </div>
+        <Field label="Description courte" htmlFor="contribution-short">
+          <Textarea
+            id="contribution-short"
+            name="shortDescription"
+            defaultValue={contribution?.shortDescription}
+            required
+            maxLength={280}
+          />
         </Field>
-        <Field label="Catégorie" htmlFor="contribution-category"><Input id="contribution-category" name="category" defaultValue={contribution?.category} required /></Field>
-        <Field label="Sous-catégorie" htmlFor="contribution-subcategory"><Input id="contribution-subcategory" name="subcategory" defaultValue={contribution?.subcategory} /></Field>
-      </div>
-      <Field label="Description courte" htmlFor="contribution-short"><Textarea id="contribution-short" name="shortDescription" defaultValue={contribution?.shortDescription} required maxLength={280} /></Field>
-      <Field label="Description complète" htmlFor="contribution-full"><Textarea id="contribution-full" name="fullDescription" defaultValue={contribution?.fullDescription} className="min-h-36" required /></Field>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Localisation" htmlFor="contribution-location"><Input id="contribution-location" name="location" defaultValue={contribution?.location} /></Field>
-        <Field label="Période" htmlFor="contribution-period"><Input id="contribution-period" name="period" defaultValue={contribution?.period} /></Field>
-        <Field label="Date" htmlFor="contribution-date"><Input id="contribution-date" name="contentDate" type="date" defaultValue={contribution?.contentDate ?? new Date().toISOString().slice(0, 10)} /></Field>
-      </div>
-      <Field label="Tags séparés par des virgules" htmlFor="contribution-tags"><Input id="contribution-tags" name="tags" defaultValue={contribution?.tags.join(", ")} /></Field>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Field label="Sources, une par ligne" htmlFor="contribution-sources"><Textarea id="contribution-sources" name="sources" defaultValue={contribution?.sources.join("\n")} required /></Field>
-        <Field label="Références, une par ligne" htmlFor="contribution-references"><Textarea id="contribution-references" name="references" defaultValue={contribution?.references.join("\n")} /></Field>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Libellé du lien optionnel" htmlFor="contribution-link-label"><Input id="contribution-link-label" name="linkLabel" defaultValue={contribution?.links[0]?.label} /></Field>
-        <Field label="URL externe optionnelle" htmlFor="contribution-link-url"><Input id="contribution-link-url" name="linkUrl" type="url" placeholder="https://…" defaultValue={contribution?.links[0]?.url} /></Field>
-      </div>
-      <Field label="Images, documents, PDF, vidéo ou audio" htmlFor="contribution-media">
-        <Input id="contribution-media" type="file" multiple accept="image/*,audio/*,video/*,.pdf,.doc,.docx" onChange={onFiles} />
-        {files.length ? <ul className="mt-2 space-y-1 text-xs text-muted-foreground">{files.map((file) => <li key={file.id}>{file.name} · {(file.size / 1024).toFixed(0)} Ko</li>)}</ul> : null}
-      </Field>
-      <Field label="Notes internes (jamais publiques automatiquement)" htmlFor="contribution-notes"><Textarea id="contribution-notes" name="internalNotes" defaultValue={contribution?.internalNotes} /></Field>
-      <p className="rounded-xl bg-secondary p-3 text-xs text-secondary-foreground">Enregistré localement. La publication officielle reste réservée à HERITIA Admin après validation.</p>
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={onCancel}>Annuler</Button>
-        <Button type="submit">Enregistrer le brouillon</Button>
+      </section>
+
+      <section className={step === 1 ? "space-y-5" : "hidden"}>
+        <Field label="Description complète" htmlFor="contribution-full">
+          <Textarea
+            id="contribution-full"
+            name="fullDescription"
+            defaultValue={contribution?.fullDescription}
+            className="min-h-44"
+            required
+          />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Localisation" htmlFor="contribution-location">
+            <Input
+              id="contribution-location"
+              name="location"
+              defaultValue={contribution?.location}
+            />
+          </Field>
+          <Field label="Période" htmlFor="contribution-period">
+            <Input
+              id="contribution-period"
+              name="period"
+              defaultValue={contribution?.period}
+            />
+          </Field>
+          <Field label="Date" htmlFor="contribution-date">
+            <Input
+              id="contribution-date"
+              name="contentDate"
+              type="date"
+              defaultValue={contribution?.contentDate ?? new Date().toISOString().slice(0, 10)}
+            />
+          </Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Portée" htmlFor="contribution-impact">
+            <select
+              id="contribution-impact"
+              name="impact"
+              defaultValue={contribution?.impact ?? "INSTITUTIONAL"}
+              className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
+            >
+              <option value="LOCAL">Locale</option>
+              <option value="INSTITUTIONAL">Institutionnelle</option>
+              <option value="REGIONAL">Régionale</option>
+              <option value="NATIONAL">Nationale</option>
+              <option value="GLOBAL">Globale</option>
+            </select>
+          </Field>
+          <Field label="Tags séparés par des virgules" htmlFor="contribution-tags">
+            <Input
+              id="contribution-tags"
+              name="tags"
+              defaultValue={contribution?.tags.join(", ")}
+            />
+          </Field>
+        </div>
+      </section>
+
+      <section className={step === 2 ? "space-y-5" : "hidden"}>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Field label="Sources, une par ligne" htmlFor="contribution-sources">
+            <Textarea
+              id="contribution-sources"
+              name="sources"
+              defaultValue={contribution?.sources.join("\n")}
+              required
+              className="min-h-32"
+            />
+          </Field>
+          <Field label="Références, une par ligne" htmlFor="contribution-references">
+            <Textarea
+              id="contribution-references"
+              name="references"
+              defaultValue={contribution?.references.join("\n")}
+              className="min-h-32"
+            />
+          </Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Libellé du lien" htmlFor="contribution-link-label">
+            <Input
+              id="contribution-link-label"
+              name="linkLabel"
+              defaultValue={contribution?.links[0]?.label}
+            />
+          </Field>
+          <Field label="URL externe" htmlFor="contribution-link-url">
+            <Input
+              id="contribution-link-url"
+              name="linkUrl"
+              type="url"
+              placeholder="https://…"
+              defaultValue={contribution?.links[0]?.url}
+            />
+          </Field>
+        </div>
+        <Field label="Médias et documents" htmlFor="contribution-media">
+          <Input
+            id="contribution-media"
+            type="file"
+            multiple
+            accept="image/*,audio/*,video/*,.pdf,.doc,.docx"
+            onChange={onFiles}
+          />
+          {files.length ? (
+            <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+              {files.map((file) => (
+                <li key={file.id}>
+                  {file.name} · {(file.size / 1024).toFixed(0)} Ko
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </Field>
+      </section>
+
+      <section className={step === 3 ? "space-y-5" : "hidden"}>
+        <div>
+          <p className="text-sm font-semibold">Relations à l’univers HERITIA</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Sélectionnez uniquement les modules réellement concernés.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {relations.map((item) => (
+            <label
+              key={item.value}
+              className="flex items-center gap-3 rounded-xl border p-3 text-sm"
+            >
+              <input
+                type="checkbox"
+                name="relations"
+                value={item.value}
+                defaultChecked={contribution?.relations.includes(item.value)}
+                className="size-4 accent-primary"
+              />
+              {item.label}
+            </label>
+          ))}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex items-start gap-3 rounded-xl border p-4">
+            <input
+              type="checkbox"
+              name="quizEnabled"
+              defaultChecked={contribution?.quizEnabled}
+              className="mt-1 size-4 accent-primary"
+            />
+            <span>
+              <span className="block text-sm font-semibold">Quiz associé</span>
+              <span className="mt-1 block text-xs text-muted-foreground">
+                Prépare la configuration questions, score et récompense.
+              </span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3 rounded-xl border p-4">
+            <input
+              type="checkbox"
+              name="expeditionEnabled"
+              defaultChecked={contribution?.expeditionEnabled}
+              className="mt-1 size-4 accent-primary"
+            />
+            <span>
+              <span className="block text-sm font-semibold">Expédition associée</span>
+              <span className="mt-1 block text-xs text-muted-foreground">
+                Permet de relier ce contenu à un parcours.
+              </span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section className={step === 4 ? "space-y-5" : "hidden"}>
+        <label className="flex items-start gap-3 rounded-xl border p-4">
+          <input
+            type="checkbox"
+            name="permanent"
+            defaultChecked={contribution?.permanent ?? true}
+            className="mt-1 size-4 accent-primary"
+          />
+          <span>
+            <span className="block text-sm font-semibold">Contenu permanent</span>
+            <span className="mt-1 block text-xs text-muted-foreground">
+              Désactivez pour définir une fenêtre de publication.
+            </span>
+          </span>
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Publier à partir de" htmlFor="contribution-publish-at">
+            <Input
+              id="contribution-publish-at"
+              name="publishAt"
+              type="datetime-local"
+              defaultValue={contribution?.publishAt}
+            />
+          </Field>
+          <Field label="Expiration" htmlFor="contribution-expire-at">
+            <Input
+              id="contribution-expire-at"
+              name="expireAt"
+              type="datetime-local"
+              defaultValue={contribution?.expireAt}
+            />
+          </Field>
+        </div>
+        <Field
+          label="Notes internes (jamais publiques automatiquement)"
+          htmlFor="contribution-notes"
+        >
+          <Textarea
+            id="contribution-notes"
+            name="internalNotes"
+            defaultValue={contribution?.internalNotes}
+          />
+        </Field>
+        <div className="rounded-xl border border-primary/20 bg-secondary p-4 text-sm">
+          <p className="font-semibold text-secondary-foreground">
+            Provenance verrouillée par le workspace
+          </p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            Source : {contribution?.provenance.sourceName ?? "workspace actif"}. L’institution ou l’expert produit et soumet ; HERITIA valide et publie officiellement lorsque le workflow l’exige.
+          </p>
+        </div>
+      </section>
+
+      <section className={step === 5 ? "space-y-5" : "hidden"}>
+        <div className="overflow-hidden rounded-2xl border bg-card">
+          <div className="border-b bg-muted/40 p-4">
+            <Badge variant="outline">Prévisualisation HERITIA Web</Badge>
+          </div>
+          <div className="space-y-4 p-6">
+            <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+              {contribution?.category || "Catégorie du contenu"}
+            </p>
+            <h2 className="text-2xl font-semibold">
+              {contribution?.title || "Le titre apparaîtra ici"}
+            </h2>
+            <p className="leading-7 text-muted-foreground">
+              {contribution?.shortDescription || "La description courte donnera un aperçu du contenu avant sa publication."}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="primary">
+                Source : {contribution?.provenance.sourceName ?? "workspace actif"}
+              </Badge>
+              <Badge variant="outline">
+                Publication officielle : HERITIA après validation
+              </Badge>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p className="rounded-xl bg-secondary p-3 text-xs text-secondary-foreground">
+        Enregistré localement. La provenance ne peut pas être saisie librement et la publication officielle reste réservée à HERITIA après validation centrale.
+      </p>
+      <DialogFooter className="flex-row justify-between sm:justify-between">
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Annuler
+          </Button>
+          {step > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setStep((value) => value - 1)}
+            >
+              Précédent
+            </Button>
+          ) : null}
+        </div>
+        <div className="flex gap-2">
+          {step < steps.length - 1 ? (
+            <Button
+              type="button"
+              onClick={() => setStep((value) => value + 1)}
+            >
+              Continuer
+            </Button>
+          ) : null}
+          <Button type="submit">Enregistrer le brouillon</Button>
+        </div>
       </DialogFooter>
     </form>
   );

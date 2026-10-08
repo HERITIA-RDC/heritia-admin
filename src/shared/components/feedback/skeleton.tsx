@@ -27,11 +27,8 @@ export function Skeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "relative overflow-hidden rounded-lg bg-muted",
-        "after:absolute after:inset-0 after:-translate-x-full",
-        "after:bg-linear-to-r after:from-transparent after:via-card/70 after:to-transparent",
-        "after:animate-[heritia-skeleton_1.8s_ease-in-out_infinite]",
-        "motion-reduce:after:animate-none",
+        "relative animate-pulse overflow-hidden rounded-lg bg-muted",
+        "motion-reduce:animate-none",
         className,
       )}
       {...props}
@@ -43,8 +40,8 @@ export function CardSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Chargement de la carte"
-      className="rounded-xl border bg-card p-5 shadow-(--shadow-sm)"
+      aria-label="Loading card"
+      className="rounded-xl border bg-card p-5"
     >
       <div className="flex items-start justify-between gap-4">
         <Skeleton className="size-10 rounded-xl" />
@@ -54,7 +51,7 @@ export function CardSkeleton() {
       <Skeleton className="mt-3 h-3 w-full" />
       <Skeleton className="mt-2 h-3 w-4/5" />
       <span className="sr-only">
-        Chargement en cours
+        Loading
       </span>
     </div>
   );
@@ -89,7 +86,7 @@ export function ListSkeleton({
   return (
     <div
       role="status"
-      aria-label="Chargement de la liste"
+      aria-label="Loading list"
       className={cn(
         "space-y-3",
         className,
@@ -105,7 +102,7 @@ export function ListSkeleton({
         ),
       )}
       <span className="sr-only">
-        Chargement en cours
+        Loading
       </span>
     </div>
   );
@@ -116,8 +113,8 @@ export function ProfileSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Chargement du profil"
-      className="rounded-xl border bg-card p-5 shadow-(--shadow-sm)"
+      aria-label="Loading profile"
+      className="rounded-xl border bg-card p-5"
     >
       <div className="flex items-center gap-4">
         <Skeleton className="size-14 shrink-0 rounded-full" />
@@ -137,7 +134,7 @@ export function ProfileSkeleton() {
         </div>
       </div>
       <span className="sr-only">
-        Chargement en cours
+        Loading
       </span>
     </div>
   );
@@ -148,7 +145,7 @@ export function StatsSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Chargement des statistiques"
+      aria-label="Loading statistics"
       className="grid gap-3 sm:grid-cols-3"
     >
       {Array.from(
@@ -156,7 +153,7 @@ export function StatsSkeleton() {
         (_, index) => (
           <div
             key={index}
-            className="rounded-xl border bg-card p-4 shadow-(--shadow-sm)"
+            className="rounded-xl border bg-card p-4"
           >
             <div className="flex items-center justify-between gap-3">
               <Skeleton className="h-3 w-20" />
@@ -168,8 +165,9 @@ export function StatsSkeleton() {
         ),
       )}
       <span className="sr-only">
-        Chargement en cours
+        Loading
       </span>
     </div>
   );
 }
+

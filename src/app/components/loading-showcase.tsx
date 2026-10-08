@@ -38,12 +38,12 @@ export function LoadingShowcase() {
       {/* Le cadre fixe rend la hauteur occupée par un chargement de page visible. */}
       <PreviewFrame
         title="Page Loader"
-        description="Attente principale lors du chargement d'une vue complète."
+        description="Primary waiting state while a complete view loads."
       >
         <div className="overflow-hidden rounded-lg border bg-background">
           <Loader
             variant="page"
-            label="Préparation de l'espace d'administration"
+            label="Preparing the administration workspace"
             className="min-h-80"
           />
         </div>
@@ -52,19 +52,19 @@ export function LoadingShowcase() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <PreviewFrame
           title="Section Loader"
-          description="État local pour une carte, une liste ou un panneau de données."
+          description="Local state for a card, list, or data panel."
         >
           <div className="rounded-lg border bg-background">
             <Loader
               variant="section"
-              label="Chargement des données"
+              label="Loading data"
             />
           </div>
         </PreviewFrame>
 
         <PreviewFrame
-          title="États compacts"
-          description="Attentes courtes sans rupture de mise en page."
+          title="Compact states"
+          description="Short waits without disrupting the layout."
         >
           <div
             className={cn(
@@ -74,14 +74,14 @@ export function LoadingShowcase() {
           >
             <Loader
               variant="inline"
-              label="Synchronisation en cours"
+              label="Syncing"
             />
             <Button
               loading
-              loadingLabel="Enregistrement..."
+              loadingLabel="Saving..."
               className="min-w-44"
             >
-              Enregistrer
+              Save
             </Button>
           </div>
         </PreviewFrame>
@@ -91,7 +91,7 @@ export function LoadingShowcase() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
         <PreviewFrame
           title="Card & Row Skeletons"
-          description="Blocs unitaires pour les surfaces et les tableaux responsives."
+          description="Reusable blocks for responsive surfaces and tables."
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <CardSkeleton />
@@ -104,7 +104,7 @@ export function LoadingShowcase() {
 
         <PreviewFrame
           title="List Skeleton"
-          description="Liste structurée dont le nombre de lignes reste configurable."
+          description="Structured list with a configurable number of rows."
         >
           <ListSkeleton rows={3} />
         </PreviewFrame>
@@ -118,14 +118,14 @@ export function LoadingShowcase() {
       >
         <PreviewFrame
           title="Profile Skeleton"
-          description="Identité et métadonnées d'un profil en cours de récupération."
+          description="Identity and metadata for a profile being loaded."
         >
           <ProfileSkeleton />
         </PreviewFrame>
 
         <PreviewFrame
           title="Stats Skeleton"
-          description="Indicateurs synthétiques d'un dashboard avant leur résolution."
+          description="Dashboard summary indicators before data resolves."
         >
           <StatsSkeleton />
         </PreviewFrame>

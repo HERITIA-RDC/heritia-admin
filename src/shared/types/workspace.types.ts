@@ -9,6 +9,7 @@ export type WorkspaceType =
   | "UNIVERSITY"
   | "MUSEUM"
   | "NATIONAL_PARK"
+  | "COMMUNITY"
   | "EXPERT";
 
 export interface WorkspaceSummary {

@@ -62,7 +62,7 @@ const markSizes = {
  */
 export function Loader({
   variant = "section",
-  label = "Chargement en cours",
+  label = "Loading",
   showLabel = true,
   className,
 }: LoaderProps) {
@@ -227,7 +227,7 @@ function LoadingMark({
           dimensions.artifact,
           inverse
             ? "border-current/50 bg-current/10"
-            : "border-primary/20 bg-secondary shadow-sm",
+            : "border-primary/20 bg-secondary",
         )}
       >
         <Compass
@@ -243,7 +243,7 @@ function LoadingMark({
         <span
           className={cn(
             "absolute top-0 right-0 inline-flex items-center justify-center",
-            "rounded-full border border-border bg-card shadow-sm",
+            "rounded-full border border-border bg-card",
             dimensions.signature,
           )}
         >
@@ -262,7 +262,7 @@ function LoadingMark({
         <span
           className={cn(
             "absolute top-0 left-1/2 size-1.5 -translate-x-1/2",
-            "rounded-full bg-primary shadow-sm",
+            "rounded-full bg-primary",
           )}
         />
       )}

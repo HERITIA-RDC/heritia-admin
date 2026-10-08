@@ -46,13 +46,13 @@ export const demoUser: DemoUser = {
   id: "usr-demo-admin",
   name: "Amina Kalala",
   email: "admin@heritia.demo",
-  title: "Administratrice de démonstration",
+  title: "Demo administrator",
   memberships: [
     {
       workspace: {
         id: "heritia-platform",
         type: "HERITIA",
-        name: "Administration HERITIA",
+        name: "HERITIA Administration",
         scope: "platform",
       },
       roles: [
@@ -68,13 +68,13 @@ export const demoUser: DemoUser = {
       workspace: {
         id: "museum-kinshasa",
         type: "MUSEUM",
-        name: "Musée partenaire de Kinshasa",
+        name: "Kinshasa Partner Museum",
         scope: "museum:museum-kinshasa",
       },
       roles: [
         {
           id: "museum-curator",
-          name: "Responsable des collections",
+          name: "Collections manager",
           permissions: [
             "dashboard.read",
             "museum.read",
@@ -100,13 +100,13 @@ export const demoUser: DemoUser = {
       workspace: {
         id: "expert-amina-kalala",
         type: "EXPERT",
-        name: "Espace expert — Amina Kalala",
+        name: "Expert workspace — Amina Kalala",
         scope: "user:usr-demo-admin",
       },
       roles: [
         {
           id: "verified-historian",
-          name: "Historienne vérifiée",
+          name: "Verified historian",
           permissions: [
             "dashboard.read",
             "articles.read",
@@ -130,31 +130,32 @@ export const demoUser: DemoUser = {
       workspace: {
         id: "school-lukaya",
         type: "SCHOOL",
-        name: "École pilote de Lukaya",
+        name: "Lukaya Pilot School",
         scope: "school:school-lukaya",
       },
-      roles: [{ id: "school-admin", name: "Admin École", permissions: ["dashboard.read", "institutions.read", "users.read", "verification.read", "articles.read", "articles.create", "expeditions.read", "notifications.read", "settings.read"] }],
+      roles: [{ id: "school-admin", name: "School admin", permissions: ["dashboard.read", "institutions.read", "users.read", "verification.read", "articles.read", "articles.create", "expeditions.read", "notifications.read", "settings.read"] }],
       permissions: ["dashboard.read", "institutions.read", "users.read", "verification.read", "articles.read", "articles.create", "expeditions.read", "notifications.read", "settings.read"],
     },
     {
       workspace: {
         id: "university-kongo",
         type: "UNIVERSITY",
-        name: "Université de démonstration du Kongo",
+        name: "Kongo Demo University",
         scope: "university:university-kongo",
       },
-      roles: [{ id: "university-admin", name: "Admin Université", permissions: ["dashboard.read", "institutions.read", "users.read", "verification.read", "articles.read", "articles.create", "expeditions.read", "notifications.read", "settings.read"] }],
+      roles: [{ id: "university-admin", name: "University admin", permissions: ["dashboard.read", "institutions.read", "users.read", "verification.read", "articles.read", "articles.create", "expeditions.read", "notifications.read", "settings.read"] }],
       permissions: ["dashboard.read", "institutions.read", "users.read", "verification.read", "articles.read", "articles.create", "expeditions.read", "notifications.read", "settings.read"],
     },
     {
       workspace: {
         id: "park-ruki",
         type: "NATIONAL_PARK",
-        name: "Parc pilote de la Ruki",
+        name: "Ruki Pilot Park",
         scope: "national-park:park-ruki",
       },
-      roles: [{ id: "park-admin", name: "Admin Parc National", permissions: ["dashboard.read", "institutions.read", "parks.read", "parks.update", "articles.read", "articles.create", "expeditions.read", "notifications.read", "settings.read"] }],
+      roles: [{ id: "park-admin", name: "National Park Admin", permissions: ["dashboard.read", "institutions.read", "parks.read", "parks.update", "articles.read", "articles.create", "expeditions.read", "notifications.read", "settings.read"] }],
       permissions: ["dashboard.read", "institutions.read", "parks.read", "parks.update", "articles.read", "articles.create", "expeditions.read", "notifications.read", "settings.read"],
     },
   ],
 };
+

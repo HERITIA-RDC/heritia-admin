@@ -6,6 +6,11 @@ export type NotificationCategory =
   | "PUBLICATION"
   | "REJECTION"
   | "VERIFICATION"
+  | "ASSIGNMENT"
+  | "MESSAGE"
+  | "PERMISSION"
+  | "EXPEDITION"
+  | "PLAYER"
   | "WORKSPACE"
   | "SECURITY"
   | "SYSTEM";

@@ -26,6 +26,8 @@ const commonPermissions = [
   "dashboard.read",
   "notifications.read",
   "notifications.update",
+  "messages.read",
+  "messages.create",
   "settings.read",
   "settings.update",
 ] as const satisfies readonly Permission[];
@@ -71,8 +73,15 @@ const platformPermissions = [
   "chronology.update",
   "expeditions.read",
   "expeditions.update",
+  "expeditions.review",
+  "expeditions.approve",
+  "expeditions.publish",
   "communities.read",
   "communities.moderate",
+  "players.read",
+  "governance.read",
+  "assignments.read",
+  "assignments.update",
   "moderation.read",
   "moderation.decide",
   "audit.read",
@@ -86,14 +95,19 @@ const superAdminPermissions = [
   "permissions.read",
   "permissions.update",
   "security.manage",
+  "governance.manage",
+  "assignments.create",
+  "internal-admins.manage",
   "articles.delete",
 ] as const satisfies readonly Permission[];
 
 const institutionPermissions = [
   ...contributorPermissions,
+  "internal-admins.manage",
   "institutions.read",
   "institutions.update",
   "users.read",
+  "players.read",
   "expeditions.read",
   "expeditions.update",
 ] as const satisfies readonly Permission[];
@@ -138,6 +152,20 @@ const teacherPermissions = [
   "education.content.update",
   "education.content.submit",
   "expeditions.read",
+  "players.read",
+] as const satisfies readonly Permission[];
+
+const communityPermissions = [
+  ...contributorPermissions,
+  "internal-admins.manage",
+  "communities.read",
+  "communities.moderate",
+  "users.read",
+  "players.read",
+  "challenges.read",
+  "challenges.create",
+  "expeditions.read",
+  "expeditions.update",
 ] as const satisfies readonly Permission[];
 
 function membership(
@@ -179,7 +207,7 @@ const expertWorkspace = (
 ) => membership(
   `expert-${id}`,
   "EXPERT",
-  `Espace expert · ${name}`,
+  `Expert workspace · ${name}`,
   `user:${id}`,
   roleId,
   roleName,
@@ -187,17 +215,20 @@ const expertWorkspace = (
 );
 
 export const demoAccounts: readonly DemoAccount[] = [
-  account("demo-super-admin", "Safi Démo", "superadmin@demo.heritia.invalid", "HERITIA Super Admin", [membership("heritia-platform", "HERITIA", "Administration HERITIA", "platform", "heritia-super-admin", "HERITIA Super Admin", superAdminPermissions)]),
-  account("demo-heritia-admin", "Amina Démo", "admin@demo.heritia.invalid", "HERITIA Admin · Contenus", [membership("heritia-platform", "HERITIA", "Administration HERITIA", "platform", "heritia-content-admin", "HERITIA Admin", platformPermissions)]),
-  account("demo-school-admin", "Mado École Démo", "ecole@demo.heritia.invalid", "Admin École", [membership("school-lukaya-demo", "SCHOOL", "École Démo de Lukaya", "school:school-lukaya-demo", "school-admin", "Admin École", schoolPermissions)], "PENDING_VERIFICATION"),
-  account("demo-university-admin", "Joël Université Démo", "universite@demo.heritia.invalid", "Admin Université", [membership("university-kongo-demo", "UNIVERSITY", "Université Démo du Kongo", "university:university-kongo-demo", "university-admin", "Admin Université", universityPermissions)]),
-  account("demo-museum-admin", "Kanku Musée Démo", "musee@demo.heritia.invalid", "Admin Musée", [membership("museum-memoire-demo", "MUSEUM", "Musée Démo de la Mémoire", "museum:museum-memoire-demo", "museum-admin", "Admin Musée", museumPermissions)]),
-  account("demo-park-admin", "Lola Parc Démo", "parc@demo.heritia.invalid", "Admin Parc National", [membership("park-ruki-demo", "NATIONAL_PARK", "Parc Démo de la Ruki", "national-park:park-ruki-demo", "park-admin", "Admin Parc National", parkPermissions)]),
-  account("demo-teacher", "Inès Enseignante Démo", "enseignant@demo.heritia.invalid", "Enseignante", [expertWorkspace("demo-teacher", "Inès Enseignante Démo", "teacher", "Enseignante", teacherPermissions)]),
-  account("demo-researcher", "Beni Chercheur Démo", "chercheur@demo.heritia.invalid", "Chercheur", [expertWorkspace("demo-researcher", "Beni Chercheur Démo", "researcher", "Chercheur")]),
-  account("demo-historian-museum", "Merveille Historienne Démo", "historien@demo.heritia.invalid", "Historienne · Admin Musée", [expertWorkspace("demo-historian-museum", "Merveille Historienne Démo", "historian", "Historienne"), membership("museum-horizon-demo", "MUSEUM", "Musée Démo Horizon", "museum:museum-horizon-demo", "museum-admin", "Admin Musée", museumPermissions)]),
-  account("demo-archaeologist", "Tumba Archéologue Démo", "archeologue@demo.heritia.invalid", "Archéologue", [expertWorkspace("demo-archaeologist", "Tumba Archéologue Démo", "archaeologist", "Archéologue")]),
-  account("demo-heritage", "Nadia Patrimoine Démo", "patrimoine@demo.heritia.invalid", "Professionnelle du patrimoine", [expertWorkspace("demo-heritage", "Nadia Patrimoine Démo", "heritage-professional", "Professionnelle du patrimoine")]),
-  account("demo-reading", "Lukusa Lecture Démo", "lecture@demo.heritia.invalid", "Professionnel de la lecture", [expertWorkspace("demo-reading", "Lukusa Lecture Démo", "reading-professional", "Professionnel de la lecture")]),
-  account("demo-history-culture", "Sifa Culture Démo", "culture@demo.heritia.invalid", "Professionnelle histoire et culture", [expertWorkspace("demo-history-culture", "Sifa Culture Démo", "history-culture-professional", "Professionnelle histoire et culture")]),
+  account("demo-super-admin", "Safi Demo", "superadmin@demo.heritia.invalid", "HERITIA Super Admin", [membership("heritia-platform", "HERITIA", "HERITIA Administration", "platform", "heritia-super-admin", "HERITIA Super Admin", superAdminPermissions)]),
+  account("demo-heritia-admin", "Amina Demo", "admin@demo.heritia.invalid", "HERITIA Admin · Content", [membership("heritia-platform", "HERITIA", "HERITIA Administration", "platform", "heritia-content-admin", "HERITIA Admin", platformPermissions)]),
+  account("demo-school-admin", "Mado Demo School", "ecole@demo.heritia.invalid", "School admin", [membership("school-lukaya-demo", "SCHOOL", "Lukaya Demo School", "school:school-lukaya-demo", "school-admin", "School admin", schoolPermissions)], "PENDING_VERIFICATION"),
+  account("demo-university-admin", "Joel Demo University", "universite@demo.heritia.invalid", "University admin", [membership("university-kongo-demo", "UNIVERSITY", "Kongo Demo University", "university:university-kongo-demo", "university-admin", "University admin", universityPermissions)]),
+  account("demo-museum-admin", "Kanku Demo Museum", "musee@demo.heritia.invalid", "Museum admin", [membership("museum-memoire-demo", "MUSEUM", "Demo Memory Museum", "museum:museum-memoire-demo", "museum-admin", "Museum admin", museumPermissions)]),
+  account("demo-park-admin", "Lola Demo Park", "parc@demo.heritia.invalid", "National park admin", [membership("park-ruki-demo", "NATIONAL_PARK", "Ruki Demo Park", "national-park:park-ruki-demo", "park-admin", "National park admin", parkPermissions)]),
+  account("demo-community-admin", "Luzolo Demo Community", "communaute@demo.heritia.invalid", "Community Admin", [membership("community-memory-kinshasa", "COMMUNITY", "Kinshasa Memory Community", "community:community-memory-kinshasa", "community-admin", "Community Admin", communityPermissions)]),
+  account("demo-teacher", "Ines Demo Teacher", "enseignant@demo.heritia.invalid", "Teacher", [expertWorkspace("demo-teacher", "Ines Demo Teacher", "teacher", "Teacher", teacherPermissions)]),
+  account("demo-researcher", "Beni Demo Researcher", "chercheur@demo.heritia.invalid", "Researcher", [expertWorkspace("demo-researcher", "Beni Demo Researcher", "researcher", "Researcher")]),
+  account("demo-historian-museum", "Merveille Demo Historian", "historien@demo.heritia.invalid", "Historian · Museum admin", [expertWorkspace("demo-historian-museum", "Merveille Demo Historian", "historian", "Historian"), membership("museum-horizon-demo", "MUSEUM", "Horizon Demo Museum", "museum:museum-horizon-demo", "museum-admin", "Museum admin", museumPermissions)]),
+  account("demo-archaeologist", "Tumba Demo Archaeologist", "archeologue@demo.heritia.invalid", "Archaeologist", [expertWorkspace("demo-archaeologist", "Tumba Demo Archaeologist", "archaeologist", "Archaeologist")]),
+  account("demo-heritage", "Nadia Demo Heritage", "patrimoine@demo.heritia.invalid", "Heritage professional", [expertWorkspace("demo-heritage", "Nadia Demo Heritage", "heritage-professional", "Heritage professional")]),
+  account("demo-reading", "Lukusa Demo Reading", "lecture@demo.heritia.invalid", "Reading professional", [expertWorkspace("demo-reading", "Lukusa Demo Reading", "reading-professional", "Reading professional")]),
+  account("demo-history-culture", "Sifa Demo Culture", "culture@demo.heritia.invalid", "History and culture professional", [expertWorkspace("demo-history-culture", "Sifa Demo Culture", "history-culture-professional", "History and culture professional")]),
 ];
+
+

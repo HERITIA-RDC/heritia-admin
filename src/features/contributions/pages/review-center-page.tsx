@@ -7,12 +7,13 @@ import {
   XCircle,
 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/features/authentication/use-auth";
+import type { WorkflowActor } from "@/features/content-governance/types";
 import { ContributionDetail } from "@/features/contributions/components/contribution-detail";
 import { WorkflowBadge } from "@/features/contributions/components/workflow-badge";
 import type { Contribution } from "@/features/contributions/types";
 import { contributionService } from "@/services/contributions/contribution.service";
-import { notificationService } from "@/services/notifications/notification.service";
 import { notifySuccess } from "@/shared/components/feedback/notifications";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
 import { PageHeader } from "@/shared/components/navigation/page-header";
@@ -41,6 +42,7 @@ export function ReviewCenterPage() {
   const [selected, setSelected] = useState<Contribution | null>(null);
   const [decision, setDecision] = useState<Decision | null>(null);
   const [query, setQuery] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     const refresh = () => {
@@ -55,10 +57,17 @@ export function ReviewCenterPage() {
   }, []);
 
   if (!session || !activeMembership) return null;
-  const currentSession = session;
   const canReview = activeMembership.permissions.includes("articles.review");
   const canApprove = activeMembership.permissions.includes("articles.approve");
   const canPublish = activeMembership.permissions.includes("articles.publish");
+  const actor: WorkflowActor = {
+    userId: session.user.id,
+    name: session.user.name,
+    workspaceId: activeMembership.workspace.id,
+    workspaceName: activeMembership.workspace.name,
+    workspaceType: activeMembership.workspace.type,
+    permissions: activeMembership.permissions,
+  };
   const reviewableStatuses: readonly ContentWorkflowStatus[] = [
     "SUBMITTED",
     "UNDER_REVIEW",
@@ -67,8 +76,10 @@ export function ReviewCenterPage() {
     "PUBLISHED",
   ];
   const needle = normalizeSearchText(query);
+  const statusFilter = searchParams.get("status") ?? "ALL";
   const filtered = contributions
     .filter((item) => reviewableStatuses.includes(item.status))
+    .filter((item) => statusFilter === "ALL" || item.status === statusFilter)
     .filter((item) => normalizeSearchText(
       `${item.title} ${item.contributorName} ${item.workspaceName} ${item.category}`,
     ).includes(needle));
@@ -80,29 +91,7 @@ export function ReviewCenterPage() {
     comment?: string,
   ) {
     // Chaque décision alimente à la fois la timeline et l'information du contributeur.
-    contributionService.transition(item.id, status, currentSession.user.name, action, comment);
-    notificationService.push({
-      targetUserId: item.contributorId,
-      actor: currentSession.user.name,
-      action: action.toLocaleLowerCase("fr"),
-      resource: item.title,
-      resourceId: item.id,
-      resourcePath: item.workspaceId.startsWith("expert-")
-        ? "/expert/contributions"
-        : `/${item.workspaceId.startsWith("museum-") ? "museum" : item.workspaceId.startsWith("park-") ? "park" : item.workspaceId.startsWith("school-") ? "school" : "university"}/${item.workspaceId}/contributions`,
-      workspaceId: item.workspaceId,
-      workspaceName: item.workspaceName,
-      category: status === "REVISION_REQUIRED"
-        ? "REVISION_REQUIRED"
-        : status === "REJECTED"
-          ? "REJECTION"
-          : status === "APPROVED"
-            ? "APPROVAL"
-            : status === "PUBLISHED"
-              ? "PUBLICATION"
-              : "REVIEW",
-      detail: comment || `Le statut de la contribution est maintenant ${status.replaceAll("_", " ")}.`,
-    });
+    contributionService.transition(item.id, status, actor, action, comment);
     const next = contributionService.get(item.id);
     setContributions(contributionService.list());
     setSelected(next);
@@ -135,9 +124,24 @@ export function ReviewCenterPage() {
       />
       <Card>
         <CardContent className="p-4">
-          <div className="relative">
-            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} className="pl-9" placeholder="Rechercher par contenu, auteur, institution ou catégorie…" aria-label="Rechercher dans la file de validation" />
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
+            <div className="relative">
+              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input value={query} onChange={(event) => setQuery(event.target.value)} className="pl-9" placeholder="Rechercher par contenu, auteur, institution ou catégorie…" aria-label="Rechercher dans la file de validation" />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(event) => setSearchParams(
+                event.target.value === "ALL" ? {} : { status: event.target.value },
+              )}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+              aria-label="Filtrer la file par statut"
+            >
+              <option value="ALL">Tous les statuts</option>
+              {reviewableStatuses.map((item) => (
+                <option key={item} value={item}>{item.replaceAll("_", " ")}</option>
+              ))}
+            </select>
           </div>
         </CardContent>
       </Card>
@@ -178,7 +182,7 @@ export function ReviewCenterPage() {
       ) : <EmptyState icon={FileCheck2} title="File de validation vide" description="Aucune contribution ne correspond à la recherche." />}
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[94vh] max-w-6xl overflow-y-auto">
+        <DialogContent className="max-h-[94vh] max-w-6xl overflow-x-hidden overflow-y-auto">
           {selected ? (
             <>
               <DialogHeader>
