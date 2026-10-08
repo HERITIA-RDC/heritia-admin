@@ -143,11 +143,11 @@ export function ExpeditionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={isPlatform ? "Parcours globaux et validation" : "Parcours du workspace"}
+        eyebrow={isPlatform ? "Parcours globaux et validation" : "Parcours de l’espace"}
         title="Expéditions"
         description={isPlatform
           ? "Créez les expéditions globales HERITIA et validez celles soumises par les institutions ou communautés."
-          : "Concevez, prévisualisez et soumettez vos expéditions. La publication officielle reste centralisée lorsque le workflow l’exige."}
+          : "Concevez, prévisualisez et soumettez vos expéditions. La publication officielle reste centralisée lorsque le circuit l’exige."}
         actions={canCreate ? (
           <Button onClick={() => setBuilderOpen(true)}>
             <Plus />
@@ -247,7 +247,7 @@ export function ExpeditionsPage() {
         <EmptyState
           icon={Compass}
           title="Aucune expédition"
-          description="Aucune expédition n’est disponible dans ce workspace."
+          description="Aucune expédition n’est disponible dans cet espace."
           action={canCreate ? (
             <Button onClick={() => setBuilderOpen(true)}>
               <Plus />
@@ -476,7 +476,7 @@ function ExpeditionDetailsDialog({
                   <CardContent className="space-y-3 text-sm">
                     <Detail label="Source" value={item.provenance.sourceName} />
                     <Detail label="Auteur" value={item.provenance.authorName} />
-                    <Detail label="Workspace" value={item.provenance.workspaceName} />
+                    <Detail label="Espace" value={item.provenance.workspaceName} />
                     <p className="rounded-xl border bg-card p-3 text-xs leading-5 text-muted-foreground">
                       La source produit et soumet. HERITIA assure la validation centrale et la publication officielle.
                     </p>

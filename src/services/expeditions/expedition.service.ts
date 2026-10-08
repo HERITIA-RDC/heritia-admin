@@ -41,6 +41,7 @@ export const expeditionService = {
       organizer: actor.workspaceType === "HERITIA"
         ? "HERITIA"
         : actor.workspaceName,
+      lifecycle: "UPCOMING",
       provenance: {
         sourceType: sourceTypeForWorkspace(actor.workspaceType),
         sourceId: actor.workspaceId,
@@ -84,10 +85,10 @@ export const expeditionService = {
     const current = readAll().find((item) => item.id === id);
     if (!current) return null;
     if (current.provenance.workspaceId !== actor.workspaceId) {
-      throw new Error("Only the source workspace can edit this expedition.");
+      throw new Error("Seul l’espace à l’origine de cette expédition peut la modifier.");
     }
     if (!["DRAFT", "REVISION_REQUIRED"].includes(current.status)) {
-      throw new Error("Only a draft or an expedition requiring revision can be edited.");
+      throw new Error("Seuls un brouillon ou une expédition à réviser peuvent être modifiés.");
     }
     const updated: Expedition = { ...current, ...input, updatedAt: new Date().toISOString() };
     writeAll(readAll().map((item) => item.id === id ? updated : item));
@@ -103,10 +104,10 @@ export const expeditionService = {
     if (!current) return null;
     if (status === "SUBMITTED") {
       if (current.provenance.workspaceId !== actor.workspaceId) {
-        throw new Error("Only the source workspace can submit this expedition.");
+        throw new Error("Seul l’espace source peut soumettre cette expédition.");
       }
     } else if (actor.workspaceType !== "HERITIA") {
-      throw new Error("Validation belongs to HERITIA.");
+      throw new Error("La validation relève de HERITIA.");
     }
     const now = new Date().toISOString();
     let updated: Expedition | null = null;
@@ -145,7 +146,7 @@ export const expeditionService = {
         ? "demo-heritia-admin"
         : result.provenance.authorId,
       actor: actor.name,
-      action: `changed the expedition status to ${status.replaceAll("_", " ").toLocaleLowerCase("en")}`,
+      action: `a modifié le statut de l’expédition : ${status.replaceAll("_", " ").toLocaleLowerCase("fr")}`,
       resource: result.title,
       resourceId: result.id,
       resourcePath: status === "SUBMITTED"
@@ -154,7 +155,7 @@ export const expeditionService = {
       workspaceId: result.provenance.workspaceId,
       workspaceName: result.provenance.workspaceName,
       category: "EXPEDITION",
-      detail: `Source: ${result.provenance.sourceName}`,
+      detail: `Source : ${result.provenance.sourceName}`,
     });
     return result;
   },

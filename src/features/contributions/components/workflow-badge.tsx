@@ -5,14 +5,14 @@ const statusConfig: Record<
   ContentWorkflowStatus,
   { label: string; variant: BadgeProps["variant"] }
 > = {
-  DRAFT: { label: "Draft", variant: "neutral" },
-  SUBMITTED: { label: "Submitted", variant: "info" },
-  UNDER_REVIEW: { label: "Under review", variant: "warning" },
-  APPROVED: { label: "Approved", variant: "success" },
-  PUBLISHED: { label: "Published", variant: "primary" },
-  REVISION_REQUIRED: { label: "Revision required", variant: "warning" },
-  REJECTED: { label: "Rejected", variant: "destructive" },
-  ARCHIVED: { label: "Archived", variant: "outline" },
+  DRAFT: { label: "Brouillon", variant: "neutral" },
+  SUBMITTED: { label: "Soumis", variant: "info" },
+  UNDER_REVIEW: { label: "En examen", variant: "warning" },
+  APPROVED: { label: "Approuvé", variant: "success" },
+  PUBLISHED: { label: "Publié", variant: "primary" },
+  REVISION_REQUIRED: { label: "Révision demandée", variant: "warning" },
+  REJECTED: { label: "Rejeté", variant: "destructive" },
+  ARCHIVED: { label: "Archivé", variant: "outline" },
 };
 
 export function WorkflowBadge({ status }: { status: ContentWorkflowStatus }) {

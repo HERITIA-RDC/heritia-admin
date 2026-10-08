@@ -34,7 +34,7 @@ export function estimatePlayerProgression(player: Player): ProgressionEstimate {
   return {
     percentage,
     activitiesToNextLevel,
-    explanation: "Local estimate based on level progress, quiz results, expeditions, and existing achievements.",
+    explanation: "Estimation locale fondée sur la progression du niveau, les résultats aux quiz, les expéditions et les réussites existantes.",
   };
 }
 

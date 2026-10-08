@@ -203,7 +203,7 @@ export function WorkspaceSettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Compte et workspace"
+        eyebrow="Compte et espace"
         title="Paramètres"
         description="Profil public, équipe interne, préférences et pièces privées sont gouvernés séparément."
       />
@@ -309,7 +309,7 @@ export function WorkspaceSettingsPage() {
                 <CardHeader><CardTitle>Préférences de notifications</CardTitle><CardDescription>Choisissez les événements utiles sans modifier l’historique.</CardDescription></CardHeader>
                 <CardContent className="space-y-4">
                   <Preference id="notification-email" name="notificationEmail" label="Résumé par e-mail" description="Résumé lorsque le service de messagerie sera connecté." checked={initial.notificationEmail} />
-                  <Preference id="notification-workflow" name="notificationWorkflow" label="Workflow des contributions" description="Soumission, révision, approbation, publication et rejet." checked={initial.notificationWorkflow} />
+                  <Preference id="notification-workflow" name="notificationWorkflow" label="Circuit des contributions" description="Soumission, révision, approbation, publication et rejet." checked={initial.notificationWorkflow} />
                   <Preference id="notification-security" name="notificationSecurity" label="Sécurité du compte" description="Sessions et actions sensibles." checked={initial.notificationSecurity} />
                   <SaveButton />
                 </CardContent>
@@ -320,7 +320,7 @@ export function WorkspaceSettingsPage() {
               <Card>
                 <CardHeader><CardTitle>Sécurité</CardTitle><CardDescription>Préparation de l’interface ; aucune sécurité serveur n’est simulée.</CardDescription></CardHeader>
                 <CardContent className="space-y-5">
-                  <div className="rounded-xl border p-4"><p className="font-semibold">Session locale de démonstration</p><p className="mt-1 text-sm text-muted-foreground">L’API gérera tokens, rotation, révocation et authentification forte.</p></div>
+                  <div className="rounded-xl border p-4"><p className="font-semibold">Session locale de démonstration</p><p className="mt-1 text-sm text-muted-foreground">L’API gérera les jetons, leur rotation, leur révocation et l’authentification forte.</p></div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Nouveau mot de passe fictif" id="settings-password"><Input id="settings-password" type="password" minLength={10} placeholder="Non enregistré" /></Field>
                     <Field label="Confirmation" id="settings-password-confirm"><Input id="settings-password-confirm" type="password" minLength={10} placeholder="Non enregistrée" /></Field>
@@ -364,7 +364,7 @@ export function WorkspaceSettingsPage() {
           <form onSubmit={inviteAdmin}>
             <DialogHeader>
               <DialogTitle>Inviter un administrateur interne</DialogTitle>
-              <DialogDescription>Seul un compte HERITIA Web existant peut être invité ; le rôle définit des permissions limitées au workspace.</DialogDescription>
+              <DialogDescription>Seul un compte HERITIA Web existant peut être invité ; le rôle définit des permissions limitées à l’espace.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-5">
               <Field label="Compte existant" id="admin-user">

@@ -82,7 +82,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Compte et workspace" title="Paramètres" description="Les données publiques, préférences et documents privés sont gérés dans des sections distinctes." />
+      <PageHeader eyebrow="Compte et espace" title="Paramètres" description="Les données publiques, préférences et documents privés sont gérés dans des sections distinctes." />
       <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
         <Card className="h-fit"><CardContent className="space-y-1 p-3">{sections.map(([id, label, Icon]) => <Button key={id} variant={section === id ? "secondary" : "ghost"} className="w-full justify-start" onClick={() => setSection(id)}><Icon />{label}</Button>)}</CardContent></Card>
         <form onSubmit={save}>
@@ -100,12 +100,12 @@ export function SettingsPage() {
           </CardContent></Card> : null}
           {section === "notifications" ? <Card><CardHeader><CardTitle>Préférences de notifications</CardTitle><CardDescription>Choisissez les événements utiles sans modifier l’historique existant.</CardDescription></CardHeader><CardContent className="space-y-4">
             <Preference id="notification-email" name="notificationEmail" label="Résumé par e-mail" description="Recevoir un futur résumé lorsque l’API de messagerie sera disponible." checked={initial.notificationEmail} />
-            <Preference id="notification-workflow" name="notificationWorkflow" label="Workflow des contributions" description="Révision, approbation, publication et rejet." checked={initial.notificationWorkflow} />
+            <Preference id="notification-workflow" name="notificationWorkflow" label="Circuit des contributions" description="Révision, approbation, publication et rejet." checked={initial.notificationWorkflow} />
             <Preference id="notification-security" name="notificationSecurity" label="Sécurité du compte" description="Sessions et actions sensibles." checked={initial.notificationSecurity} />
             <SaveButton />
           </CardContent></Card> : null}
           {section === "security" ? <Card><CardHeader><CardTitle>Sécurité</CardTitle><CardDescription>Préparation de l’interface future ; aucune sécurité serveur n’est simulée.</CardDescription></CardHeader><CardContent className="space-y-5">
-            <div className="rounded-xl border p-4"><p className="font-semibold">Session locale de démonstration</p><p className="mt-1 text-sm text-muted-foreground">La session ne contient aucun mot de passe. L’API gérera ultérieurement tokens, rotation et révocation.</p></div>
+            <div className="rounded-xl border p-4"><p className="font-semibold">Session locale de démonstration</p><p className="mt-1 text-sm text-muted-foreground">La session ne contient aucun mot de passe. L’API gérera ultérieurement les jetons, leur rotation et leur révocation.</p></div>
             <div className="grid gap-4 sm:grid-cols-2"><Field label="Nouveau mot de passe fictif" id="settings-password"><Input id="settings-password" type="password" minLength={10} placeholder="Non enregistré" /></Field><Field label="Confirmation" id="settings-password-confirm"><Input id="settings-password-confirm" type="password" minLength={10} placeholder="Non enregistrée" /></Field></div>
             <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={() => notifySuccess("Simulation terminée", "Aucun mot de passe n’a été stocké.")}>Simuler le changement</Button><Button type="button" variant="destructive" onClick={logout}>Se déconnecter</Button></div>
           </CardContent></Card> : null}

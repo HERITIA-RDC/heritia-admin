@@ -1,6 +1,11 @@
 import { Activity, Download, Filter, Search, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/features/authentication/use-auth";
+import {
+  formatActivityMetadata,
+  getActivityActionLabel,
+  getActivityResourceLabel,
+} from "@/features/audit/activity-labels";
 import { activityService } from "@/services/activity/activity.service";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
@@ -52,7 +57,7 @@ export function ActivityAuditPage() {
   function exportCsv() {
     const quote = (value: string) => `"${value.replaceAll('"', '""')}"`;
     const rows = [
-      ["Date", "Action", "Actor", "Resource", "Type", "Workspace", "Metadata"],
+      ["Date", "Action", "Acteur", "Ressource", "Type", "Espace", "Métadonnées"],
       ...filtered.map((item) => [
         item.timestamp,
         item.action,
@@ -75,35 +80,35 @@ export function ActivityAuditPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Traceability and accountability"
-        title="Activity history"
-        description="An actionable record of validations, publications, assignments, permissions, and resource changes."
-        actions={<Button variant="outline" onClick={exportCsv} disabled={!filtered.length}><Download />Export CSV</Button>}
+        eyebrow="Traçabilité et responsabilité"
+        title="Historique d’activité"
+        description="Un registre exploitable des validations, publications, attributions, permissions et modifications de ressources."
+        actions={<Button variant="outline" onClick={exportCsv} disabled={!filtered.length}><Download />Exporter en CSV</Button>}
       />
 
-      <section className="grid gap-3 sm:grid-cols-3" aria-label="Audit summary">
-        <Metric icon={Activity} label="Visible events" value={String(filtered.length)} />
-        <Metric icon={ShieldCheck} label="Distinct actors" value={String(new Set(filtered.map((item) => item.actorId)).size)} />
-        <Metric icon={Filter} label="Workspaces" value={String(new Set(filtered.map((item) => item.workspaceId)).size)} />
+      <section className="grid gap-3 sm:grid-cols-3" aria-label="Synthèse de l’audit">
+        <Metric icon={Activity} label="Événements visibles" value={String(filtered.length)} />
+        <Metric icon={ShieldCheck} label="Acteurs distincts" value={String(new Set(filtered.map((item) => item.actorId)).size)} />
+        <Metric icon={Filter} label="Espaces" value={String(new Set(filtered.map((item) => item.workspaceId)).size)} />
       </section>
 
       <Card>
         <CardHeader>
-          <CardTitle>Filters</CardTitle>
-          <CardDescription>Search by actor, action, resource, or workspace.</CardDescription>
+          <CardTitle>Filtres</CardTitle>
+          <CardDescription>Recherchez par acteur, action, ressource ou espace.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_240px_240px]">
           <label className="relative">
             <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
-            <span className="sr-only">Search history</span>
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} className="pl-9" placeholder="Actor, resource, action…" />
+            <span className="sr-only">Rechercher dans l’historique</span>
+            <Input value={query} onChange={(event) => setQuery(event.target.value)} className="pl-9" placeholder="Acteur, ressource, action…" />
           </label>
-          <select value={action} onChange={(event) => setAction(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm" aria-label="Filter by action">
-            <option value="ALL">All actions</option>
-            {actions.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}
+          <select value={action} onChange={(event) => setAction(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm" aria-label="Filtrer par action">
+            <option value="ALL">Toutes les actions</option>
+            {actions.map((item) => <option key={item} value={item}>{getActivityActionLabel(item)}</option>)}
           </select>
-          <select value={workspace} onChange={(event) => setWorkspace(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm" aria-label="Filter by workspace">
-            <option value="ALL">All workspaces</option>
+          <select value={workspace} onChange={(event) => setWorkspace(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm" aria-label="Filtrer par espace">
+            <option value="ALL">Tous les espaces</option>
             {workspaces.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </CardContent>
@@ -120,11 +125,11 @@ export function ActivityAuditPage() {
                     <p className="mt-1 text-sm font-semibold">{item.actorName}</p>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold">{item.action.replaceAll("_", " ")}</p>
-                    <p className="mt-1 truncate text-sm text-muted-foreground">{item.resourceLabel} · {item.resourceType}</p>
+                    <p className="text-sm font-semibold">{getActivityActionLabel(item.action)}</p>
+                    <p className="mt-1 truncate text-sm text-muted-foreground">{item.resourceLabel} · {getActivityResourceLabel(item.resourceType)}</p>
                     {Object.keys(item.metadata).length ? (
                       <p className="mt-2 break-words text-xs leading-5 text-muted-foreground">
-                        {Object.entries(item.metadata).map(([key, value]) => `${key}: ${value}`).join(" · ")}
+                        {formatActivityMetadata(item.metadata)}
                       </p>
                     ) : null}
                   </div>
@@ -133,7 +138,7 @@ export function ActivityAuditPage() {
               ))}
             </ol>
           ) : (
-            <p className="p-10 text-center text-sm text-muted-foreground">No event matches the current filters.</p>
+            <p className="p-10 text-center text-sm text-muted-foreground">Aucun événement ne correspond aux filtres actuels.</p>
           )}
         </CardContent>
       </Card>

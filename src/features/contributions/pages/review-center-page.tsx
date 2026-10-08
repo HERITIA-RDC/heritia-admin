@@ -152,7 +152,7 @@ export function ReviewCenterPage() {
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="border-b bg-muted/60 text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-5 py-3">Contribution</th><th className="px-5 py-3">Auteur / institution</th><th className="px-5 py-3">Type</th><th className="px-5 py-3">Priorité</th><th className="px-5 py-3">Reviewer</th><th className="px-5 py-3">Statut</th><th className="px-5 py-3 text-right">Action</th>
+                  <th className="px-5 py-3">Contribution</th><th className="px-5 py-3">Auteur / institution</th><th className="px-5 py-3">Type</th><th className="px-5 py-3">Priorité</th><th className="px-5 py-3">Examinateur</th><th className="px-5 py-3">Statut</th><th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y">

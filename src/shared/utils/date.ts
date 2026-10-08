@@ -23,7 +23,7 @@ export function formatDate(
   options: DateFormatterOptions = {},
 ): string {
   const {
-    locale = "en",
+    locale = "fr-FR",
     format = defaultDateFormat,
   } = options;
 
@@ -38,7 +38,7 @@ export function formatDateTime(
   options: DateFormatterOptions = {},
 ): string {
   const {
-    locale = "en",
+    locale = "fr-FR",
     format = defaultDateTimeFormat,
   } = options;
 

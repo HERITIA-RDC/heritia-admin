@@ -4,7 +4,7 @@ import {
   Compass,
   Flame,
   Search,
-  Sparkles,
+  Landmark,
   Target,
   Trophy,
   Users,
@@ -321,7 +321,7 @@ function PlayerDialog({
             <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <IconStat icon={BookOpen} label="Quiz tentés" value={String(player.quizAttempts)} />
               <IconStat icon={Award} label="Badges" value={String(player.badges.length)} />
-              <IconStat icon={Sparkles} label="Musée" value={String(player.museumActivities)} />
+              <IconStat icon={Landmark} label="Musée" value={String(player.museumActivities)} />
               <IconStat icon={Users} label="Communauté" value={String(player.communityActivities)} />
             </CardContent>
           </Card>

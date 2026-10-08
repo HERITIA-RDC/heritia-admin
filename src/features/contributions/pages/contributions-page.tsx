@@ -253,7 +253,7 @@ export function ContributionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={isPlatform ? "Tous les workspaces" : "Production de contenu"}
+        eyebrow={isPlatform ? "Tous les espaces" : "Production de contenu"}
         title="Contributions"
         description={isPlatform
           ? "Consultez toutes les contributions. Les décisions éditoriales restent dans le centre de validation."
@@ -310,7 +310,7 @@ export function ContributionsPage() {
                   <p className="text-sm leading-6 text-muted-foreground">{item.shortDescription}</p>
                   <dl className="grid gap-3 border-y py-3 text-xs sm:grid-cols-2">
                     <div><dt className="text-muted-foreground">Contributeur</dt><dd className="mt-1 font-medium">{item.contributorName}</dd></div>
-                    <div><dt className="text-muted-foreground">Workspace</dt><dd className="mt-1 font-medium">{item.workspaceName}</dd></div>
+                    <div><dt className="text-muted-foreground">Espace</dt><dd className="mt-1 font-medium">{item.workspaceName}</dd></div>
                     <div><dt className="text-muted-foreground">Modifié</dt><dd className="mt-1 font-medium">{formatDateTime(item.updatedAt)}</dd></div>
                     <div><dt className="text-muted-foreground">Pièces jointes</dt><dd className="mt-1 font-medium">{item.media.length}</dd></div>
                   </dl>
@@ -326,7 +326,7 @@ export function ContributionsPage() {
           })}
         </div>
       ) : (
-        <EmptyState icon={FilePlus2} title="Aucune contribution" description="Aucun contenu ne correspond à ces filtres dans le workspace actif." action={canCreate ? <Button onClick={openCreate}><Plus />Créer un brouillon</Button> : undefined} />
+        <EmptyState icon={FilePlus2} title="Aucune contribution" description="Aucun contenu ne correspond à ces filtres dans l’espace actif." action={canCreate ? <Button onClick={openCreate}><Plus />Créer un brouillon</Button> : undefined} />
       )}
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -747,7 +747,7 @@ function ContributionForm({ contribution, files, workspaceType, onFiles, onSubmi
             Provenance verrouillée par le workspace
           </p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            Source : {contribution?.provenance.sourceName ?? "workspace actif"}. L’institution ou l’expert produit et soumet ; HERITIA valide et publie officiellement lorsque le workflow l’exige.
+            Source : {contribution?.provenance.sourceName ?? "espace actif"}. L’institution ou l’expert produit et soumet ; HERITIA valide et publie officiellement lorsque le circuit l’exige.
           </p>
         </div>
       </section>
@@ -769,7 +769,7 @@ function ContributionForm({ contribution, files, workspaceType, onFiles, onSubmi
             </p>
             <div className="flex flex-wrap gap-2">
               <Badge variant="primary">
-                Source : {contribution?.provenance.sourceName ?? "workspace actif"}
+                Source : {contribution?.provenance.sourceName ?? "espace actif"}
               </Badge>
               <Badge variant="outline">
                 Publication officielle : HERITIA après validation

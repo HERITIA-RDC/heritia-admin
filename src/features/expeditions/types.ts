@@ -3,6 +3,7 @@ import type { ContentWorkflowStatus } from "@/shared/types";
 
 export type ExpeditionDifficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 export type ExpeditionMode = "REMOTE" | "PHYSICAL" | "HYBRID";
+export type ExpeditionLifecycle = "UPCOMING" | "IN_PROGRESS" | "COMPLETED";
 
 export interface ExpeditionPrerequisites {
   minimumLevel?: number;
@@ -69,6 +70,7 @@ export interface Expedition {
   registrationEnd: string;
   location: string;
   mode: ExpeditionMode;
+  lifecycle: ExpeditionLifecycle;
   participantLimit: number;
   audience: string;
   prerequisites: ExpeditionPrerequisites;

@@ -75,14 +75,14 @@ export function ContributionDetail({ contribution }: { contribution: Contributio
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Metadata label="Contributeur" value={contribution.contributorName} />
             <Metadata label="Institution" value={contribution.institution} />
-            <Metadata label="Workspace" value={contribution.workspaceName} />
+            <Metadata label="Espace" value={contribution.workspaceName} />
             <Metadata label="Catégorie" value={contribution.category} />
             <Metadata label="Sous-catégorie" value={contribution.subcategory} />
             <Metadata label="Localisation" value={contribution.location} />
             <Metadata label="Période" value={contribution.period} />
             <Metadata label="Date du contenu" value={formatDate(contribution.contentDate)} />
             <Metadata label="Dernière modification" value={formatDateTime(contribution.updatedAt)} />
-            <Metadata label="Reviewer" value={contribution.reviewer ?? "Non assigné"} />
+            <Metadata label="Examinateur" value={contribution.reviewer ?? "Non assigné"} />
             <Metadata label="Priorité" value={contribution.priority} />
             <Metadata label="Tags" value={contribution.tags.join(", ")} />
           </dl>
@@ -98,7 +98,7 @@ export function ContributionDetail({ contribution }: { contribution: Contributio
             <Metadata label="Auteur" value={contribution.provenance.authorName} />
             <Metadata label="Créé par" value={contribution.provenance.createdByName} />
             <Metadata label="Soumis par" value={contribution.provenance.submittedByName ?? "Pas encore soumis"} />
-            <Metadata label="Workspace source" value={contribution.provenance.workspaceName} />
+            <Metadata label="Espace source" value={contribution.provenance.workspaceName} />
             {contribution.centralValidation ? (
               <Metadata
                 label="Validation centrale"
@@ -167,7 +167,7 @@ export function ContributionDetail({ contribution }: { contribution: Contributio
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Historique du workflow</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Historique du circuit de validation</CardTitle></CardHeader>
         <CardContent><WorkflowTimeline events={contribution.history} /></CardContent>
       </Card>
     </div>

@@ -23,19 +23,19 @@ export const VERIFICATION_WORKFLOW_STATUSES = [
 
 // Les libellés sont séparés par workflow afin de préserver leur sens métier.
 export const CONTENT_WORKFLOW_STATUS_LABELS = {
-  DRAFT: "Draft",
-  SUBMITTED: "Submitted",
-  UNDER_REVIEW: "Under review",
-  APPROVED: "Approved",
-  PUBLISHED: "Published",
-  REVISION_REQUIRED: "Revision required",
-  REJECTED: "Rejected",
-  ARCHIVED: "Archived",
+  DRAFT: "Brouillon",
+  SUBMITTED: "Soumis",
+  UNDER_REVIEW: "En cours d’examen",
+  APPROVED: "Approuvé",
+  PUBLISHED: "Publié",
+  REVISION_REQUIRED: "Révision demandée",
+  REJECTED: "Rejeté",
+  ARCHIVED: "Archivé",
 } as const satisfies Record<ContentWorkflowStatus, string>;
 
 export const VERIFICATION_WORKFLOW_STATUS_LABELS = {
-  PENDING_REVIEW: "Pending review",
-  VERIFIED: "Verified",
-  REVISION_REQUIRED: "Revision required",
-  REJECTED: "Rejected",
+  PENDING_REVIEW: "Examen en attente",
+  VERIFIED: "Vérifié",
+  REVISION_REQUIRED: "Révision demandée",
+  REJECTED: "Rejeté",
 } as const satisfies Record<VerificationWorkflowStatus, string>;

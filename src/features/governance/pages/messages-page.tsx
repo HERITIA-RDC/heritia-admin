@@ -65,19 +65,19 @@ export function MessagesPage() {
       priority: String(form.get("priority")) as MessagePriority,
     });
     setComposeOpen(false);
-    notifySuccess("Administrative message sent");
+    notifySuccess("Message administratif envoyé");
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Internal communication"
+        eyebrow="Communication interne"
         title="Messages"
-        description="Administrative messages linked to your workspace and workflows, without real-time chat."
+        description="Messages administratifs liés à votre espace et à ses circuits, sans discussion en temps réel."
         actions={(
           <Button onClick={() => setComposeOpen(true)}>
             <Plus />
-            New message
+            Nouveau message
           </Button>
         )}
       />
@@ -94,7 +94,7 @@ export function MessagesPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-semibold">{item.subject}</p>
                     <Badge variant={item.priority === "URGENT" ? "destructive" : item.priority === "HIGH" ? "warning" : "outline"}>
-                      {item.priority}
+                      {item.priority === "URGENT" ? "Urgente" : item.priority === "HIGH" ? "Haute" : "Normale"}
                     </Badge>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -103,7 +103,7 @@ export function MessagesPage() {
                   <p className="mt-3 text-sm leading-6">{item.body}</p>
                   {item.relatedResource ? (
                     <p className="mt-2 text-xs text-primary">
-                      Resource: {item.relatedResource}
+                      Ressource : {item.relatedResource}
                     </p>
                   ) : null}
                 </div>
@@ -114,21 +114,21 @@ export function MessagesPage() {
       ) : (
         <EmptyState
           icon={Mail}
-          title="No messages"
-          description="Administrative messages will appear here."
+          title="Aucun message"
+          description="Les messages administratifs apparaîtront ici."
         />
       )}
 
       <Dialog open={composeOpen} onOpenChange={setComposeOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>New message</DialogTitle>
+            <DialogTitle>Nouveau message</DialogTitle>
             <DialogDescription>
-              The recipient receives a notification and the message is added to the activity history.
+              Le destinataire reçoit une notification et le message est ajouté à l’historique d’activité.
             </DialogDescription>
           </DialogHeader>
           <form className="mt-5 space-y-4" onSubmit={send}>
-            <Field label="Recipient" id="compose-recipient">
+            <Field label="Destinataire" id="compose-recipient">
               <select
                 id="compose-recipient"
                 name="recipientId"
@@ -142,26 +142,26 @@ export function MessagesPage() {
                 ))}
               </select>
             </Field>
-            <Field label="Subject" id="compose-subject">
+            <Field label="Objet" id="compose-subject">
               <Input id="compose-subject" name="subject" required />
             </Field>
             <Field label="Message" id="compose-body">
               <Textarea id="compose-body" name="body" required minLength={10} />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Priority" id="compose-priority">
+              <Field label="Priorité" id="compose-priority">
                 <select
                   id="compose-priority"
                   name="priority"
                   className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
                   defaultValue="NORMAL"
                 >
-                  <option value="NORMAL">Normal</option>
-                  <option value="HIGH">High</option>
-                  <option value="URGENT">Urgent</option>
+                  <option value="NORMAL">Normale</option>
+                  <option value="HIGH">Haute</option>
+                  <option value="URGENT">Urgente</option>
                 </select>
               </Field>
-              <Field label="Related resource" id="compose-resource">
+              <Field label="Ressource associée" id="compose-resource">
                 <Input id="compose-resource" name="relatedResource" />
               </Field>
             </div>
@@ -171,9 +171,9 @@ export function MessagesPage() {
                 variant="outline"
                 onClick={() => setComposeOpen(false)}
               >
-                Cancel
+                Annuler
               </Button>
-              <Button type="submit"><Send />Send</Button>
+              <Button type="submit"><Send />Envoyer</Button>
             </DialogFooter>
           </form>
         </DialogContent>

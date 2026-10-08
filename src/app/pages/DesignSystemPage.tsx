@@ -15,7 +15,7 @@ import {
   Search,
   Settings2,
   ShieldCheck,
-  Sparkles,
+  Layers3,
   Users,
 } from "lucide-react";
 import {
@@ -228,12 +228,12 @@ export function DesignSystemPage() {
         </div>
         <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
           <Breadcrumb
-            items={[{ label: "Développement" }, { label: "Design System" }]}
+            items={[{ label: "Développement" }, { label: "Système de design" }]}
           />
           <div className="mt-6">
             <PageHeader
-              eyebrow="Fondation UI"
-              title="HERITIA Admin Design System"
+              eyebrow="Fondations visuelles"
+              title="Système de design HERITIA Admin"
               description={
                 "Un catalogue fonctionnel pour valider l’identité, " +
                 "les composants et les comportements partagés avant " +
@@ -290,12 +290,12 @@ export function DesignSystemPage() {
                   <Card>
                     <CardContent className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3">
                       {[
-                        ["Forêt", "bg-primary", "#176B3A"],
-                        ["Fleuve", "bg-info", "#246B93"],
-                        ["Terre", "bg-[#9B652E]", "#9B652E"],
-                        ["Savane", "bg-[#D79A20]", "#D79A20"],
-                        ["Volcan", "bg-destructive", "#B42318"],
-                        ["Surface", "bg-background", "#F7F9F6"],
+                        ["Profondeur", "bg-navy", "#0B3C5D"],
+                        ["Nuit", "bg-midnight", "#191970"],
+                        ["Royal", "bg-royal", "#1E3A8A"],
+                        ["Acier", "bg-steel", "#4682B4"],
+                        ["Ardoise", "bg-slate-blue", "#4A6FA5"],
+                        ["Surface", "bg-background", "#F7F9FC"],
                       ].map(([name, color, hex]) => (
                         <div key={name} className="rounded-lg border p-2">
                           <div className={`h-14 rounded-md border ${color}`} />
@@ -515,7 +515,7 @@ export function DesignSystemPage() {
               <Section
                 id="cards"
                 index="04"
-                title="Cards & affichage de données"
+                title="Cartes et affichage de données"
                 description={
                   "Des surfaces compactes, structurées et adaptées " +
                   "aux outils professionnels."
@@ -539,7 +539,7 @@ export function DesignSystemPage() {
                   <Card
                     className={cn(
                       "transition hover:-translate-y-0.5",
-                      "hover:border-primary/30 hover:shadow-[var(--shadow-md)]",
+                      "hover:border-primary/30 hover:bg-accent/30",
                     )}
                   >
                     <CardHeader>
@@ -594,7 +594,7 @@ export function DesignSystemPage() {
                 id="status"
                 index="05"
                 title="Badges & statuts"
-                description="Les états reprennent fidèlement les workflows documentés."
+                description="Les états reprennent fidèlement les circuits de validation documentés."
               >
                 <Card>
                   <CardContent className="flex flex-wrap gap-2 p-5">
@@ -655,9 +655,9 @@ export function DesignSystemPage() {
               <Section
                 id="overlays"
                 index="08"
-                title="Dialogs, menus & tooltips"
+                title="Fenêtres, menus et infobulles"
                 description={
-                  "Des overlays sobres, accessibles au clavier et " +
+                  "Des panneaux superposés sobres, accessibles au clavier et " +
                   "réservés aux actions utiles."
                 }
               >
@@ -665,7 +665,7 @@ export function DesignSystemPage() {
                   <CardContent className="flex flex-wrap gap-3 p-5">
                     <Dialog>
                       <DialogTrigger asChild>
-                        <Button variant="outline">Ouvrir un dialog</Button>
+                        <Button variant="outline">Ouvrir une fenêtre</Button>
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader>
@@ -790,10 +790,10 @@ export function DesignSystemPage() {
               <Section
                 id="navigation"
                 index="10"
-                title="Navigation & composition"
+                title="Navigation et composition"
                 description={
-                  "Des repères génériques sans préfigurer les sidebars " +
-                  "finales des Portals."
+                  "Des repères génériques sans préfigurer les barres latérales " +
+                  "finales des portails."
                 }
               >
                 <Card>
@@ -811,7 +811,7 @@ export function DesignSystemPage() {
                         [Landmark, "Patrimoine"],
                         [Users, "Utilisateurs"],
                         [ShieldCheck, "Vérifications"],
-                        [Sparkles, "Contributions"],
+                        [Layers3, "Contributions"],
                       ].map(([Icon, label]) => {
                         const ItemIcon = Icon as typeof Landmark;
                         return (
@@ -843,7 +843,7 @@ export function DesignSystemPage() {
               </Section>
             </div>
             <aside className="hidden xl:block">
-              <div className="sticky top-6 rounded-xl border bg-card p-4 shadow-[var(--shadow-sm)]">
+              <div className="sticky top-6 rounded-xl border bg-card p-4">
                 <p className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                   Sections
                 </p>
@@ -852,12 +852,12 @@ export function DesignSystemPage() {
                     ["brand", "Marque"],
                     ["buttons", "Boutons"],
                     ["forms", "Formulaires"],
-                    ["cards", "Cards"],
+                    ["cards", "Cartes"],
                     ["status", "Statuts"],
-                    ["feedback", "Feedback"],
+                    ["feedback", "Retours"],
                     ["empty", "États vides"],
-                    ["overlays", "Overlays"],
-                    ["toasts", "Toasts"],
+                    ["overlays", "Surcouches"],
+                    ["toasts", "Notifications"],
                     ["navigation", "Navigation"],
                   ].map(([href, label]) => (
                     <a

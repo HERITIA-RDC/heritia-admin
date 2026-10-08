@@ -81,6 +81,7 @@ export const governanceService = {
 
     const message: AdministrativeMessage = {
       id: `message-${crypto.randomUUID()}`,
+      threadId: `thread-${crypto.randomUUID()}`,
       senderId: input.authorId,
       senderName: input.authorName,
       recipientIds: [input.assigneeId],
@@ -93,13 +94,15 @@ export const governanceService = {
       priority: input.priority === "URGENT" ? "URGENT" : input.priority === "HIGH" ? "HIGH" : "NORMAL",
       createdAt: now,
       readAtBy: {},
+      importantBy: [],
+      archivedBy: [],
     };
     storageService.write(MESSAGES_KEY, [message, ...messages()]);
 
     notificationService.push({
       targetUserId: input.assigneeId,
       actor: input.authorName,
-      action: "assigned work to you",
+      action: "vous a assigné une tâche",
       resource: input.title,
       resourceId: assignment.id,
       resourcePath: "/admin/governance?view=assignments",
@@ -159,9 +162,8 @@ export const governanceService = {
 
   listMessages(userId: string, workspaceIds: readonly string[]) {
     return messages()
-      .filter((item) => item.senderId === userId
-        || item.recipientIds.includes(userId)
-        || workspaceIds.includes(item.workspaceId))
+      .filter((item) => (item.senderId === userId || item.recipientIds.includes(userId))
+        && workspaceIds.includes(item.workspaceId))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
 
@@ -176,9 +178,13 @@ export const governanceService = {
     workspaceId: string;
     workspaceName: string;
     priority: MessagePriority;
+    threadId?: string;
+    parentMessageId?: string;
   }) {
     const message: AdministrativeMessage = {
       id: `message-${crypto.randomUUID()}`,
+      threadId: input.threadId ?? `thread-${crypto.randomUUID()}`,
+      parentMessageId: input.parentMessageId,
       senderId: input.senderId,
       senderName: input.senderName,
       recipientIds: [input.recipientId],
@@ -191,12 +197,14 @@ export const governanceService = {
       priority: input.priority,
       createdAt: new Date().toISOString(),
       readAtBy: {},
+      importantBy: [],
+      archivedBy: [],
     };
     storageService.write(MESSAGES_KEY, [message, ...messages()]);
     notificationService.push({
       targetUserId: input.recipientId,
       actor: input.senderName,
-      action: "sent you a message",
+      action: "vous a envoyé un message",
       resource: input.subject,
       resourceId: message.id,
       resourcePath: "/admin/governance?view=messages",
@@ -220,6 +228,32 @@ export const governanceService = {
     return message;
   },
 
+  markMessageRead(messageId: string, userId: string) {
+    const now = new Date().toISOString();
+    storageService.write(MESSAGES_KEY, messages().map((item) => item.id === messageId
+      ? { ...item, readAtBy: { ...item.readAtBy, [userId]: now } }
+      : item));
+    emit();
+  },
+
+  toggleMessageImportant(messageId: string, userId: string) {
+    storageService.write(MESSAGES_KEY, messages().map((item) => {
+      if (item.id !== messageId) return item;
+      const current = item.importantBy ?? [];
+      return { ...item, importantBy: current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId] };
+    }));
+    emit();
+  },
+
+  toggleMessageArchived(messageId: string, userId: string) {
+    storageService.write(MESSAGES_KEY, messages().map((item) => {
+      if (item.id !== messageId) return item;
+      const current = item.archivedBy ?? [];
+      return { ...item, archivedBy: current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId] };
+    }));
+    emit();
+  },
+
   listUserUpdateRequests() {
     return [...requests()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
@@ -235,7 +269,7 @@ export const governanceService = {
     notificationService.push({
       targetUserId: "demo-super-admin",
       actor: input.requestedByName,
-      action: "requested a user profile change",
+      action: "a demandé une modification de profil utilisateur",
       resource: input.targetUserName,
       resourceId: request.id,
       resourcePath: "/admin/users?view=requests",
@@ -284,7 +318,7 @@ export const governanceService = {
       notificationService.push({
         targetUserId: item.requestedById,
         actor: reviewer.name,
-        action: approved ? "approved your request" : "rejected your request",
+        action: approved ? "a approuvé votre demande" : "a rejeté votre demande",
         resource: item.targetUserName,
         resourceId: item.id,
         resourcePath: "/admin/users?view=requests",
@@ -348,7 +382,7 @@ export const governanceService = {
     notificationService.push({
       targetUserId: input.userId,
       actor: input.actorName,
-      action: "invited you as a workspace administrator",
+      action: "vous a invité comme administrateur de l’espace",
       resource: input.workspaceName,
       resourceId: admin.id,
       resourcePath: "/settings",

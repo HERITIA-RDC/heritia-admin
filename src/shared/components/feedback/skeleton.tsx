@@ -40,7 +40,7 @@ export function CardSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Loading card"
+      aria-label="Chargement de la carte"
       className="rounded-xl border bg-card p-5"
     >
       <div className="flex items-start justify-between gap-4">
@@ -51,7 +51,7 @@ export function CardSkeleton() {
       <Skeleton className="mt-3 h-3 w-full" />
       <Skeleton className="mt-2 h-3 w-4/5" />
       <span className="sr-only">
-        Loading
+        Chargement
       </span>
     </div>
   );
@@ -86,7 +86,7 @@ export function ListSkeleton({
   return (
     <div
       role="status"
-      aria-label="Loading list"
+      aria-label="Chargement de la liste"
       className={cn(
         "space-y-3",
         className,
@@ -102,7 +102,7 @@ export function ListSkeleton({
         ),
       )}
       <span className="sr-only">
-        Loading
+        Chargement
       </span>
     </div>
   );
@@ -113,7 +113,7 @@ export function ProfileSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Loading profile"
+      aria-label="Chargement du profil"
       className="rounded-xl border bg-card p-5"
     >
       <div className="flex items-center gap-4">
@@ -134,7 +134,7 @@ export function ProfileSkeleton() {
         </div>
       </div>
       <span className="sr-only">
-        Loading
+        Chargement
       </span>
     </div>
   );
@@ -145,7 +145,7 @@ export function StatsSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Loading statistics"
+      aria-label="Chargement des statistiques"
       className="grid gap-3 sm:grid-cols-3"
     >
       {Array.from(
@@ -165,7 +165,7 @@ export function StatsSkeleton() {
         ),
       )}
       <span className="sr-only">
-        Loading
+        Chargement
       </span>
     </div>
   );

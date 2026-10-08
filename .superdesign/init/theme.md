@@ -3,13 +3,14 @@
 ## Compact token summary
 
 - Font: Geist Variable, system sans-serif.
-- Background `#f8fafc`; foreground `#0f172a`; card/popover `#ffffff`.
-- Primary green `#047857`; secondary pale green `#ecfdf5`; success `#059669`.
-- Muted surface `#f1f5f9`; muted text `#64748b`.
-- Warning `#d97706`; info `#0284c7`; destructive `#b42318`.
-- Border `#e2e8f0`; input `#dbe3ec`; focus ring `#059669`.
+- Background `#f7f9fc`; foreground `#0b3c5d`; card/popover `#ffffff`.
+- Primary green `#047857`; secondary pale green `#e9f5ee`; success `#059669`.
+- Muted surface `#eef3f8`; muted text `#4a6fa5`.
+- Blue palette: navy `#0b3c5d`, midnight `#191970`, royal `#1e3a8a`, steel `#4682b4`, slate `#4a6fa5`.
+- Warning `#4a6fa5`; info `#4682b4`; destructive `#b42318` reserved for critical actions.
+- Border `#d7e2ec`; input `#b9cadb`; focus ring `#047857`.
 - Radius base `0.875rem`; controls use 10px, inner rows 12px and cards 16px.
-- Shadows: small `0 1px 2px rgb(15 23 42 / 0.04)`; card `0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.025)`; medium `0 12px 30px rgb(15 23 42 / 0.07)`.
+- Shadows: small `0 1px 2px rgb(15 23 42 / 0.04)`; card `0 1px 2px rgb(11 60 93 / 0.05)`; medium `0 14px 36px rgb(11 60 93 / 0.12)`.
 - Responsive breakpoints follow Tailwind defaults; shell switches at `lg`, dashboard metrics at `sm` and `xl`.
 
 ## Raw source: `src/index.css`
@@ -22,12 +23,13 @@
 :root {
   font-family: "Geist Variable", system-ui, sans-serif;
   color-scheme: light;
-  --background: #f8fafc; --foreground: #0f172a; --card: #ffffff; --card-foreground: #0f172a;
-  --popover: #ffffff; --popover-foreground: #0f172a; --primary: #047857; --primary-foreground: #ffffff;
-  --secondary: #ecfdf5; --secondary-foreground: #065f46; --muted: #f1f5f9; --muted-foreground: #64748b;
-  --accent: #fffbeb; --accent-foreground: #92400e; --destructive: #b42318; --destructive-foreground: #ffffff;
-  --success: #059669; --warning: #d97706; --info: #0284c7; --border: #e2e8f0; --input: #dbe3ec;
-  --ring: #059669; --radius: 0.875rem; --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04); --shadow-md: 0 12px 30px rgb(15 23 42 / 0.07); --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.025);
+  --background: #f7f9fc; --foreground: #0b3c5d; --card: #ffffff; --card-foreground: #0b3c5d;
+  --popover: #ffffff; --popover-foreground: #0b3c5d; --primary: #047857; --primary-foreground: #ffffff;
+  --secondary: #e9f5ee; --secondary-foreground: #065f46; --muted: #eef3f8; --muted-foreground: #4a6fa5;
+  --accent: color-mix(in srgb, #4682b4 14%, white); --accent-foreground: #0b3c5d; --destructive: #b42318; --destructive-foreground: #ffffff;
+  --success: #059669; --warning: #4a6fa5; --info: #4682b4; --navy: #0b3c5d; --midnight: #191970;
+  --royal: #1e3a8a; --steel: #4682b4; --slate-blue: #4a6fa5; --border: #d7e2ec; --input: #b9cadb;
+  --ring: #047857; --radius: 0.875rem; --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04); --shadow-md: 0 14px 36px rgb(11 60 93 / 0.12); --shadow-card: 0 1px 2px rgb(11 60 93 / 0.05);
 }
 @theme inline {
   --font-sans: "Geist Variable", sans-serif; --font-heading: "Geist Variable", sans-serif;
@@ -40,10 +42,10 @@
   --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px); --radius-2xl: calc(var(--radius) + 10px);
 }
 * { box-sizing: border-box; }
-html { min-width: 320px; scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--background); color: var(--foreground); }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; background: var(--background); color: var(--foreground); }
 button, input, textarea, select { font: inherit; }
-::selection { background: #cde8d5; color: #123b24; }
+::selection { background: color-mix(in srgb, var(--steel) 24%, white); color: var(--navy); }
 ```
 
 No standalone Tailwind config: Tailwind v4 tokens live in `src/index.css`.

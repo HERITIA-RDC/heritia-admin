@@ -62,7 +62,7 @@ const markSizes = {
  */
 export function Loader({
   variant = "section",
-  label = "Loading",
+  label = "Chargement",
   showLabel = true,
   className,
 }: LoaderProps) {

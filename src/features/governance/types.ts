@@ -30,6 +30,8 @@ export type MessagePriority = "NORMAL" | "HIGH" | "URGENT";
 
 export interface AdministrativeMessage {
   id: string;
+  threadId: string;
+  parentMessageId?: string;
   senderId: string;
   senderName: string;
   recipientIds: readonly string[];
@@ -42,6 +44,8 @@ export interface AdministrativeMessage {
   priority: MessagePriority;
   createdAt: string;
   readAtBy: Readonly<Record<string, string>>;
+  importantBy: readonly string[];
+  archivedBy: readonly string[];
 }
 
 export interface ActivityEvent {

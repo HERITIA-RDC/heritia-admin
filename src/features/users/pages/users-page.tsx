@@ -53,21 +53,21 @@ import { formatDateTime } from "@/shared/utils/date";
 import { normalizeSearchText } from "@/shared/utils/normalize-search-text";
 
 const profileLabels: Record<UserProfileType, string> = {
-  HERITIA_ADMIN: "Admin HERITIA",
-  INSTITUTION_ADMIN: "Institution admin",
-  COMMUNITY_ADMIN: "Community admin",
+  HERITIA_ADMIN: "Administrateur HERITIA",
+  INSTITUTION_ADMIN: "Administrateur d’institution",
+  COMMUNITY_ADMIN: "Administrateur de communauté",
   EXPERT: "Expert",
-  TEACHER: "Teacher",
-  STUDENT: "Student",
-  PUPIL: "Pupil",
+  TEACHER: "Enseignant",
+  STUDENT: "Étudiant",
+  PUPIL: "Élève",
 };
 
 const statusLabels: Record<UserAccountStatus, string> = {
-  ACTIVE: "Active",
-  PENDING_VERIFICATION: "Pending verification",
-  VERIFIED: "Verified",
-  REVISION_REQUIRED: "Revision required",
-  SUSPENDED: "Suspended",
+  ACTIVE: "Actif",
+  PENDING_VERIFICATION: "Vérification en attente",
+  VERIFIED: "Vérifié",
+  REVISION_REQUIRED: "Révision demandée",
+  SUSPENDED: "Suspendu",
 };
 
 function statusVariant(status: UserAccountStatus) {
@@ -146,7 +146,7 @@ export function UsersPage() {
     governanceService.requestUserUpdate({
       targetUserId: requestTarget.id,
       targetUserName: requestTarget.name,
-      field: String(form.get("field") ?? "Public title"),
+      field: String(form.get("field") ?? "Titre public"),
       previousValue: String(form.get("previousValue") ?? ""),
       proposedValue: String(form.get("proposedValue") ?? ""),
       justification: String(form.get("justification") ?? ""),
@@ -157,8 +157,8 @@ export function UsersPage() {
     });
     setRequestTarget(null);
     notifySuccess(
-      "Request sent",
-      "The Super Admin was notified and must review the request.",
+      "Demande envoyée",
+      "Le Super Admin a été notifié et doit examiner la demande.",
     );
   }
 
@@ -189,24 +189,24 @@ export function UsersPage() {
         decision: approved ? "APPROVED" : "REJECTED",
       },
     });
-    notifySuccess(approved ? "Change approved" : "Request rejected");
+    notifySuccess(approved ? "Modification approuvée" : "Demande rejetée");
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow={currentMembership.workspace.type === "HERITIA"
-          ? "Relationships, scopes, and access"
-          : "Authorized workspace members"}
-        title="Users"
-        description="Accounts come exclusively from HERITIA Web. Review their relationships and request traceable profile changes here."
+          ? "Relations, périmètres et accès"
+          : "Membres autorisés de l’espace"}
+        title="Utilisateurs"
+        description="Les comptes proviennent exclusivement de HERITIA Web. Consultez leurs rattachements et demandez ici des modifications de profil traçables."
         actions={currentMembership.workspace.type === "HERITIA" ? (
           <Button
             variant={showRequests ? "primary" : "outline"}
             onClick={() => setSearchParams(showRequests ? {} : { view: "requests" })}
           >
             <FileClock />
-            Requests ({requests.filter((item) => item.status === "PENDING").length})
+            Demandes ({requests.filter((item) => item.status === "PENDING").length})
           </Button>
         ) : undefined}
       />
@@ -221,20 +221,20 @@ export function UsersPage() {
         <>
           <section
             className="grid gap-3 sm:grid-cols-3"
-            aria-label="User summary"
+            aria-label="Synthèse des utilisateurs"
           >
             <Summary
-              label="Visible profiles"
+              label="Profils visibles"
               value={String(visibleUsers.length)}
               icon={Users}
             />
             <Summary
-              label="Verified"
+              label="Vérifiés"
               value={String(visibleUsers.filter((item) => item.verification === "VERIFIED").length)}
               icon={ShieldCheck}
             />
             <Summary
-              label="Represented scopes"
+              label="Périmètres représentés"
               value={String(new Set(visibleUsers.map((item) => item.workspaceId)).size)}
               icon={UserRoundCog}
             />
@@ -251,24 +251,24 @@ export function UsersPage() {
                   className="pl-9"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Name, role, or institution"
-                  aria-label="Search users"
+                  placeholder="Nom, rôle ou institution"
+                  aria-label="Rechercher des utilisateurs"
                 />
               </div>
               <FilterSelect
-                label="Profile type"
+                label="Type de profil"
                 value={profileType}
                 onChange={setProfileType}
                 options={Object.entries(profileLabels)}
               />
               <FilterSelect
-                label="Status"
+                label="Statut"
                 value={status}
                 onChange={setStatus}
                 options={Object.entries(statusLabels)}
               />
               <FilterSelect
-                label="Workspace"
+                label="Espace"
                 value={workspace}
                 onChange={setWorkspace}
                 options={workspaces.map((item) => [item, item])}
@@ -286,8 +286,8 @@ export function UsersPage() {
           ) : (
             <EmptyState
               icon={Users}
-              title="No users"
-              description="No authorized account matches these filters."
+              title="Aucun utilisateur"
+              description="Aucun compte autorisé ne correspond à ces filtres."
             />
           )}
         </>
@@ -307,25 +307,25 @@ export function UsersPage() {
           {requestTarget ? (
             <>
               <DialogHeader>
-                <DialogTitle>Request a profile change</DialogTitle>
+                <DialogTitle>Demander une modification de profil</DialogTitle>
                 <DialogDescription>
-                  This request concerns {requestTarget.name}. A justification is required, and no private data will be changed directly.
+                  Cette demande concerne {requestTarget.name}. Une justification est requise et aucune donnée privée ne sera modifiée directement.
                 </DialogDescription>
               </DialogHeader>
               <form className="mt-5 space-y-4" onSubmit={submitRequest}>
-                <Field label="Field" id="request-field">
+                <Field label="Champ" id="request-field">
                   <select
                     id="request-field"
                     name="field"
                     className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
-                    defaultValue="Public title"
+                    defaultValue="Titre public"
                   >
-                    <option>Public title</option>
+                    <option>Titre public</option>
                     <option>Institution</option>
-                    <option>Public summary</option>
+                    <option>Présentation publique</option>
                   </select>
                 </Field>
-                <Field label="Current value" id="request-previous">
+                <Field label="Valeur actuelle" id="request-previous">
                   <Input
                     id="request-previous"
                     name="previousValue"
@@ -333,7 +333,7 @@ export function UsersPage() {
                     readOnly
                   />
                 </Field>
-                <Field label="Proposed value" id="request-proposed">
+                <Field label="Valeur proposée" id="request-proposed">
                   <Input id="request-proposed" name="proposedValue" required />
                 </Field>
                 <Field label="Justification" id="request-justification">
@@ -350,9 +350,9 @@ export function UsersPage() {
                     variant="outline"
                     onClick={() => setRequestTarget(null)}
                   >
-                    Cancel
+                    Annuler
                   </Button>
-                  <Button type="submit">Send to Super Admin</Button>
+                  <Button type="submit">Envoyer au Super Admin</Button>
                 </DialogFooter>
               </form>
             </>
@@ -376,16 +376,21 @@ function UsersTable({
 }) {
   return (
     <Card className="overflow-hidden">
-      <div className="hidden overflow-x-auto lg:block">
-        <table className="w-full min-w-[1100px] text-left text-sm">
+      <div className="hidden overflow-x-auto xl:block">
+        <table className="w-full min-w-[900px] table-fixed text-left text-sm">
+          <colgroup>
+            <col className="w-[25%]" />
+            <col className="w-[19%]" />
+            <col className="w-[25%]" />
+            <col className="w-[13%]" />
+            <col className="w-[18%]" />
+          </colgroup>
           <thead className="border-b bg-muted/60 text-xs text-muted-foreground">
             <tr>
-              <th className="px-5 py-3">User</th>
-              <th className="px-5 py-3">Type</th>
-              <th className="px-5 py-3">Role</th>
-              <th className="px-5 py-3">Institution / workspace</th>
-              <th className="px-5 py-3">Status</th>
-              <th className="px-5 py-3">Recent activity</th>
+              <th className="px-5 py-3">Utilisateur</th>
+              <th className="px-5 py-3">Rôle</th>
+              <th className="px-5 py-3">Institution / espace</th>
+              <th className="px-5 py-3">Statut</th>
               <th className="px-5 py-3 text-right">Actions</th>
             </tr>
           </thead>
@@ -393,17 +398,23 @@ function UsersTable({
             {users.map((item) => (
               <tr key={item.id} className="hover:bg-muted/30">
                 <td className="px-5 py-4">
-                  <AvatarDisplay
-                    name={item.name}
-                    subtitle={item.emailPublic ?? "Private email"}
-                  />
+                  <div title={`${item.name} · ${item.emailPublic ?? "Adresse privée"}`}>
+                    <AvatarDisplay
+                      name={item.name}
+                      subtitle={item.emailPublic ?? "Adresse privée"}
+                    />
+                  </div>
                 </td>
-                <td className="px-5 py-4">{profileLabels[item.profileType]}</td>
-                <td className="px-5 py-4">{item.role}</td>
                 <td className="px-5 py-4">
-                  <p>{item.institution}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {item.workspaceName}
+                  <p className="line-clamp-2" title={item.role}>{item.role}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {profileLabels[item.profileType]}
+                  </p>
+                </td>
+                <td className="px-5 py-4">
+                  <p className="line-clamp-2" title={item.institution}>{item.institution}</p>
+                  <p className="mt-1 truncate text-xs text-muted-foreground" title={item.workspaceName}>
+                    {item.workspaceName} · {formatDateTime(item.lastActiveAt)}
                   </p>
                 </td>
                 <td className="px-5 py-4">
@@ -411,18 +422,15 @@ function UsersTable({
                     {statusLabels[item.status]}
                   </Badge>
                 </td>
-                <td className="px-5 py-4 text-muted-foreground">
-                  {formatDateTime(item.lastActiveAt)}
-                </td>
                 <td className="px-5 py-4">
-                  <div className="flex justify-end gap-2">
+                  <div className="flex flex-col items-stretch gap-2">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => onView(item)}
                     >
                       <Eye />
-                      View
+                      Voir
                     </Button>
                     {canRequestUpdate ? (
                       <Button
@@ -431,7 +439,7 @@ function UsersTable({
                         onClick={() => onRequest(item)}
                       >
                         <UserRoundCog />
-                        Request change
+                        Demander une modification
                       </Button>
                     ) : null}
                   </div>
@@ -441,19 +449,32 @@ function UsersTable({
           </tbody>
         </table>
       </div>
-      <div className="divide-y lg:hidden">
+      <div className="divide-y xl:hidden">
         {users.map((item) => (
           <article key={item.id} className="space-y-4 p-4">
             <div className="flex items-start justify-between gap-3">
-              <AvatarDisplay name={item.name} subtitle={item.role} />
+              <div className="min-w-0" title={`${item.name} · ${item.role}`}>
+                <AvatarDisplay name={item.name} subtitle={item.role} />
+              </div>
               <Badge variant={statusVariant(item.status)}>
                 {statusLabels[item.status]}
               </Badge>
             </div>
-            <p className="text-sm text-muted-foreground">
-              {item.institution} · {item.workspaceName}
-            </p>
-            <div className="flex gap-2">
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <div className="min-w-0">
+                <dt className="text-xs text-muted-foreground">Institution</dt>
+                <dd className="mt-1 break-words font-medium">{item.institution}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-xs text-muted-foreground">Type de profil</dt>
+                <dd className="mt-1 font-medium">{profileLabels[item.profileType]}</dd>
+              </div>
+              <div className="min-w-0 sm:col-span-2">
+                <dt className="text-xs text-muted-foreground">Espace et activité récente</dt>
+                <dd className="mt-1 break-words">{item.workspaceName} · {formatDateTime(item.lastActiveAt)}</dd>
+              </div>
+            </dl>
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Button
                 variant="outline"
                 size="sm"
@@ -461,7 +482,7 @@ function UsersTable({
                 onClick={() => onView(item)}
               >
                 <Eye />
-                View
+                Voir
               </Button>
               {canRequestUpdate ? (
                 <Button
@@ -469,7 +490,7 @@ function UsersTable({
                   className="flex-1"
                   onClick={() => onRequest(item)}
                 >
-                  Request change
+                  Demander une modification
                 </Button>
               ) : null}
             </div>
@@ -499,18 +520,18 @@ function UserDetailsDialog({
               <DialogDescription>{user.publicSummary}</DialogDescription>
             </DialogHeader>
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Detail label="Profile type" value={profileLabels[user.profileType]} />
-              <Detail label="Role" value={user.role} />
+              <Detail label="Type de profil" value={profileLabels[user.profileType]} />
+              <Detail label="Rôle" value={user.role} />
               <Detail label="Institution" value={user.institution} />
-              <Detail label="Workspace" value={user.workspaceName} />
-              <Detail label="Joined" value={formatDateTime(user.joinedAt)} />
-              <Detail label="Last active" value={formatDateTime(user.lastActiveAt)} />
+              <Detail label="Espace" value={user.workspaceName} />
+              <Detail label="Inscription" value={formatDateTime(user.joinedAt)} />
+              <Detail label="Dernière activité" value={formatDateTime(user.lastActiveAt)} />
               {user.teacherScope ? (
-                <Detail label="Teacher scope" value={user.teacherScope} />
+                <Detail label="Périmètre pédagogique" value={user.teacherScope} />
               ) : null}
               {user.studentGroups?.length ? (
                 <Detail
-                  label="Authorized groups"
+                  label="Groupes autorisés"
                   value={user.studentGroups.join(", ")}
                 />
               ) : null}
@@ -520,9 +541,9 @@ function UserDetailsDialog({
                 <div className="flex items-center justify-between gap-3">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <LockKeyhole className="size-4" />
-                    Sensitive Information
+                    Informations sensibles
                   </CardTitle>
-                  <Badge variant="warning">Read only</Badge>
+                  <Badge variant="warning">Lecture seule</Badge>
                 </div>
               </CardHeader>
               <CardContent>
@@ -535,18 +556,18 @@ function UserDetailsDialog({
                           className="flex items-center justify-between rounded-xl border bg-card p-3 text-sm"
                         >
                           <span>{document.name}</span>
-                          <Badge variant="outline">{document.status}</Badge>
+                          <Badge variant="outline">{document.status === "VERIFIED" ? "Vérifié" : document.status === "REVISION_REQUIRED" ? "Révision demandée" : "En attente"}</Badge>
                         </li>
                       ))}
                     </ul>
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      No private documents are required for this profile.
+                      Aucun document privé n’est requis pour ce profil.
                     </p>
                   )
                 ) : (
                   <p className="text-sm leading-6 text-muted-foreground">
-                    These records are outside your role. Only the Super Admin may review them when verification requires it.
+                    Ces éléments sont hors de votre périmètre. Seul le Super Admin peut les consulter lorsque la vérification l’exige.
                   </p>
                 )}
               </CardContent>
@@ -585,7 +606,7 @@ function RequestsPanel({
                       ? "success"
                       : "destructive"}
                 >
-                  {item.status}
+                  {item.status === "PENDING" ? "En attente" : item.status === "APPROVED" ? "Approuvée" : "Rejetée"}
                 </Badge>
               </div>
               <p className="mt-2 text-sm">
@@ -595,7 +616,7 @@ function RequestsPanel({
                 {item.justification}
               </p>
               <p className="mt-2 text-xs text-muted-foreground">
-                Requested by {item.requestedByName} · {formatDateTime(item.createdAt)}
+                Demandé par {item.requestedByName} · {formatDateTime(item.createdAt)}
               </p>
             </div>
             {canReview && item.status === "PENDING" ? (
@@ -606,11 +627,11 @@ function RequestsPanel({
                   onClick={() => onReview(item, false)}
                 >
                   <XCircle />
-                  Reject
+                  Rejeter
                 </Button>
                 <Button size="sm" onClick={() => onReview(item, true)}>
                   <CheckCheck />
-                  Approve
+                  Approuver
                 </Button>
               </div>
             ) : null}
@@ -621,8 +642,8 @@ function RequestsPanel({
   ) : (
     <EmptyState
       icon={FileClock}
-      title="No requests"
-      description="User change requests will appear here."
+      title="Aucune demande"
+      description="Les demandes de modification des utilisateurs apparaîtront ici."
     />
   );
 }
@@ -669,7 +690,7 @@ function FilterSelect({
       aria-label={label}
       className="h-10 min-w-0 rounded-lg border border-input bg-card px-3 text-sm"
     >
-      <option value="ALL">{label}: all</option>
+      <option value="ALL">{label} : tous</option>
       {options.map(([optionValue, optionLabel]) => (
         <option key={optionValue} value={optionValue}>
           {optionLabel}

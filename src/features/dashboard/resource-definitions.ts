@@ -263,7 +263,7 @@ export const resourceDefinitions: Record<
     primaryAction: "Tout marquer comme lu",
     categories: ["Validation", "Assignation", "Système", "Mention"],
     records: [
-      record("not-01", "Article prêt pour publication", "Il y a 12 minutes", "Validation", "Workflow Articles", "pending", "Masques et transmission des savoirs"),
+      record("not-01", "Article prêt pour publication", "Il y a 12 minutes", "Validation", "Circuit des articles", "pending", "Masques et transmission des savoirs"),
       record("not-02", "Vérification assignée", "Hier", "Assignation", "Cellule vérification", "pending", "Dossier de Kabeya Nsimba"),
       record("not-03", "Espace de travail Musée mis à jour", "28 septembre", "Système", "HERITIA Admin", "approved", "Notification déjà consultée"),
     ],
@@ -279,9 +279,9 @@ export const resourceDefinitions: Record<
     primaryAction: "Exporter la vue",
     categories: ["Publication", "Accès", "Vérification", "Configuration"],
     records: [
-      record("aud-01", "ARTICLE_APPROVED", "resource: art-02", "Publication", "Sarah Mbala", "approved", "espace de travail : heritia-platform · métadonnées simulées"),
-      record("aud-02", "CONTEXTE_ACTIF_MODIFIE", "resource: museum-kinshasa", "Accès", "Amina Kalala", "published", "Changement de contexte autorisé"),
-      record("aud-03", "VERIFICATION_OPENED", "resource: ver-01", "Vérification", "Amina Kalala", "under_review", "Aucun document privé inclus dans le log"),
+      record("aud-01", "ARTICLE_APPROUVÉ", "ressource : art-02", "Publication", "Sarah Mbala", "approved", "espace : plateforme HERITIA · métadonnées simulées"),
+      record("aud-02", "CONTEXTE_ACTIF_MODIFIÉ", "ressource : museum-kinshasa", "Accès", "Amina Kalala", "published", "Changement de contexte autorisé"),
+      record("aud-03", "VÉRIFICATION_OUVERTE", "ressource : ver-01", "Vérification", "Amina Kalala", "under_review", "Aucun document privé inclus dans le journal"),
     ],
   },
   settings: {
@@ -298,7 +298,7 @@ export const resourceDefinitions: Record<
     records: [
       record("set-01", "Informations de l’espace de travail", "Nom et description", "Profil", "Administration", "verified", "Les identifiants techniques restent inchangés"),
       record("set-02", "Préférences de notifications", "Résumé quotidien", "Notifications", "Amina Kalala", "approved", "Préférence locale de démonstration"),
-      record("set-03", "Politique de session", "Définie par le futur backend", "Sécurité", "HERITIA", "blocked", "Consultation uniquement dans cette phase"),
+      record("set-03", "Politique de session", "Définie par le futur serveur", "Sécurité", "HERITIA", "blocked", "Consultation uniquement dans cette phase"),
     ],
   },
 };

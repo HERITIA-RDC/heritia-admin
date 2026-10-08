@@ -29,7 +29,7 @@ import {
   type FeatureDomain,
   type ResourceRecord,
   resourceDefinitions,
-} from "@/features/dashboard/resource-definitions-en";
+} from "@/features/dashboard/resource-definitions";
 import { storageService } from "@/services/storage/storage.service";
 import { EmptyState, SearchEmptyState } from "@/shared/components/feedback/empty-state";
 import { ErrorState } from "@/shared/components/feedback/error-state";
@@ -92,11 +92,11 @@ const workflowNext: Partial<Record<ContentStatus, ContentStatus>> = {
 };
 
 const legacyWorkspaceCopy: Readonly<Record<string, string>> = {
-  "Deux workspaces actifs · dernière connexion hier": "Two active workspaces · last active yesterday",
-  "Workspace Musée mis à jour": "Museum workspace updated",
-  "workspace: heritia-platform · métadonnées simulées": "workspace: heritia-platform · demo metadata",
-  WORKSPACE_SWITCHED: "WORKSPACE_SWITCHED",
-  "Informations du workspace": "Workspace information",
+  "Two active workspaces · last active yesterday": "Deux espaces actifs · dernière connexion hier",
+  "Museum workspace updated": "Espace du musée mis à jour",
+  "workspace: heritia-platform · demo metadata": "espace : plateforme HERITIA · métadonnées de démonstration",
+  WORKSPACE_SWITCHED: "CONTEXTE_ACTIF_MODIFIÉ",
+  "Workspace information": "Informations de l’espace",
 };
 
 function localizeLegacyWorkspaceCopy(record: ResourceRecord): ResourceRecord {
@@ -153,39 +153,39 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
     const nextRecord: ResourceRecord = {
       id: `${domain}-${Date.now()}`,
       title,
-      subtitle: "Created in the demonstration environment",
+      subtitle: "Créé dans l’environnement de démonstration",
       category: String(form.get("category") ?? definition.categories[0]),
-      owner: "You",
+      owner: "Vous",
       status: "draft",
-      detail: detail || "Additional information to provide.",
-      updatedAt: "Just now",
+      detail: detail || "Informations complémentaires à fournir.",
+      updatedAt: "À l’instant",
     };
     persist([nextRecord, ...records]);
     setCreateOpen(false);
-    notifySuccess(`${definition.singular} created`, "The draft is available in the list.");
+    notifySuccess(`${definition.singular} créé`, "Le brouillon est disponible dans la liste.");
   }
 
   function advanceWorkflow(item: ResourceRecord) {
     const nextStatus = workflowNext[item.status];
     if (!nextStatus) {
-      notifyInfo("No further transition", "This status requires a dedicated decision.");
+      notifyInfo("Aucune transition suivante", "Ce statut exige une décision dédiée.");
       return;
     }
     persist(records.map((recordItem) => recordItem.id === item.id ? {
       ...recordItem,
       status: nextStatus,
-      updatedAt: "Just now",
+      updatedAt: "À l’instant",
     } : recordItem));
-    notifySuccess("Workflow updated");
+    notifySuccess("Circuit de validation mis à jour");
   }
 
   function resetDemo() {
     persist(definition.records);
-    notifySuccess("Demo data restored");
+    notifySuccess("Données de démonstration restaurées");
   }
 
   if (!isReady) {
-    return <Loader variant="page" label={`Loading ${definition.title}`} />;
+    return <Loader variant="page" label={`Chargement : ${definition.title}`} />;
   }
 
   if (searchParams.get("demoState") === "error") {
@@ -197,7 +197,7 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
           description={definition.description}
         />
         <ErrorState
-          description="Demo state: the data service did not respond."
+          description="État de démonstration : le service de données n’a pas répondu."
           onRetry={() => setSearchParams({})}
         />
       </div>
@@ -220,15 +220,15 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
         }
       />
 
-      <section aria-label={`Summary of ${definition.title}`} className="grid gap-3 sm:grid-cols-3">
+      <section aria-label={`Synthèse : ${definition.title}`} className="grid gap-3 sm:grid-cols-3">
         <SummaryCard label="Total" value={String(records.length)} icon={Icon} />
         <SummaryCard
-          label="Needs attention"
+          label="À traiter"
           value={String(records.filter(({ status }) => ["pending", "submitted", "under_review"].includes(status)).length)}
           icon={FileCheck2}
         />
         <SummaryCard
-          label="Validated or published"
+          label="Validés ou publiés"
           value={String(records.filter(({ status }) => ["approved", "published", "verified"].includes(status)).length)}
           icon={CheckCheck}
         />
@@ -243,8 +243,8 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 className="pl-9 shadow-none"
-                placeholder={`Search ${definition.title.toLocaleLowerCase("en")}…`}
-                aria-label={`Search ${definition.title}`}
+                placeholder={`Rechercher dans ${definition.title.toLocaleLowerCase("fr")}…`}
+                aria-label={`Rechercher dans ${definition.title}`}
               />
             </div>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -254,17 +254,17 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
                     "w-full min-w-0 whitespace-nowrap shadow-none",
                     "sm:w-64 lg:w-60",
                   )}
-                  aria-label="Filter by category"
+                  aria-label="Filtrer par catégorie"
                 >
                   <Filter aria-hidden="true" />
-                  <SelectValue placeholder="All categories" />
+                  <SelectValue placeholder="Toutes les catégories" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All categories</SelectItem>
+                  <SelectItem value="all">Toutes les catégories</SelectItem>
                   {definition.categories.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Button className="shadow-none" variant="outline" onClick={resetDemo}>Reset</Button>
+              <Button className="shadow-none" variant="outline" onClick={resetDemo}>Réinitialiser</Button>
             </div>
           </div>
         </CardContent>
@@ -273,16 +273,16 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
       {searchParams.get("demoState") === "empty" ? (
         <EmptyState
           icon={Icon}
-          title={`No ${definition.singular}`}
-          description="Demo empty state. New items will appear here."
-          action={<Button onClick={() => setSearchParams({})}>Show data</Button>}
+          title={`Aucun élément « ${definition.singular} »`}
+          description="État vide de démonstration. Les nouveaux éléments apparaîtront ici."
+          action={<Button onClick={() => setSearchParams({})}>Afficher les données</Button>}
         />
       ) : filteredRecords.length === 0 ? (
         records.length === 0 ? (
           <EmptyState
             icon={Icon}
-            title={`No ${definition.singular}`}
-            description="Create the first item to start building this workspace."
+            title={`Aucun élément « ${definition.singular} »`}
+            description="Créez le premier élément pour commencer à alimenter cet espace."
             action={canCreate ? <Button onClick={() => setCreateOpen(true)}><Plus />{definition.primaryAction}</Button> : undefined}
           />
         ) : <SearchEmptyState />
@@ -300,15 +300,15 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{definition.primaryAction}</DialogTitle>
-            <DialogDescription>This creation remains local until the HERITIA API is connected.</DialogDescription>
+            <DialogDescription>Cette création reste locale tant que l’API HERITIA n’est pas connectée.</DialogDescription>
           </DialogHeader>
           <form onSubmit={createRecord} className="mt-5 space-y-4">
             <div className="space-y-2">
-              <Label htmlFor={`${domain}-title`}>Title</Label>
+              <Label htmlFor={`${domain}-title`}>Titre</Label>
               <Input id={`${domain}-title`} name="title" required autoFocus />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${domain}-category`}>Category</Label>
+              <Label htmlFor={`${domain}-category`}>Catégorie</Label>
               <select
                 id={`${domain}-category`}
                 name="category"
@@ -326,8 +326,8 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
               <Textarea id={`${domain}-detail`} name="detail" />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-              <Button type="submit">Create draft</Button>
+              <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Annuler</Button>
+              <Button type="submit">Créer le brouillon</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -342,10 +342,10 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
                 <DialogDescription>{selectedRecord.subtitle}</DialogDescription>
               </DialogHeader>
               <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
-                <Detail label="Category" value={selectedRecord.category} />
-                <Detail label="Owner" value={selectedRecord.owner} />
-                <Detail label="Updated" value={selectedRecord.updatedAt} />
-                <div><dt className="text-muted-foreground">Status</dt><dd className="mt-1"><StatusBadge status={selectedRecord.status} /></dd></div>
+                <Detail label="Catégorie" value={selectedRecord.category} />
+                <Detail label="Responsable" value={selectedRecord.owner} />
+                <Detail label="Mise à jour" value={selectedRecord.updatedAt} />
+                <div><dt className="text-muted-foreground">Statut</dt><dd className="mt-1"><StatusBadge status={selectedRecord.status} /></dd></div>
               </dl>
               <div className="mt-5 rounded-xl bg-muted p-4 text-sm leading-6">{selectedRecord.detail}</div>
             </>
@@ -356,15 +356,15 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
       <ConfirmDialog
         open={Boolean(archiveTarget)}
         onOpenChange={(open) => !open && setArchiveTarget(null)}
-        title={`Archive ${archiveTarget?.title ?? "this item"} ?`}
-        description="The item remains traceable and can be restored. This simulation does not call the HERITIA API yet."
-        confirmLabel="Archive"
+        title={`Archiver « ${archiveTarget?.title ?? "cet élément"} » ?`}
+        description="L’élément restera traçable et pourra être restauré. Cette simulation n’appelle pas encore l’API HERITIA."
+        confirmLabel="Archiver"
         variant="destructive"
         onConfirm={() => {
           if (!archiveTarget) return;
           persist(records.map((item) => item.id === archiveTarget.id ? { ...item, status: "archived" as const } : item));
           setArchiveTarget(null);
-          notifySuccess("Item archived");
+          notifySuccess("Élément archivé");
         }}
       />
     </div>
@@ -395,9 +395,9 @@ function ResourceList({ records, canEdit, onView, onAdvance, onArchive }: {
         <table className="w-full min-w-[780px] border-collapse text-left text-sm">
           <thead className="border-b bg-muted/60 text-xs text-muted-foreground">
             <tr>
-              <th className="px-5 py-3 font-semibold">Item</th><th className="px-5 py-3 font-semibold">Category</th>
-              <th className="px-5 py-3 font-semibold">Owner</th><th className="px-5 py-3 font-semibold">Status</th>
-              <th className="px-5 py-3 font-semibold">Updated</th><th className="px-5 py-3 text-right font-semibold">Actions</th>
+              <th className="px-5 py-3 font-semibold">Élément</th><th className="px-5 py-3 font-semibold">Catégorie</th>
+              <th className="px-5 py-3 font-semibold">Responsable</th><th className="px-5 py-3 font-semibold">Statut</th>
+              <th className="px-5 py-3 font-semibold">Mise à jour</th><th className="px-5 py-3 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -409,7 +409,7 @@ function ResourceList({ records, canEdit, onView, onAdvance, onArchive }: {
                 </td>
                 <td className="px-5 py-4">{item.category}</td><td className="px-5 py-4">{item.owner}</td>
                 <td className="px-5 py-4"><StatusBadge status={item.status} /></td><td className="px-5 py-4 text-muted-foreground">{item.updatedAt}</td>
-                <td className="px-5 py-4"><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" aria-label={`View ${item.title}`} onClick={() => onView(item)}><Eye /></Button>{canEdit ? <ActionsMenu item={item} onAdvance={onAdvance} onArchive={onArchive} /> : null}</div></td>
+                <td className="px-5 py-4"><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" aria-label={`Voir ${item.title}`} onClick={() => onView(item)}><Eye /></Button>{canEdit ? <ActionsMenu item={item} onAdvance={onAdvance} onArchive={onArchive} /> : null}</div></td>
               </tr>
             ))}
           </tbody>
@@ -419,8 +419,8 @@ function ResourceList({ records, canEdit, onView, onAdvance, onArchive }: {
         {records.map((item) => (
           <article key={item.id} className="space-y-4 p-4">
             <div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{item.title}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{item.subtitle}</p></div><StatusBadge status={item.status} /></div>
-            <dl className="grid grid-cols-2 gap-3 text-xs"><Detail label="Category" value={item.category} /><Detail label="Owner" value={item.owner} /></dl>
-            <div className="flex gap-2"><Button variant="outline" size="sm" className="flex-1" onClick={() => onView(item)}><Eye /> View</Button>{canEdit ? <Button size="sm" className="flex-1" onClick={() => onAdvance(item)}>Advance</Button> : null}</div>
+            <dl className="grid grid-cols-2 gap-3 text-xs"><Detail label="Catégorie" value={item.category} /><Detail label="Responsable" value={item.owner} /></dl>
+            <div className="flex gap-2"><Button variant="outline" size="sm" className="flex-1" onClick={() => onView(item)}><Eye /> Voir</Button>{canEdit ? <Button size="sm" className="flex-1" onClick={() => onAdvance(item)}>Faire avancer</Button> : null}</div>
           </article>
         ))}
       </div>
@@ -435,11 +435,11 @@ function ActionsMenu({ item, onAdvance, onArchive }: {
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`Actions for ${item.title}`}><MoreHorizontal /></Button></DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`Actions pour ${item.title}`}><MoreHorizontal /></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => onAdvance(item)}><CheckCheck /> Advance workflow</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => notifySuccess("Export prepared", "The download will be provided by the HERITIA API.")}><Download /> Export metadata</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onArchive(item)}><Archive /> Archive</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onAdvance(item)}><CheckCheck /> Faire avancer le circuit</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => notifySuccess("Export préparé", "Le téléchargement sera fourni par l’API HERITIA.")}><Download /> Exporter les métadonnées</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onArchive(item)}><Archive /> Archiver</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

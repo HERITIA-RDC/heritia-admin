@@ -1,4 +1,4 @@
-export type InstitutionType = "SCHOOL" | "UNIVERSITY" | "MUSEUM" | "NATIONAL_PARK";
+export type InstitutionType = "SCHOOL" | "UNIVERSITY" | "MUSEUM" | "NATIONAL_PARK" | "COMMUNITY";
 export type InstitutionStatus = "PENDING" | "VERIFIED" | "REVISION_REQUIRED" | "SUSPENDED";
 
 export interface InstitutionRecord {
@@ -10,6 +10,7 @@ export interface InstitutionRecord {
   postalBox?: string;
   foundedYear: number;
   description: string;
+  imageUrl?: string;
   publicEmail: string;
   phone: string;
   website: string;
@@ -17,6 +18,9 @@ export interface InstitutionRecord {
   members: number;
   contributions: number;
   admins: number;
+  contentCount: number;
+  expeditionCount: number;
+  lastActivityAt: string;
   legalDocuments: readonly {
     id: string;
     name: string;

@@ -119,13 +119,13 @@ function assertTransition(
     ARCHIVED: [],
   };
   if (!allowedByStatus[contribution.status]?.includes(status)) {
-    throw new Error(`Transition ${contribution.status} → ${status} is not allowed.`);
+    throw new Error(`La transition ${contribution.status} → ${status} n’est pas autorisée.`);
   }
 
   if (status === "SUBMITTED") {
     const ownsSource = contribution.workspaceId === actor.workspaceId;
     if (!ownsSource || !hasPermission(actor, "articles.submit")) {
-      throw new Error("Only the authorized source can submit this content.");
+      throw new Error("Seule la source autorisée peut soumettre ce contenu.");
     }
     return;
   }
@@ -134,13 +134,13 @@ function assertTransition(
     const ownsSource = contribution.workspaceId === actor.workspaceId;
     const canArchive = hasPermission(actor, "articles.archive");
     if (!canArchive || (!ownsSource && actor.workspaceType !== "HERITIA")) {
-      throw new Error("You cannot archive this content.");
+      throw new Error("Vous ne pouvez pas archiver ce contenu.");
     }
     return;
   }
 
   if (actor.workspaceType !== "HERITIA") {
-    throw new Error("This decision belongs to HERITIA central validation.");
+    throw new Error("Cette décision relève de la validation centrale HERITIA.");
   }
 
   const permission = status === "APPROVED"
@@ -226,7 +226,7 @@ export const contributionService = {
         createdById: context.contributorId,
         createdByName: context.contributorName,
       },
-      history: [workflowEvent("Created", {
+      history: [workflowEvent("Créée", {
         userId: context.contributorId,
         name: context.contributorName,
         workspaceId: context.workspaceId,
@@ -262,7 +262,7 @@ export const contributionService = {
         ...input,
         slug: input.slug || slugify(input.title),
         updatedAt: new Date().toISOString(),
-        history: [...item.history, workflowEvent("Updated", actor)],
+        history: [...item.history, workflowEvent("Mise à jour", actor)],
       };
       return updated;
     }));
@@ -358,7 +358,7 @@ export const contributionService = {
       workspaceId: result.workspaceId,
       workspaceName: result.workspaceName,
       category: notificationCategory(status),
-      detail: comment || `Status is now ${status.replaceAll("_", " ")}.`,
+      detail: comment || `Le statut est maintenant ${status.replaceAll("_", " ")}.`,
     });
     return result;
   },
@@ -377,7 +377,7 @@ export const contributionService = {
         archivedFromStatus: item.status,
         status: "ARCHIVED",
         updatedAt: now,
-        history: [...item.history, workflowEvent("Archived", actor)],
+        history: [...item.history, workflowEvent("Archivée", actor)],
       };
       return archived;
     }));
@@ -399,7 +399,7 @@ export const contributionService = {
         status: item.archivedFromStatus ?? "DRAFT",
         archivedFromStatus: undefined,
         updatedAt: now,
-        history: [...item.history, workflowEvent("Restored", actor)],
+        history: [...item.history, workflowEvent("Restaurée", actor)],
       };
       return restored;
     }));

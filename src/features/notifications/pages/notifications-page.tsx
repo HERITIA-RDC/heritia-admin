@@ -2,7 +2,7 @@ import { Bell, CheckCheck, ExternalLink, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/authentication/use-auth";
-import type { HeritiaNotification } from "@/features/notifications/types";
+import type { HeritiaNotification, NotificationCategory } from "@/features/notifications/types";
 import { notificationService } from "@/services/notifications/notification.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
 import { PageHeader } from "@/shared/components/navigation/page-header";
@@ -12,6 +12,24 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { formatDateTime } from "@/shared/utils/date";
 import { normalizeSearchText } from "@/shared/utils/normalize-search-text";
+
+const categoryLabels: Record<NotificationCategory, string> = {
+  CONTRIBUTION: "Contribution",
+  REVIEW: "Examen",
+  REVISION_REQUIRED: "Révision demandée",
+  APPROVAL: "Approbation",
+  PUBLICATION: "Publication",
+  REJECTION: "Rejet",
+  VERIFICATION: "Vérification",
+  ASSIGNMENT: "Mission",
+  MESSAGE: "Message",
+  PERMISSION: "Permission",
+  EXPEDITION: "Expédition",
+  PLAYER: "Joueur",
+  WORKSPACE: "Espace",
+  SECURITY: "Sécurité",
+  SYSTEM: "Système",
+};
 
 export function NotificationsPage() {
   const { session } = useAuth();
@@ -53,16 +71,16 @@ export function NotificationsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Updates and actions"
-        title="Notification center"
-        description={`${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}. The system audit remains available separately.`}
+        eyebrow="Mises à jour et actions"
+        title="Centre de notifications"
+        description={`${unreadCount} notification${unreadCount > 1 ? "s" : ""} non lue${unreadCount > 1 ? "s" : ""}. L’historique d’activité reste disponible séparément.`}
         actions={
           <Button
             variant="outline"
             onClick={() => notificationService.markAll(session.user.id, workspaceIds)}
           >
             <CheckCheck />
-            Mark all as read
+            Tout marquer comme lu
           </Button>
         }
       />
@@ -70,18 +88,18 @@ export function NotificationsPage() {
         <CardContent className="grid gap-3 p-4 lg:grid-cols-[1fr_auto_auto]">
           <div className="relative">
             <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search notifications" aria-label="Search notifications" />
+            <Input className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher dans les notifications" aria-label="Rechercher dans les notifications" />
           </div>
-          <div className="flex rounded-lg border p-1" aria-label="Filter by read state">
+          <div className="flex rounded-lg border p-1" aria-label="Filtrer selon l’état de lecture">
             {(["ALL", "UNREAD", "READ"] as const).map((value) => (
               <Button key={value} size="sm" variant={filter === value ? "primary" : "ghost"} onClick={() => setFilter(value)}>
-                {value === "ALL" ? "All" : value === "UNREAD" ? "Unread" : "Read"}
+                {value === "ALL" ? "Toutes" : value === "UNREAD" ? "Non lues" : "Lues"}
               </Button>
             ))}
           </div>
-          <select className="h-10 rounded-lg border border-input bg-card px-3 text-sm" value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category">
-            <option value="ALL">All categories</option>
-            {categories.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
+          <select className="h-10 rounded-lg border border-input bg-card px-3 text-sm" value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filtrer par catégorie">
+            <option value="ALL">Toutes les catégories</option>
+            {categories.map((value) => <option key={value} value={value}>{categoryLabels[value]}</option>)}
           </select>
         </CardContent>
       </Card>
@@ -94,20 +112,20 @@ export function NotificationsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm"><span className="font-semibold">{item.actor}</span> {item.action} <span className="font-semibold">« {item.resource} »</span>.</p>
-                    {!item.read ? <Badge variant="primary">Unread</Badge> : null}
+                    {!item.read ? <Badge variant="primary">Non lue</Badge> : null}
                   </div>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.detail}</p>
-                  <p className="mt-2 text-xs text-muted-foreground">{item.workspaceName} · {formatDateTime(item.createdAt)} · {item.category.replaceAll("_", " ")}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">{item.workspaceName} · {formatDateTime(item.createdAt)} · {categoryLabels[item.category]}</p>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  {item.read ? <Button variant="ghost" size="sm" onClick={() => notificationService.mark(item.id, false)}>Mark unread</Button> : <Button variant="ghost" size="sm" onClick={() => notificationService.mark(item.id, true)}>Mark read</Button>}
-                  {item.resourcePath ? <Button variant="outline" size="sm" onClick={() => openNotification(item)}>Open <ExternalLink /></Button> : null}
+                  {item.read ? <Button variant="ghost" size="sm" onClick={() => notificationService.mark(item.id, false)}>Marquer non lue</Button> : <Button variant="ghost" size="sm" onClick={() => notificationService.mark(item.id, true)}>Marquer comme lue</Button>}
+                  {item.resourcePath ? <Button variant="outline" size="sm" onClick={() => openNotification(item)}>Ouvrir <ExternalLink /></Button> : null}
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
-      ) : <EmptyState icon={Bell} title="No notifications" description="No notifications match the current filters." />}
+      ) : <EmptyState icon={Bell} title="Aucune notification" description="Aucune notification ne correspond aux filtres actuels." />}
     </div>
   );
 }

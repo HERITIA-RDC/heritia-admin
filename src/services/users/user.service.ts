@@ -27,11 +27,11 @@ export const userService = {
     let updated: AdminUserRecord | null = null;
     writeAll(readAll().map((item) => {
       if (item.id !== userId) return item;
-      if (field === "Public title") {
+      if (field === "Titre public" || field === "Public title") {
         updated = { ...item, role: value };
       } else if (field === "Institution") {
         updated = { ...item, institution: value };
-      } else if (field === "Public summary") {
+      } else if (field === "Présentation publique" || field === "Public summary") {
         updated = { ...item, publicSummary: value };
       } else {
         updated = item;

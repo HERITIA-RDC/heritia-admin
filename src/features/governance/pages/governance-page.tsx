@@ -17,6 +17,10 @@ import {
 } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/features/authentication/use-auth";
+import {
+  formatActivityMetadata,
+  getActivityActionLabel,
+} from "@/features/audit/activity-labels";
 import type {
   AdministrativeMessage,
   Assignment,
@@ -60,11 +64,25 @@ const views: readonly {
   label: string;
   icon: typeof Activity;
 }[] = [
-  { id: "assignments", label: "Assignments", icon: ClipboardList },
+  { id: "assignments", label: "Missions", icon: ClipboardList },
   { id: "messages", label: "Messages", icon: Mail },
-  { id: "activity", label: "Activity history", icon: Activity },
-  { id: "admins", label: "Administrators", icon: UserCog },
+  { id: "activity", label: "Historique d’activité", icon: Activity },
+  { id: "admins", label: "Administrateurs", icon: UserCog },
 ];
+
+const priorityLabels: Record<AssignmentPriority | MessagePriority, string> = {
+  LOW: "Faible",
+  NORMAL: "Normale",
+  HIGH: "Haute",
+  URGENT: "Urgente",
+};
+
+const assignmentStatusLabels: Record<AssignmentStatus, string> = {
+  ASSIGNED: "Attribuée",
+  IN_PROGRESS: "En cours",
+  COMPLETED: "Terminée",
+  CANCELLED: "Annulée",
+};
 
 export function GovernancePage() {
   const { session, activeMembership } = useAuth();
@@ -131,8 +149,8 @@ export function GovernancePage() {
     });
     setAssignmentOpen(false);
     notifySuccess(
-      "Assignment created",
-      "Message, notification, and audit history were generated.",
+      "Mission créée",
+      "Le message, la notification et l’événement d’historique ont été générés.",
     );
   }
 
@@ -155,24 +173,24 @@ export function GovernancePage() {
       priority: String(form.get("priority")) as MessagePriority,
     });
     setMessageOpen(false);
-    notifySuccess("Message sent");
+    notifySuccess("Message envoyé");
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Central governance"
-        title="HERITIA governance"
-        description="The Super Admin controls the platform. HERITIA Admins act within delegated permissions, scopes, and assignments under traceable central validation."
+        eyebrow="Gouvernance centrale"
+        title="Gouvernance HERITIA"
+        description="Le Super Admin contrôle la plateforme. Les administrateurs HERITIA agissent selon des permissions, périmètres et missions délégués, sous validation centrale traçable."
         actions={view === "assignments" && canManage ? (
           <Button onClick={() => setAssignmentOpen(true)}>
             <Plus />
-            Create assignment
+            Créer une mission
           </Button>
         ) : view === "messages" ? (
           <Button onClick={() => setMessageOpen(true)}>
             <Send />
-            New message
+            Nouveau message
           </Button>
         ) : undefined}
       />
@@ -181,7 +199,7 @@ export function GovernancePage() {
 
       <nav
         className="flex gap-2 overflow-x-auto rounded-xl border bg-card p-2"
-        aria-label="Governance sections"
+        aria-label="Sections de gouvernance"
       >
         {views.map(({ id, label, icon: Icon }) => (
           <Button
@@ -217,13 +235,13 @@ export function GovernancePage() {
       <Dialog open={assignmentOpen} onOpenChange={setAssignmentOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create assignment</DialogTitle>
+            <DialogTitle>Créer une mission</DialogTitle>
             <DialogDescription>
-              Creating an assignment automatically generates a message, notification, and audit entry.
+              La création d’une mission génère automatiquement un message, une notification et une entrée dans l’historique.
             </DialogDescription>
           </DialogHeader>
           <form className="mt-5 space-y-4" onSubmit={createAssignment}>
-            <Field label="HERITIA Admin" id="assignment-admin">
+            <Field label="Administrateur HERITIA" id="assignment-admin">
               <select
                 id="assignment-admin"
                 name="assigneeId"
@@ -239,7 +257,7 @@ export function GovernancePage() {
                   ))}
               </select>
             </Field>
-            <Field label="Assignment" id="assignment-title">
+            <Field label="Mission" id="assignment-title">
               <Input id="assignment-title" name="title" required />
             </Field>
             <Field label="Description" id="assignment-description">
@@ -251,24 +269,24 @@ export function GovernancePage() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Priority" id="assignment-priority">
+              <Field label="Priorité" id="assignment-priority">
                 <select
                   id="assignment-priority"
                   name="priority"
                   className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
                   defaultValue="NORMAL"
                 >
-                  <option value="LOW">Low</option>
-                  <option value="NORMAL">Normal</option>
-                  <option value="HIGH">High</option>
-                  <option value="URGENT">Urgent</option>
+                  <option value="LOW">Faible</option>
+                  <option value="NORMAL">Normale</option>
+                  <option value="HIGH">Haute</option>
+                  <option value="URGENT">Urgente</option>
                 </select>
               </Field>
-              <Field label="Due date" id="assignment-due">
+              <Field label="Échéance" id="assignment-due">
                 <Input id="assignment-due" name="dueAt" type="datetime-local" />
               </Field>
             </div>
-            <Field label="Related resource" id="assignment-resource">
+            <Field label="Ressource associée" id="assignment-resource">
               <Input id="assignment-resource" name="relatedResource" />
             </Field>
             <DialogFooter>
@@ -277,9 +295,9 @@ export function GovernancePage() {
                 variant="outline"
                 onClick={() => setAssignmentOpen(false)}
               >
-                Cancel
+                Annuler
               </Button>
-              <Button type="submit">Assign</Button>
+              <Button type="submit">Attribuer</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -288,13 +306,13 @@ export function GovernancePage() {
       <Dialog open={messageOpen} onOpenChange={setMessageOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>New administrative message</DialogTitle>
+            <DialogTitle>Nouveau message administratif</DialogTitle>
             <DialogDescription>
-              Simulated internal messaging without real-time chat.
+              Messagerie interne simulée sans discussion en temps réel.
             </DialogDescription>
           </DialogHeader>
           <form className="mt-5 space-y-4" onSubmit={sendMessage}>
-            <Field label="Recipient" id="message-recipient">
+            <Field label="Destinataire" id="message-recipient">
               <select
                 id="message-recipient"
                 name="recipientId"
@@ -308,26 +326,26 @@ export function GovernancePage() {
                 ))}
               </select>
             </Field>
-            <Field label="Subject" id="message-subject">
+            <Field label="Objet" id="message-subject">
               <Input id="message-subject" name="subject" required />
             </Field>
             <Field label="Message" id="message-body">
               <Textarea id="message-body" name="body" required minLength={10} />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Priority" id="message-priority">
+              <Field label="Priorité" id="message-priority">
                 <select
                   id="message-priority"
                   name="priority"
                   className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
                   defaultValue="NORMAL"
                 >
-                  <option value="NORMAL">Normal</option>
-                  <option value="HIGH">High</option>
-                  <option value="URGENT">Urgent</option>
+                  <option value="NORMAL">Normale</option>
+                  <option value="HIGH">Haute</option>
+                  <option value="URGENT">Urgente</option>
                 </select>
               </Field>
-              <Field label="Related resource" id="message-resource">
+              <Field label="Ressource associée" id="message-resource">
                 <Input id="message-resource" name="relatedResource" />
               </Field>
             </div>
@@ -337,9 +355,9 @@ export function GovernancePage() {
                 variant="outline"
                 onClick={() => setMessageOpen(false)}
               >
-                Cancel
+                Annuler
               </Button>
-              <Button type="submit">Send</Button>
+              <Button type="submit">Envoyer</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -357,12 +375,12 @@ function ArchitectureSummary() {
             <AuthorityCard
               icon={Crown}
               title="Super Admin"
-              text="Global control, delegation, and security."
+              text="Contrôle global, délégation et sécurité."
             />
             <AuthorityCard
               icon={UserCog}
               title="HERITIA Admin"
-              text="Delegated permissions, scopes, and assignments."
+              text="Permissions, périmètres et missions délégués."
             />
           </div>
           <div className="hidden text-primary lg:block">→</div>
@@ -372,9 +390,9 @@ function ArchitectureSummary() {
                 <ShieldCheck className="size-5" />
               </span>
               <div>
-                <p className="font-semibold">HERITIA central validation</p>
+                <p className="font-semibold">Validation centrale HERITIA</p>
                 <p className="text-xs text-muted-foreground">
-                  Institutions, experts, and communities submit; HERITIA validates and publishes officially.
+                  Les institutions, experts et communautés soumettent ; HERITIA valide et publie officiellement.
                 </p>
               </div>
             </div>
@@ -425,7 +443,7 @@ function AssignmentsView({
                 </CardDescription>
               </div>
               <Badge variant={item.priority === "URGENT" ? "destructive" : item.priority === "HIGH" ? "warning" : "outline"}>
-                {item.priority}
+                {priorityLabels[item.priority]}
               </Badge>
             </div>
           </CardHeader>
@@ -434,9 +452,9 @@ function AssignmentsView({
               {item.description}
             </p>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <Badge variant="primary">{item.status.replaceAll("_", " ")}</Badge>
+              <Badge variant="primary">{assignmentStatusLabels[item.status]}</Badge>
               {item.relatedResource ? <span>{item.relatedResource}</span> : null}
-              {item.dueAt ? <span>Due date : {formatDateTime(item.dueAt)}</span> : null}
+              {item.dueAt ? <span>Échéance : {formatDateTime(item.dueAt)}</span> : null}
             </div>
             {item.assigneeId === currentUserId ? (
               <div className="flex gap-2">
@@ -445,7 +463,7 @@ function AssignmentsView({
                     size="sm"
                     onClick={() => onStatus(item, "IN_PROGRESS")}
                   >
-                    Start
+                    Commencer
                   </Button>
                 ) : null}
                 {item.status === "IN_PROGRESS" ? (
@@ -454,7 +472,7 @@ function AssignmentsView({
                     onClick={() => onStatus(item, "COMPLETED")}
                   >
                     <CheckCircle2 />
-                    Complete
+                    Terminer
                   </Button>
                 ) : null}
               </div>
@@ -466,8 +484,8 @@ function AssignmentsView({
   ) : (
     <EmptyState
       icon={ClipboardList}
-      title="No assignments"
-      description="Assigned work will appear here."
+      title="Aucune mission"
+      description="Les missions attribuées apparaîtront ici."
     />
   );
 }
@@ -485,7 +503,7 @@ function MessagesView({ items }: { items: readonly AdministrativeMessage[] }) {
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold">{item.subject}</p>
                 <Badge variant={item.priority === "URGENT" ? "destructive" : item.priority === "HIGH" ? "warning" : "outline"}>
-                  {item.priority}
+                  {priorityLabels[item.priority]}
                 </Badge>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -500,8 +518,8 @@ function MessagesView({ items }: { items: readonly AdministrativeMessage[] }) {
   ) : (
     <EmptyState
       icon={Mail}
-      title="No messages"
-      description="Administrative messages will appear here."
+      title="Aucun message"
+      description="Les messages administratifs apparaîtront ici."
     />
   );
 }
@@ -514,9 +532,9 @@ function ActivityView({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Actionable history</CardTitle>
+        <CardTitle>Historique exploitable</CardTitle>
         <CardDescription>
-          Actor, resource, workspace, and metadata for every action.
+          Acteur, ressource, espace et métadonnées pour chaque action.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -527,7 +545,7 @@ function ActivityView({
                 <CheckCircle2 className="size-4" />
               </span>
               <p className="text-sm font-semibold">
-                {item.action.replaceAll("_", " ")}
+                {getActivityActionLabel(item.action)}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {item.resourceLabel} · {item.actorName}
@@ -537,9 +555,7 @@ function ActivityView({
               </p>
               {Object.keys(item.metadata).length ? (
                 <p className="mt-2 rounded-lg bg-muted p-3 text-xs leading-5 text-muted-foreground">
-                  {Object.entries(item.metadata)
-                    .map(([key, value]) => `${key}: ${value}`)
-                    .join(" · ")}
+                  {formatActivityMetadata(item.metadata)}
                 </p>
               ) : null}
             </li>
@@ -582,16 +598,16 @@ function AdminsView({
               </div>
               <div className="mt-4 rounded-xl border p-4">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Effective authority
+                  Autorité effective
                 </p>
                 <p className="mt-2 text-sm leading-6">
-                  {membership?.permissions.length ?? 0} permissions · {membership?.workspace.scope}
+                  {membership?.permissions.length ?? 0} permissions · périmètre : {membership?.workspace.scope}
                 </p>
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
                 {canManage
-                  ? "The Super Admin can adjust permissions, scopes, and assignments."
-                  : "Your permissions are assigned and cannot be changed here."}
+                  ? "Le Super Admin peut ajuster les permissions, les périmètres et les missions."
+                  : "Vos permissions sont attribuées et ne peuvent pas être modifiées ici."}
               </p>
             </CardContent>
           </Card>

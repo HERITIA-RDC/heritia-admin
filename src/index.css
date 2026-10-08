@@ -9,32 +9,43 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f7f9fc;
+  --foreground: #0b3c5d;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0b3c5d;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #0b3c5d;
   --primary: #047857;
   --primary-foreground: #ffffff;
-  --secondary: #ecfdf5;
+  --secondary: #e9f5ee;
   --secondary-foreground: #065f46;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #fffbeb;
-  --accent-foreground: #92400e;
+  --muted: #eef3f8;
+  --muted-foreground: #4a6fa5;
+  --accent: color-mix(in srgb, #4682b4 14%, white);
+  --accent-foreground: #0b3c5d;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
   --success: #059669;
-  --warning: #d97706;
-  --info: #0284c7;
-  --border: #e2e8f0;
-  --input: #dbe3ec;
-  --ring: #059669;
+  --warning: #4a6fa5;
+  --info: #4682b4;
+  --navy: #0b3c5d;
+  --midnight: #191970;
+  --royal: #1e3a8a;
+  --steel: #4682b4;
+  --slate-blue: #4a6fa5;
+  --earth: var(--royal);
+  --earth-deep: var(--navy);
+  --earth-soft: color-mix(in srgb, var(--steel) 13%, white);
+  --petrol: var(--slate-blue);
+  --petrol-deep: var(--midnight);
+  --petrol-soft: color-mix(in srgb, var(--steel) 11%, white);
+  --border: #d7e2ec;
+  --input: #b9cadb;
+  --ring: #047857;
   --radius: 0.875rem;
   --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04);
-  --shadow-md: 0 12px 30px rgb(15 23 42 / 0.07);
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.025);
+  --shadow-md: 0 14px 36px rgb(11 60 93 / 0.12);
+  --shadow-card: 0 1px 2px rgb(11 60 93 / 0.05);
 }
 
 @theme inline {
@@ -59,6 +70,17 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
+  --color-navy: var(--navy);
+  --color-midnight: var(--midnight);
+  --color-royal: var(--royal);
+  --color-steel: var(--steel);
+  --color-slate-blue: var(--slate-blue);
+  --color-earth: var(--earth);
+  --color-earth-deep: var(--earth-deep);
+  --color-earth-soft: var(--earth-soft);
+  --color-petrol: var(--petrol);
+  --color-petrol-deep: var(--petrol-deep);
+  --color-petrol-soft: var(--petrol-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -92,8 +114,17 @@ select {
 }
 
 ::selection {
-  background: #cde8d5;
-  color: #123b24;
+  background: color-mix(in srgb, var(--steel) 24%, white);
+  color: var(--navy);
+}
+
+.sidebar-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 @layer base {
