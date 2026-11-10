@@ -45,7 +45,7 @@ export function MessagesV2Page() {
     [currentSession],
   );
   const messages = useMemo(() => {
-    // The service stores its demo data outside React; this token invalidates the snapshot after its update event.
+    // Le service conserve son cache hors de React ; ce jeton invalide la vue après une mise à jour.
     void version;
     return currentSession
       ? governanceService.listMessages(currentSession.user.id, workspaceIds)

@@ -172,13 +172,11 @@ export function UsersPage() {
         approved,
         { id: currentSession.user.id, name: currentSession.user.name },
       );
-      if (approved) {
-        userService.applyApprovedChange(
-          item.targetUserId,
-          item.field,
-          item.proposedValue,
-        );
-      }
+      await userService.refresh(
+        currentMembership.workspace.type === "HERITIA"
+          ? undefined
+          : currentMembership.workspace.id,
+      );
       notifySuccess(approved ? "Modification approuvée" : "Demande rejetée");
     } catch (error) {
       notifyError("La décision n'a pas été enregistrée", error instanceof Error ? error.message : undefined);

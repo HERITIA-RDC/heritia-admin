@@ -7,6 +7,7 @@ import {
   getActivityResourceLabel,
 } from "@/features/audit/activity-labels";
 import { activityService } from "@/services/activity/activity.service";
+import { EmptyState } from "@/shared/components/feedback/empty-state";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -138,7 +139,7 @@ export function ActivityAuditPage() {
               ))}
             </ol>
           ) : (
-            <p className="p-10 text-center text-sm text-muted-foreground">Aucun événement ne correspond aux filtres actuels.</p>
+            <EmptyState compact icon={Activity} title="Aucune activité" description="Les actions administratives enregistrées apparaîtront ici." className="m-4" />
           )}
         </CardContent>
       </Card>

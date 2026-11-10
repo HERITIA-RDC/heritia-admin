@@ -1,5 +1,5 @@
 import { Activity, Search, ShieldCheck, Trophy, UserRound, Users } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getWorkspaceHome } from "@/app/router/workspace-routing";
 import { useAuth } from "@/features/authentication/use-auth";
@@ -16,14 +16,19 @@ export function PlayersIndexPage() {
   const { activeMembership } = useAuth();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const [, setVersion] = useState(0);
   const membership = activeMembership;
-  const players = useMemo(() => {
-    if (!membership) return [];
-    const all = playerService.list();
-    const scoped = membership.workspace.type === "HERITIA" ? all : all.filter((player) => player.workspaceId === membership.workspace.id);
-    const needle = normalizeSearchText(query);
-    return scoped.filter((player) => !needle || normalizeSearchText(`${player.name} ${player.role} ${player.institution} ${player.groups.join(" ")}`).includes(needle));
-  }, [membership, query]);
+  useEffect(() => {
+    const refresh = () => setVersion((value) => value + 1);
+    window.addEventListener("heritia:players-updated", refresh);
+    return () => window.removeEventListener("heritia:players-updated", refresh);
+  }, []);
+  const all = playerService.list();
+  const scoped = membership?.workspace.type === "HERITIA"
+    ? all
+    : all.filter((player) => player.workspaceId === membership?.workspace.id);
+  const needle = normalizeSearchText(query);
+  const players = scoped.filter((player) => !needle || normalizeSearchText(`${player.name} ${player.role} ${player.institution} ${player.groups.join(" ")}`).includes(needle));
   if (!membership) return null;
   const basePath = getWorkspaceHome(membership.workspace);
   const averageQuiz = players.length ? Math.round(players.reduce((sum, player) => sum + player.quizAverage, 0) / players.length) : 0;

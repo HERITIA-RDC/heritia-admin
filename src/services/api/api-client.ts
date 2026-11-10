@@ -59,9 +59,14 @@ const apiBaseUrl = (
 ).replace(/\/$/, "");
 
 let currentActor: ApiActorContext | null = null;
+let currentAccessToken: string | null = null;
 
 export function configureApiActor(actor: ApiActorContext | null): void {
   currentActor = actor;
+}
+
+export function configureApiAccessToken(token: string | null): void {
+  currentAccessToken = token;
 }
 
 export function requireApiActor(): ApiActorContext {
@@ -94,6 +99,9 @@ export async function apiRequest<T>(
         : JSON.stringify(options.body),
       headers: {
         Accept: "application/json",
+        ...(currentAccessToken
+          ? { Authorization: `Bearer ${currentAccessToken}` }
+          : {}),
         ...(options.body === undefined
           ? {}
           : { "Content-Type": "application/json" }),

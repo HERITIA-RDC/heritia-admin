@@ -31,15 +31,4 @@ export const activityService = {
     emitDataEvent(EVENT_NAME);
     return cache;
   },
-
-  record(
-    input: Omit<ActivityEvent, "id" | "timestamp">
-      & { timestamp?: string },
-  ): Omit<ActivityEvent, "id"> {
-    // Un module encore simulé ne peut pas écrire lui-même dans le journal d'audit.
-    return {
-      ...input,
-      timestamp: input.timestamp ?? new Date().toISOString(),
-    };
-  },
 };

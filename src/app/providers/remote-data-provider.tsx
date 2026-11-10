@@ -8,16 +8,18 @@ import { useAuth } from "@/features/authentication/use-auth";
 import { activityService } from "@/services/activity/activity.service";
 import {
   adminRealtimeUrl,
-  ApiError,
   configureApiActor,
 } from "@/services/api/api-client";
 import { contributionService } from "@/services/contributions/contribution.service";
+import { communityService } from "@/services/communities/community.service";
 import { expeditionService } from "@/services/expeditions/expedition.service";
 import { governanceService } from "@/services/governance/governance.service";
 import { institutionService } from "@/services/institutions/institution.service";
 import { notificationService } from "@/services/notifications/notification.service";
-import { ErrorState } from "@/shared/components/feedback/error-state";
-import { Loader } from "@/shared/components/feedback/loader";
+import { playerService } from "@/services/players/player.service";
+import { resourceService } from "@/services/resources/resource.service";
+import { settingsService } from "@/services/settings/settings.service";
+import { userService } from "@/services/users/user.service";
 
 const realtimeEvents = [
   "contribution.created",
@@ -32,13 +34,27 @@ const realtimeEvents = [
   "assignment.created",
   "assignment.updated",
   "institution.status-changed",
+  "community.created",
+  "community.updated",
+  "community.challenge-created",
+  "player.updated",
+  "user.updated",
+  "settings.updated",
 ] as const;
+
+const dashboardResourceDomains = {
+  HERITIA: [],
+  SCHOOL: [],
+  UNIVERSITY: [],
+  MUSEUM: ["museum"],
+  NATIONAL_PARK: ["parks"],
+  COMMUNITY: [],
+  EXPERT: ["verification"],
+} as const;
 
 export function RemoteDataProvider({ children }: { children: ReactNode }) {
   const { session, activeMembership } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [retryToken, setRetryToken] = useState(0);
+  const [realtimeEnabled, setRealtimeEnabled] = useState(false);
 
   const context = useMemo(() => {
     if (!session || !activeMembership) return null;
@@ -77,10 +93,7 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
     }
 
     const hydrate = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        await Promise.all([
+      const results = await Promise.allSettled([
           contributionService.refresh(context.scopeWorkspaceId),
           expeditionService.refresh(context.scopeWorkspaceId),
           notificationService.refresh(context.userId, context.workspaceIds),
@@ -93,16 +106,18 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
             context.canSuperviseAll,
           ),
           institutionService.refresh(),
+          communityService.refresh(context.scopeWorkspaceId),
+          playerService.refresh(context.scopeWorkspaceId),
+          userService.refresh(context.scopeWorkspaceId),
+          settingsService.refresh(context.userId, context.actor.workspaceId),
+          ...dashboardResourceDomains[context.actor.workspaceType].map(
+            (domain) => resourceService.refresh(domain),
+          ),
         ]);
-      } catch (caught) {
-        if (!cancelled) {
-          const message = caught instanceof ApiError
-            ? `${caught.message}${caught.requestId ? ` Référence : ${caught.requestId}.` : ""}`
-            : "Une erreur inattendue empêche le chargement des données.";
-          setError(message);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
+      if (!cancelled) {
+        setRealtimeEnabled(
+          results.some((result) => result.status === "fulfilled"),
+        );
       }
     };
 
@@ -110,10 +125,10 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [context, retryToken]);
+  }, [context]);
 
   useEffect(() => {
-    if (!context || loading || error) return;
+    if (!context || !realtimeEnabled) return;
     const source = new EventSource(adminRealtimeUrl());
     let refreshTimer: number | undefined;
     const refresh = () => {
@@ -132,6 +147,13 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
             context.canSuperviseAll,
           ),
           institutionService.refresh(),
+          communityService.refresh(context.scopeWorkspaceId),
+          playerService.refresh(context.scopeWorkspaceId),
+          userService.refresh(context.scopeWorkspaceId),
+          settingsService.refresh(context.userId, context.actor.workspaceId),
+          ...dashboardResourceDomains[context.actor.workspaceType].map(
+            (domain) => resourceService.refresh(domain),
+          ),
         ]).catch(() => {
           // EventSource se reconnecte seul ; l'état courant reste utilisable hors ligne.
         });
@@ -144,20 +166,7 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(refreshTimer);
       source.close();
     };
-  }, [context, error, loading]);
+  }, [context, realtimeEnabled]);
 
-  if (context && loading) {
-    return <Loader variant="page" label="Chargement des données persistées" />;
-  }
-  if (context && error) {
-    return (
-      <main className="mx-auto w-full max-w-3xl p-6">
-        <ErrorState
-          description={error}
-          onRetry={() => setRetryToken((value) => value + 1)}
-        />
-      </main>
-    );
-  }
   return children;
 }

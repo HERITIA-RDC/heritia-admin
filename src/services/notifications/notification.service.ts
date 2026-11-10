@@ -1,7 +1,4 @@
-import type {
-  HeritiaNotification,
-  NotificationCategory,
-} from "@/features/notifications/types";
+import type { HeritiaNotification } from "@/features/notifications/types";
 import { apiRequest } from "@/services/api/api-client";
 import { emitDataEvent, replaceById } from "@/services/api/cache";
 
@@ -79,22 +76,5 @@ export const notificationService = {
       ? { ...item, read: true }
       : item);
     emitDataEvent(EVENT_NAME);
-  },
-
-  push(input: {
-    targetUserId: string;
-    actor: string;
-    action: string;
-    resource: string;
-    resourceId?: string;
-    resourcePath?: string;
-    workspaceId: string;
-    workspaceName: string;
-    category: NotificationCategory;
-    detail: string;
-  }): null {
-    // Les modules encore simulés ne créent plus de fausse notification locale.
-    void input;
-    return null;
   },
 };

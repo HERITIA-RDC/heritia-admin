@@ -12,7 +12,6 @@ import {
 import {
   type FormEvent,
   useEffect,
-  useMemo,
   useState,
 } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -28,7 +27,7 @@ import type {
   AssignmentStatus,
   MessagePriority,
 } from "@/features/governance/types";
-import { demoAccounts } from "@/mocks/demo-accounts.mock";
+import type { AdminUserRecord } from "@/features/users/types";
 import { activityService } from "@/services/activity/activity.service";
 import { governanceService } from "@/services/governance/governance.service";
 import { userService } from "@/services/users/user.service";
@@ -103,12 +102,6 @@ export function GovernancePage() {
 
   const view = (searchParams.get("view") as GovernanceView | null)
     ?? "assignments";
-  const centralAdmins = useMemo(() => demoAccounts
-    .filter(({ user }) => user.memberships.some(
-      ({ workspace }) => workspace.type === "HERITIA",
-    ))
-    .map(({ user }) => user), []);
-
   if (!session || !activeMembership) return null;
   const currentSession = session;
   const currentMembership = activeMembership;
@@ -127,6 +120,8 @@ export function GovernancePage() {
   );
   const messageRecipients = userService.list()
     .filter((item) => item.id !== session.user.id);
+  const centralAdmins = userService.list()
+    .filter((item) => item.profileType === "HERITIA_ADMIN");
 
   async function createAssignment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -269,7 +264,7 @@ export function GovernancePage() {
                   .filter((item) => item.id !== session.user.id)
                   .map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.name} · {item.title}
+                      {item.name} · {item.role}
                     </option>
                   ))}
               </select>
@@ -325,7 +320,7 @@ export function GovernancePage() {
           <DialogHeader>
             <DialogTitle>Nouveau message administratif</DialogTitle>
             <DialogDescription>
-              Messagerie interne simulée sans discussion en temps réel.
+              Messagerie interne persistée, distincte du journal d’audit.
             </DialogDescription>
           </DialogHeader>
           <form className="mt-5 space-y-4" onSubmit={sendMessage}>
@@ -546,7 +541,7 @@ function ActivityView({
 }: {
   items: ReturnType<typeof activityService.list>;
 }) {
-  return (
+  return items.length ? (
     <Card>
       <CardHeader>
         <CardTitle>Historique exploitable</CardTitle>
@@ -580,25 +575,20 @@ function ActivityView({
         </ol>
       </CardContent>
     </Card>
-  );
+  ) : <EmptyState icon={Activity} title="Aucune activité" description="Les actions administratives enregistrées apparaîtront ici." />;
 }
 
 function AdminsView({
   users,
   canManage,
 }: {
-  users: readonly (typeof demoAccounts)[number]["user"][];
+  users: readonly AdminUserRecord[];
   canManage: boolean;
 }) {
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    users.length ? <div className="grid gap-4 xl:grid-cols-2">
       {users.map((user) => {
-        const membership = user.memberships.find(
-          ({ workspace }) => workspace.type === "HERITIA",
-        );
-        const isSuper = membership?.roles.some(
-          ({ id }) => id === "heritia-super-admin",
-        );
+        const isSuper = user.role.toLocaleLowerCase("fr").includes("super");
         return (
           <Card key={user.id}>
             <CardContent className="p-5">
@@ -606,7 +596,7 @@ function AdminsView({
                 <div>
                   <p className="font-semibold">{user.name}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {user.title}
+                    {user.role}
                   </p>
                 </div>
                 <Badge variant={isSuper ? "primary" : "info"}>
@@ -618,7 +608,7 @@ function AdminsView({
                   Autorité effective
                 </p>
                 <p className="mt-2 text-sm leading-6">
-                  {membership?.permissions.length ?? 0} permissions · périmètre : {membership?.workspace.scope}
+                  Espace : {user.workspaceName}
                 </p>
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
@@ -630,7 +620,7 @@ function AdminsView({
           </Card>
         );
       })}
-    </div>
+    </div> : <EmptyState icon={UserCog} title="Aucun administrateur" description="Les administrateurs enregistrés dans HERITIA apparaîtront ici." />
   );
 }
 

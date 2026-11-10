@@ -6,6 +6,7 @@ import loginVisualTwo from "@/assets/images/ensemble.jpg";
 import loginVisualThree from "@/assets/images/download.jpg";
 import heritiaLogo from "@/assets/logos/logo-Herita2.png";
 import { getWorkspaceHome } from "@/app/router/workspace-routing";
+import { isApiAuthenticationEnabled } from "@/features/authentication/auth.service";
 import { useAuth } from "@/features/authentication/use-auth";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -26,6 +27,7 @@ export function LoginPage() {
   const [error, setError] = useState("");
   const [activeImage, setActiveImage] = useState(0);
   const [failedImages, setFailedImages] = useState<readonly number[]>([]);
+  const apiAuthentication = isApiAuthenticationEnabled();
 
   useEffect(() => {
     const availableImages = loginVisuals
@@ -138,14 +140,14 @@ export function LoginPage() {
               <Label htmlFor="email">Adresse e-mail</Label>
               <div className="relative">
                 <Mail className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input id="email" name="email" type="email" className="pl-9" defaultValue="admin@demo.heritia.invalid" autoComplete="username" required />
+                <Input id="email" name="email" type="email" className="pl-9" defaultValue={apiAuthentication ? "admin@heritia.local" : "admin@demo.heritia.invalid"} autoComplete="username" required />
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Mot de passe</Label>
               <div className="relative">
                 <LockKeyhole className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input id="password" name="password" type={showPassword ? "text" : "password"} className="px-9" defaultValue="HeritiaDemo2026!" autoComplete="current-password" minLength={6} required aria-describedby={error ? "login-error" : undefined} aria-invalid={Boolean(error)} />
+                <Input id="password" name="password" type={showPassword ? "text" : "password"} className="px-9" defaultValue={apiAuthentication ? "Admin1234!" : "HeritiaDemo2026!"} autoComplete="current-password" minLength={6} required aria-describedby={error ? "login-error" : undefined} aria-invalid={Boolean(error)} />
                 <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute top-1/2 right-1 grid size-10 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
@@ -156,8 +158,8 @@ export function LoginPage() {
           </form>
 
           <div className="mt-6 rounded-xl border border-earth/20 bg-earth-soft p-4 text-sm">
-            <p className="flex items-center gap-2 font-semibold text-earth-deep"><ShieldCheck className="size-4" />Environnement de démonstration</p>
-            <p className="mt-1 leading-6 text-muted-foreground">Les identifiants présents dans <span className="font-medium text-foreground">public/cles.json</span> ouvrent une session locale. Aucun mot de passe n’est conservé dans la session.</p>
+            <p className="flex items-center gap-2 font-semibold text-earth-deep"><ShieldCheck className="size-4" />{apiAuthentication ? "Environnement API local" : "Environnement de démonstration"}</p>
+            <p className="mt-1 leading-6 text-muted-foreground">{apiAuthentication ? "La connexion est vérifiée par l’API HERITIA et la session est enregistrée dans PostgreSQL." : <>Les identifiants présents dans <span className="font-medium text-foreground">public/cles.json</span> ouvrent une session locale. Aucun mot de passe n’est conservé dans la session.</>}</p>
           </div>
         </div>
       </section>

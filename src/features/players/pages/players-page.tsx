@@ -9,7 +9,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/features/authentication/use-auth";
 import type { Player } from "@/features/players/types";
 import {
@@ -42,17 +42,21 @@ export function PlayersPage() {
   const { session, activeMembership } = useAuth();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Player | null>(null);
+  const [, setVersion] = useState(0);
 
-  const players = useMemo(() => {
-    if (!session || !activeMembership) return [];
-    if (activeMembership.workspace.type === "HERITIA") {
-      return playerService.list();
-    }
-    if (session.user.id === "demo-teacher") {
-      return playerService.list("school-lukaya-demo");
-    }
-    return playerService.list(activeMembership.workspace.id);
-  }, [activeMembership, session]);
+  useEffect(() => {
+    const refresh = () => setVersion((value) => value + 1);
+    window.addEventListener("heritia:players-updated", refresh);
+    return () => window.removeEventListener("heritia:players-updated", refresh);
+  }, []);
+
+  const players = !session || !activeMembership
+    ? []
+    : activeMembership.workspace.type === "HERITIA"
+      ? playerService.list()
+      : session.user.id === "demo-teacher"
+        ? playerService.list("school-lukaya-demo")
+        : playerService.list(activeMembership.workspace.id);
 
   if (!session || !activeMembership) return null;
   const needle = normalizeSearchText(query);

@@ -263,7 +263,8 @@ Lorsqu’un utilisateur possède plusieurs espaces autorisés, il peut changer d
 
 Les données métier principales sont maintenant persistées dans PostgreSQL via
 `heritia-api` : contributions, expéditions, workflow éditorial, archives,
-institutions, messages, notifications, missions, demandes administratives et
+institutions, communautés, utilisateurs, joueurs, paramètres, messages,
+notifications, missions, demandes administratives, ressources des modules et
 journal d'activité.
 
 ```text
@@ -283,11 +284,13 @@ les caches des services avant d'afficher l'application. Une erreur serveur
 affiche un écran réessayable ; une mutation n'annonce son succès qu'après la
 réponse de l'API.
 
-### Modules encore simulés
+### Module encore simulé
 
-- authentification, identité, rôles et sélection du workspace de démonstration ;
-- module Joueurs et progression associée ;
-- préférences strictement locales et téléversement de fichiers binaires.
+- authentification, identité, rôles et sélection du workspace de démonstration.
+
+Les données métier des dashboards démarrent vides et sont chargées depuis les
+services REST. Le téléversement de fichiers reste indisponible tant que le
+service de stockage n'est pas raccordé ; aucun fichier fictif n'est injecté.
 
 Le contexte `actor` envoyé par le frontend sert uniquement à tester les règles
 métier. Il devra être dérivé côté serveur d'un jeton signé avant mise en
@@ -302,8 +305,8 @@ localStorage.getItem(...)
 localStorage.setItem(...)
 ```
 
-Les accès au stockage local résiduels doivent passer par la couche `services`.
-Les données métier raccordées ne doivent jamais revenir à une source locale.
+Le stockage local est réservé à la session d'authentification de démonstration.
+Les données métier ne doivent jamais revenir à une source locale.
 
 ---
 

@@ -95,6 +95,7 @@ export function NotificationsPage() {
           <Button
             variant="outline"
             onClick={() => void markAll()}
+            disabled={!items.length}
           >
             <CheckCheck />
             Tout marquer comme lu

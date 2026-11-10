@@ -2,15 +2,15 @@ import type {
   Player,
   ProgressionEstimate,
 } from "@/features/players/types";
-import { playerMocks } from "@/mocks/players.mock";
-import { storageService } from "@/services/storage/storage.service";
+import { apiRequest } from "@/services/api/api-client";
+import { emitDataEvent } from "@/services/api/cache";
 
-const STORAGE_KEY = "players:v1";
-
-function readAll() {
-  return storageService.read<readonly Player[]>(STORAGE_KEY)
-    ?? playerMocks;
+interface PaginatedPlayers {
+  items: readonly Player[];
 }
+
+const EVENT_NAME = "heritia:players-updated";
+let cache: readonly Player[] = [];
 
 /**
  * Estimation locale explicable. Elle ne constitue ni une IA ni une prédiction scientifique.
@@ -40,13 +40,21 @@ export function estimatePlayerProgression(player: Player): ProgressionEstimate {
 
 export const playerService = {
   list(workspaceId?: string) {
-    const players = readAll();
     return workspaceId
-      ? players.filter((item) => item.workspaceId === workspaceId)
-      : players;
+      ? cache.filter((item) => item.workspaceId === workspaceId)
+      : cache;
   },
 
   get(id: string) {
-    return readAll().find((item) => item.id === id) ?? null;
+    return cache.find((item) => item.id === id) ?? null;
+  },
+
+  async refresh(workspaceId?: string): Promise<readonly Player[]> {
+    const query = new URLSearchParams({ pageSize: "100" });
+    if (workspaceId) query.set("workspaceId", workspaceId);
+    const result = await apiRequest<PaginatedPlayers>(`/admin/players?${query}`);
+    cache = result.items;
+    emitDataEvent(EVENT_NAME);
+    return cache;
   },
 };

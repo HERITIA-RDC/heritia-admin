@@ -10,16 +10,13 @@ import {
   Target,
   Users,
 } from "lucide-react";
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/authentication/use-auth";
-import type { Community, CommunityChallenge } from "@/features/communities/types";
-import { communityMocks } from "@/mocks/communities.mock";
-import { activityService } from "@/services/activity/activity.service";
-import { notificationService } from "@/services/notifications/notification.service";
-import { storageService } from "@/services/storage/storage.service";
+import type { Community } from "@/features/communities/types";
+import { communityService } from "@/services/communities/community.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -43,17 +40,21 @@ import { Label } from "@/shared/components/ui/label";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { normalizeSearchText } from "@/shared/utils/normalize-search-text";
 
-const STORAGE_KEY = "communities:v1";
-
 export function CommunitiesPage() {
   const { session, activeMembership } = useAuth();
   const navigate = useNavigate();
   const [communities, setCommunities] = useState<readonly Community[]>(() =>
-    storageService.read<readonly Community[]>(STORAGE_KEY) ?? communityMocks,
+    communityService.list(),
   );
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Community | null>(null);
   const [challengeOpen, setChallengeOpen] = useState(false);
+
+  useEffect(() => {
+    const refresh = () => setCommunities(communityService.list());
+    window.addEventListener("heritia:communities-updated", refresh);
+    return () => window.removeEventListener("heritia:communities-updated", refresh);
+  }, []);
 
   const scoped = useMemo(() => {
     if (!activeMembership) return [];
@@ -63,58 +64,28 @@ export function CommunitiesPage() {
   }, [activeMembership, communities]);
 
   if (!session || !activeMembership) return null;
-  const currentSession = session;
   const needle = normalizeSearchText(query);
   const filtered = scoped.filter((item) => normalizeSearchText(
     `${item.name} ${item.description}`,
   ).includes(needle));
   const canCreateChallenge = activeMembership.permissions.includes("challenges.create");
 
-  function persist(items: readonly Community[]) {
-    setCommunities(items);
-    storageService.write(STORAGE_KEY, items);
-  }
-
-  function createChallenge(event: FormEvent<HTMLFormElement>) {
+  async function createChallenge(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const target = selected ?? scoped[0];
     if (!target) return;
     const form = new FormData(event.currentTarget);
-    const challenge: CommunityChallenge = {
-      id: `challenge-${crypto.randomUUID()}`,
-      title: String(form.get("title") ?? ""),
-      description: String(form.get("description") ?? ""),
-      audience: String(form.get("audience") ?? "Tous les membres"),
-      status: "DRAFT",
-      progress: 0,
-    };
-    persist(communities.map((item) => item.id === target.id
-      ? { ...item, challenges: [challenge, ...item.challenges] }
-      : item));
-    activityService.record({
-      actorId: currentSession.user.id,
-      actorName: currentSession.user.name,
-      action: "COMMUNITY_CHALLENGE_CREATED",
-      resourceType: "challenge",
-      resourceId: challenge.id,
-      resourceLabel: challenge.title,
-      workspaceId: target.id,
-      workspaceName: target.name,
-      metadata: { audience: challenge.audience },
-    });
-    notificationService.push({
-      targetUserId: "*",
-      actor: currentSession.user.name,
-      action: "a préparé un nouveau défi",
-      resource: challenge.title,
-      resourceId: challenge.id,
-      workspaceId: target.id,
-      workspaceName: target.name,
-      category: "PLAYER",
-      detail: challenge.description,
-    });
-    setChallengeOpen(false);
-    notifySuccess("Défi créé", "Il reste en brouillon jusqu’à son activation.");
+    try {
+      await communityService.createChallenge(target.id, {
+        title: String(form.get("title") ?? ""),
+        description: String(form.get("description") ?? ""),
+        audience: String(form.get("audience") ?? "Tous les membres"),
+      });
+      setChallengeOpen(false);
+      notifySuccess("Défi créé", "Il reste en brouillon jusqu’à son activation.");
+    } catch (error) {
+      notifyError("Le défi n’a pas été enregistré", error instanceof Error ? error.message : undefined);
+    }
   }
 
   return (
@@ -126,7 +97,7 @@ export function CommunitiesPage() {
         title="Communautés"
         description="Les membres, activités, contributions, signalements, défis et expéditions restent isolés selon leur périmètre."
         actions={canCreateChallenge ? (
-          <Button onClick={() => setChallengeOpen(true)}>
+          <Button onClick={() => setChallengeOpen(true)} disabled={!scoped.length}>
             <Plus />
             Créer un défi
           </Button>

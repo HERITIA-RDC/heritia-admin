@@ -1,15 +1,86 @@
-import { demoAccounts } from "@/mocks/demo-accounts.mock";
+import {
+  demoAccounts,
+  platformPermissions,
+  superAdminPermissions,
+  type DemoUser,
+} from "@/mocks/demo-accounts.mock";
+import {
+  apiRequest,
+  configureApiAccessToken,
+} from "@/services/api/api-client";
 import { storageService } from "@/services/storage/storage.service";
+import type { WorkspaceMembership } from "@/shared/types/workspace.types";
 import type { AuthSession, LoginCredentials } from "./types";
 
 const SESSION_KEY = "session";
-const CURRENT_DATA_VERSION = 2;
+const CURRENT_DATA_VERSION = 3;
 
-function migrateLegacySession(session: AuthSession | null) {
-  if (!session) return null;
+interface ApiLoginResult {
+  accessToken: string;
+  refreshToken: string;
+  user: {
+    id: string;
+    email: string;
+    username: string;
+    displayName: string | null;
+    emailVerified: boolean;
+    roles: readonly string[];
+  };
+}
+
+export function isApiAuthenticationEnabled(): boolean {
+  return String(import.meta.env.VITE_HERITIA_AUTH_MODE ?? "demo")
+    .toLocaleLowerCase("en") === "api";
+}
+
+function createApiMembership(roles: readonly string[]): WorkspaceMembership {
+  const isAdmin = roles.includes("ADMIN");
+  const permissions = isAdmin ? superAdminPermissions : platformPermissions;
+  const roleName = isAdmin
+    ? "Super Admin HERITIA"
+    : roles.join(", ") || "Administrateur HERITIA";
+
+  return {
+    workspace: {
+      id: "heritia-platform",
+      type: "HERITIA",
+      name: "Administration HERITIA",
+      scope: "plateforme",
+    },
+    roles: [{
+      id: `api-${roles[0]?.toLocaleLowerCase("en") ?? "admin"}`,
+      name: roleName,
+      permissions,
+    }],
+    permissions,
+  };
+}
+
+function createApiUser(result: ApiLoginResult): DemoUser {
+  const displayName = result.user.displayName?.trim()
+    || result.user.username.trim()
+    || result.user.email;
+  const membership = createApiMembership(result.user.roles);
+
+  return {
+    id: result.user.id,
+    name: displayName,
+    email: result.user.email,
+    title: membership.roles[0]?.name ?? "Administrateur HERITIA",
+    accountStatus: result.user.emailVerified
+      ? "VERIFIED"
+      : "PENDING_VERIFICATION",
+    memberships: [membership],
+  };
+}
+
+function migrateLegacySession(session: AuthSession | null): AuthSession | null {
+  if (!session || session.authMode === "api") return session;
 
   const canonicalAccount = demoAccounts.find(
-    ({ user }) => user.email.toLocaleLowerCase("fr") === session.user.email.toLocaleLowerCase("fr"),
+    ({ user }) =>
+      user.email.toLocaleLowerCase("fr")
+        === session.user.email.toLocaleLowerCase("fr"),
   );
   if (canonicalAccount && session.dataVersion !== CURRENT_DATA_VERSION) {
     const activeWorkspaceId = canonicalAccount.user.memberships.some(
@@ -21,6 +92,7 @@ function migrateLegacySession(session: AuthSession | null) {
       user: canonicalAccount.user,
       activeWorkspaceId,
       dataVersion: CURRENT_DATA_VERSION,
+      authMode: "demo",
     };
     storageService.write(SESSION_KEY, refreshed);
     return refreshed;
@@ -43,44 +115,92 @@ function migrateLegacySession(session: AuthSession | null) {
       ? session.activeWorkspaceId
       : currentDemo.user.memberships[0].workspace.id,
     dataVersion: CURRENT_DATA_VERSION,
+    authMode: "demo",
   };
   storageService.write(SESSION_KEY, migrated);
   return migrated;
 }
 
+function readConfiguredSession(): AuthSession | null {
+  const session = migrateLegacySession(
+    storageService.read<AuthSession>(SESSION_KEY),
+  );
+  const expectsApi = isApiAuthenticationEnabled();
+  const usesApi = session?.authMode === "api";
+
+  if (session && expectsApi !== usesApi) {
+    storageService.remove(SESSION_KEY);
+    configureApiAccessToken(null);
+    return null;
+  }
+
+  configureApiAccessToken(session?.accessToken ?? null);
+  return session;
+}
+
+async function loginWithApi(
+  credentials: LoginCredentials,
+): Promise<AuthSession> {
+  const result = await apiRequest<ApiLoginResult>("/auth/login", {
+    method: "POST",
+    body: {
+      email: credentials.email.trim().toLocaleLowerCase("en"),
+      password: credentials.password,
+    },
+  });
+  const user = createApiUser(result);
+  const session: AuthSession = {
+    user,
+    activeWorkspaceId: user.memberships[0].workspace.id,
+    dataVersion: CURRENT_DATA_VERSION,
+    authMode: "api",
+    accessToken: result.accessToken,
+    refreshToken: result.refreshToken,
+  };
+  configureApiAccessToken(result.accessToken);
+  storageService.write(SESSION_KEY, session);
+  return session;
+}
+
+async function loginWithDemo(
+  credentials: LoginCredentials,
+): Promise<AuthSession> {
+  await new Promise((resolve) => window.setTimeout(resolve, 500));
+  const normalizedEmail = credentials.email.trim().toLocaleLowerCase("en");
+  const account = demoAccounts.find(
+    ({ user }) => user.email.toLocaleLowerCase("en") === normalizedEmail,
+  );
+
+  if (!account || account.password !== credentials.password) {
+    throw new Error("Compte de démonstration ou mot de passe incorrect.");
+  }
+
+  const session: AuthSession = {
+    user: account.user,
+    activeWorkspaceId: account.user.memberships[0].workspace.id,
+    dataVersion: CURRENT_DATA_VERSION,
+    authMode: "demo",
+  };
+  storageService.write(SESSION_KEY, session);
+  return session;
+}
+
 export const authService = {
-  getSession() {
-    return migrateLegacySession(storageService.read<AuthSession>(SESSION_KEY));
+  getSession(): AuthSession | null {
+    return readConfiguredSession();
   },
 
-  async login(credentials: LoginCredentials) {
-    await new Promise((resolve) => window.setTimeout(resolve, 500));
-
-    const normalizedEmail = credentials.email.trim().toLocaleLowerCase("en");
-    const account = demoAccounts.find(
-      ({ user }) => user.email.toLocaleLowerCase("en") === normalizedEmail,
-    );
-
-    if (!account || account.password !== credentials.password) {
-      throw new Error("Compte de démonstration ou mot de passe incorrect.");
-    }
-
-    const session: AuthSession = {
-      user: account.user,
-      activeWorkspaceId: account.user.memberships[0].workspace.id,
-      dataVersion: CURRENT_DATA_VERSION,
-    };
-
-    // Le mot de passe n'entre jamais dans l'objet de session persistant.
-    storageService.write(SESSION_KEY, session);
-    return session;
+  login(credentials: LoginCredentials): Promise<AuthSession> {
+    return isApiAuthenticationEnabled()
+      ? loginWithApi(credentials)
+      : loginWithDemo(credentials);
   },
 
-  updateSession(session: AuthSession) {
+  updateSession(session: AuthSession): void {
     storageService.write(SESSION_KEY, session);
   },
 
-  updateProfile(name: string, title: string) {
+  updateProfile(name: string, title: string): AuthSession | null {
     const session = this.getSession();
     if (!session) return null;
     const next = {
@@ -95,7 +215,17 @@ export const authService = {
     return next;
   },
 
-  logout() {
+  logout(): void {
+    const session = this.getSession();
+    if (session?.authMode === "api" && session.refreshToken) {
+      void apiRequest("/auth/logout", {
+        method: "POST",
+        body: { refreshToken: session.refreshToken },
+      }).catch(() => {
+        // La session locale doit pouvoir être fermée même si l'API est hors ligne.
+      });
+    }
+    configureApiAccessToken(null);
     storageService.remove(SESSION_KEY);
   },
 };

@@ -45,7 +45,7 @@ const contributorPermissions = [
   "verification.read",
 ] as const satisfies readonly Permission[];
 
-const platformPermissions = [
+export const platformPermissions = [
   ...commonPermissions,
   "users.read",
   "users.update",
@@ -88,7 +88,7 @@ const platformPermissions = [
 ] as const satisfies readonly Permission[];
 
 // Les opérations de sécurité et de suppression restent propres au Super Admin.
-const superAdminPermissions = [
+export const superAdminPermissions = [
   ...platformPermissions,
   "roles.read",
   "roles.update",
