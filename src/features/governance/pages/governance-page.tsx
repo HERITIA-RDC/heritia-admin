@@ -33,7 +33,7 @@ import { activityService } from "@/services/activity/activity.service";
 import { governanceService } from "@/services/governance/governance.service";
 import { userService } from "@/services/users/user.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -128,52 +128,73 @@ export function GovernancePage() {
   const messageRecipients = userService.list()
     .filter((item) => item.id !== session.user.id);
 
-  function createAssignment(event: FormEvent<HTMLFormElement>) {
+  async function createAssignment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const assigneeId = String(form.get("assigneeId") ?? "");
     const assignee = centralAdmins.find((item) => item.id === assigneeId);
     if (!assignee) return;
-    governanceService.createAssignment({
-      title: String(form.get("title") ?? ""),
-      description: String(form.get("description") ?? ""),
-      authorId: currentSession.user.id,
-      authorName: currentSession.user.name,
-      assigneeId: assignee.id,
-      assigneeName: assignee.name,
-      workspaceId: currentMembership.workspace.id,
-      workspaceName: currentMembership.workspace.name,
-      relatedResource: String(form.get("relatedResource") ?? "") || undefined,
-      priority: String(form.get("priority")) as AssignmentPriority,
-      dueAt: String(form.get("dueAt") ?? "") || undefined,
-    });
-    setAssignmentOpen(false);
-    notifySuccess(
-      "Mission créée",
-      "Le message, la notification et l’événement d’historique ont été générés.",
-    );
+    try {
+      await governanceService.createAssignment({
+        title: String(form.get("title") ?? ""),
+        description: String(form.get("description") ?? ""),
+        authorId: currentSession.user.id,
+        authorName: currentSession.user.name,
+        assigneeId: assignee.id,
+        assigneeName: assignee.name,
+        workspaceId: currentMembership.workspace.id,
+        workspaceName: currentMembership.workspace.name,
+        relatedResource: String(form.get("relatedResource") ?? "") || undefined,
+        priority: String(form.get("priority")) as AssignmentPriority,
+        dueAt: String(form.get("dueAt") ?? "") || undefined,
+      });
+      setAssignmentOpen(false);
+      notifySuccess(
+        "Mission créée",
+        "Le message, la notification et l’événement d’historique ont été générés.",
+      );
+    } catch (error) {
+      notifyError("La mission n'a pas été créée", error instanceof Error ? error.message : undefined);
+    }
   }
 
-  function sendMessage(event: FormEvent<HTMLFormElement>) {
+  async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const recipientId = String(form.get("recipientId") ?? "");
     const recipient = messageRecipients.find((item) => item.id === recipientId);
     if (!recipient) return;
-    governanceService.sendMessage({
-      senderId: currentSession.user.id,
-      senderName: currentSession.user.name,
-      recipientId: recipient.id,
-      recipientName: recipient.name,
-      subject: String(form.get("subject") ?? ""),
-      body: String(form.get("body") ?? ""),
-      relatedResource: String(form.get("relatedResource") ?? "") || undefined,
-      workspaceId: currentMembership.workspace.id,
-      workspaceName: currentMembership.workspace.name,
-      priority: String(form.get("priority")) as MessagePriority,
-    });
-    setMessageOpen(false);
-    notifySuccess("Message envoyé");
+    try {
+      await governanceService.sendMessage({
+        senderId: currentSession.user.id,
+        senderName: currentSession.user.name,
+        recipientId: recipient.id,
+        recipientName: recipient.name,
+        subject: String(form.get("subject") ?? ""),
+        body: String(form.get("body") ?? ""),
+        relatedResource: String(form.get("relatedResource") ?? "") || undefined,
+        workspaceId: currentMembership.workspace.id,
+        workspaceName: currentMembership.workspace.name,
+        priority: String(form.get("priority")) as MessagePriority,
+      });
+      setMessageOpen(false);
+      notifySuccess("Message envoyé");
+    } catch (error) {
+      notifyError("Le message n'a pas été envoyé", error instanceof Error ? error.message : undefined);
+    }
+  }
+
+  async function updateAssignmentStatus(item: Assignment, status: AssignmentStatus) {
+    try {
+      await governanceService.updateAssignmentStatus(
+        item.id,
+        status,
+        { id: currentSession.user.id, name: currentSession.user.name },
+      );
+      notifySuccess("Statut de la mission mis à jour");
+    } catch (error) {
+      notifyError("Le statut n'a pas été mis à jour", error instanceof Error ? error.message : undefined);
+    }
   }
 
   return (
@@ -217,11 +238,7 @@ export function GovernancePage() {
         <AssignmentsView
           items={assignments}
           currentUserId={session.user.id}
-          onStatus={(item, status) => governanceService.updateAssignmentStatus(
-            item.id,
-            status,
-            { id: session.user.id, name: session.user.name },
-          )}
+          onStatus={updateAssignmentStatus}
         />
       ) : null}
       {view === "messages" ? <MessagesView items={messages} /> : null}

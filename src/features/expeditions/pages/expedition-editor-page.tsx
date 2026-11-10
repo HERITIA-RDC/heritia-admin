@@ -6,7 +6,7 @@ import { useAuth } from "@/features/authentication/use-auth";
 import type { WorkflowActor } from "@/features/content-governance/types";
 import type { ExpeditionDifficulty, ExpeditionDraftInput, ExpeditionMode } from "@/features/expeditions/types";
 import { expeditionService } from "@/services/expeditions/expedition.service";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
@@ -22,7 +22,7 @@ export function ExpeditionEditorPage() {
   if (expeditionId && !existing) return <Navigate to={`${basePath}/expeditions`} replace />;
   const actor: WorkflowActor = { userId: session.user.id, name: session.user.name, workspaceId: activeMembership.workspace.id, workspaceName: activeMembership.workspace.name, workspaceType: activeMembership.workspace.type, permissions: activeMembership.permissions };
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const input: ExpeditionDraftInput = {
@@ -31,10 +31,18 @@ export function ExpeditionEditorPage() {
       steps: [{ id: existing?.steps[0]?.id ?? `step-${crypto.randomUUID()}`, title: String(form.get("stepTitle") ?? "Étape 1"), description: String(form.get("stepDescription") ?? ""), location: String(form.get("stepLocation") ?? "") || undefined, content: String(form.get("stepContent") ?? ""), task: String(form.get("stepTask") ?? ""), quiz: String(form.get("stepQuiz") ?? "") || undefined, media: String(form.get("stepMedia") ?? "") || undefined, checkpoint: String(form.get("stepCheckpoint") ?? ""), latitude: Number(form.get("latitude") ?? "") || undefined, longitude: Number(form.get("longitude") ?? "") || undefined, mapResourceId: String(form.get("mapResourceId") ?? "") || undefined, placeId: String(form.get("placeId") ?? "") || undefined, reward: String(form.get("stepReward") ?? "") || undefined, unlockCondition: String(form.get("unlockCondition") ?? "") || undefined }],
       reward: { points: Number(form.get("rewardPoints") ?? 0), badge: String(form.get("rewardBadge") ?? "") || undefined, title: String(form.get("rewardTitle") ?? "") || undefined, passportStamp: String(form.get("passportStamp") ?? "") || undefined, progression: Number(form.get("rewardProgression") ?? 0), unlock: String(form.get("rewardUnlock") ?? "") || undefined },
     };
-    const saved = existing ? expeditionService.update(existing.id, input, actor) : expeditionService.create(input, actor);
-    if (!saved) return;
-    notifySuccess(existing ? "Expédition mise à jour" : "Expédition créée", "Le parcours est enregistré comme brouillon privé.");
-    navigate(`${basePath}/expeditions/${saved.id}`);
+    try {
+      const saved = existing
+        ? await expeditionService.update(existing.id, input, actor)
+        : await expeditionService.create(input, actor);
+      notifySuccess(existing ? "Expédition mise à jour" : "Expédition créée", "Le parcours est enregistré comme brouillon privé.");
+      navigate(`${basePath}/expeditions/${saved.id}`);
+    } catch (error) {
+      notifyError(
+        "L'expédition n'a pas été enregistrée",
+        error instanceof Error ? error.message : undefined,
+      );
+    }
   }
 
   const nav = [{ id: "essentials", label: "Essentiel", icon: Flag }, { id: "schedule", label: "Calendrier", icon: CalendarRange }, { id: "requirements", label: "Conditions", icon: ShieldCheck }, { id: "journey", label: "Parcours", icon: Route }, { id: "rewards", label: "Récompenses", icon: Gift }];

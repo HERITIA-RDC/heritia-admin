@@ -259,44 +259,39 @@ Lorsqu’un utilisateur possède plusieurs espaces autorisés, il peut changer d
 
 ---
 
-## Développement sans backend
+## Intégration avec `heritia-api`
 
-Pendant le développement initial du frontend, le backend HERITIA n’est pas encore connecté.
-
-Nous utilisons temporairement `localStorage` pour simuler :
-
-- authentification ;
-- utilisateurs ;
-- rôles ;
-- permissions ;
-- workspaces ;
-- préférences ;
-- données de démonstration ;
-- états de workflow.
-
-Architecture temporaire :
+Les données métier principales sont maintenant persistées dans PostgreSQL via
+`heritia-api` : contributions, expéditions, workflow éditorial, archives,
+institutions, messages, notifications, missions, demandes administratives et
+journal d'activité.
 
 ```text
-UI
-↓
-Hooks / Context
-↓
-Services
-↓
-localStorage
+UI → services asynchrones → REST /api/v1/admin → Prisma → PostgreSQL
+                         ↖ invalidations SSE ────┘
 ```
 
-Architecture finale :
+Copier `.env.example` vers `.env.local` si l'API locale n'utilise pas la valeur
+par défaut :
 
 ```text
-UI
-↓
-Hooks / Context
-↓
-Services
-↓
-heritia-api
+VITE_HERITIA_API_URL=http://localhost:3000/api/v1
 ```
+
+Au démarrage d'une session de démonstration, le fournisseur de données hydrate
+les caches des services avant d'afficher l'application. Une erreur serveur
+affiche un écran réessayable ; une mutation n'annonce son succès qu'après la
+réponse de l'API.
+
+### Modules encore simulés
+
+- authentification, identité, rôles et sélection du workspace de démonstration ;
+- module Joueurs et progression associée ;
+- préférences strictement locales et téléversement de fichiers binaires.
+
+Le contexte `actor` envoyé par le frontend sert uniquement à tester les règles
+métier. Il devra être dérivé côté serveur d'un jeton signé avant mise en
+production.
 
 ### Important
 
@@ -307,9 +302,8 @@ localStorage.getItem(...)
 localStorage.setItem(...)
 ```
 
-Les accès au stockage doivent passer par la couche `services`.
-
-Cela permettra de remplacer progressivement `localStorage` par `heritia-api` sans reconstruire les interfaces.
+Les accès au stockage local résiduels doivent passer par la couche `services`.
+Les données métier raccordées ne doivent jamais revenir à une source locale.
 
 ---
 

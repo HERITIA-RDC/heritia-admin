@@ -5,7 +5,7 @@ import { governanceService } from "@/services/governance/governance.service";
 import { institutionService } from "@/services/institutions/institution.service";
 import { storageService } from "@/services/storage/storage.service";
 import { userService } from "@/services/users/user.service";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -55,9 +55,9 @@ export function WorkspaceSettingsV2Page() {
     const data: SettingsData = { publicEmail: String(form.get("publicEmail") ?? previous.publicEmail), phone: String(form.get("phone") ?? previous.phone), website: String(form.get("website") ?? previous.website), bio: String(form.get("bio") ?? previous.bio), address: String(form.get("address") ?? previous.address), registrationNumber: String(form.get("registrationNumber") ?? previous.registrationNumber), postalBox: String(form.get("postalBox") ?? previous.postalBox), foundedYear: String(form.get("foundedYear") ?? previous.foundedYear), externalLinks: String(form.get("externalLinks") ?? previous.externalLinks), imageReferences: String(form.get("imageReferences") ?? previous.imageReferences), notificationEmail: form.has("notificationEmail") ? form.get("notificationEmail") === "on" : previous.notificationEmail, notificationWorkflow: form.has("notificationWorkflow") ? form.get("notificationWorkflow") === "on" : previous.notificationWorkflow, notificationSecurity: form.has("notificationSecurity") ? form.get("notificationSecurity") === "on" : previous.notificationSecurity, language: selectedLanguage, timezone: String(form.get("timezone") ?? previous.timezone), density: String(form.get("density") ?? previous.density) };
     storageService.write(storageKey, data); updateProfile(String(form.get("name") ?? currentSession.user.name).trim(), String(form.get("title") ?? currentSession.user.title).trim()); notifySuccess("Paramètres enregistrés", "Les données publiques restent séparées des justificatifs privés de vérification.");
   }
-  function inviteAdmin(event: FormEvent<HTMLFormElement>) {
+  async function inviteAdmin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = new FormData(event.currentTarget); const user = availableUsers.find((item) => item.id === String(form.get("userId"))); const preset = rolePresets[String(form.get("role")) as keyof typeof rolePresets]; if (!user || !preset) return;
-    governanceService.inviteInternalAdmin({ userId: user.id, name: user.name, email: user.emailPublic ?? "Adresse privée", title: user.role, role: preset.label, workspaceId: workspace.id, workspaceName: workspace.name, scope: `${workspace.type.toLocaleLowerCase()}:${workspace.id}`, permissions: preset.permissions, actorId: currentSession.user.id, actorName: currentSession.user.name }); setInviteOpen(false); notifySuccess("Invitation enregistrée", "Le compte existant a été notifié et l’action ajoutée à l’historique.");
+    try { await governanceService.inviteInternalAdmin({ userId: user.id, name: user.name, email: user.emailPublic ?? "Adresse privée", title: user.role, role: preset.label, workspaceId: workspace.id, workspaceName: workspace.name, scope: `${workspace.type.toLocaleLowerCase()}:${workspace.id}`, permissions: preset.permissions, actorId: currentSession.user.id, actorName: currentSession.user.name }); setInviteOpen(false); notifySuccess("Invitation enregistrée", "Le compte existant a été notifié et l’action ajoutée à l’historique."); } catch (error) { notifyError("L'invitation n'a pas été enregistrée", error instanceof Error ? error.message : undefined); }
   }
 
   return <div className="space-y-6">

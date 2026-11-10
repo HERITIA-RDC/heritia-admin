@@ -5,7 +5,7 @@ import type { AdministrativeMessage, MessagePriority } from "@/features/governan
 import { governanceService } from "@/services/governance/governance.service";
 import { userService } from "@/services/users/user.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -65,56 +65,88 @@ export function MessagesV2Page() {
   const visibleThreads = threads.filter((thread) => matchesFolder(thread, folder, userId));
   const selectedThread = threads.find((thread) => thread.id === selectedThreadId) ?? null;
 
-  function sendMessage(event: FormEvent<HTMLFormElement>) {
+  async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const recipientId = String(form.get("recipientId") ?? "");
     const recipient = recipients.find((item) => item.id === recipientId);
     if (!recipient) return;
-    governanceService.sendMessage({
-      senderId: userId,
-      senderName: userName,
-      recipientId,
-      recipientName: recipient.name,
-      subject: String(form.get("subject") ?? "").trim(),
-      body: String(form.get("body") ?? "").trim(),
-      relatedResource: String(form.get("relatedResource") ?? "").trim() || undefined,
-      workspaceId,
-      workspaceName,
-      priority: String(form.get("priority")) as MessagePriority,
-    });
-    setComposeOpen(false);
-    notifySuccess("Message envoyé", "Le destinataire a reçu une notification et l’action a été ajoutée à l’historique.");
+    try {
+      await governanceService.sendMessage({
+        senderId: userId,
+        senderName: userName,
+        recipientId,
+        recipientName: recipient.name,
+        subject: String(form.get("subject") ?? "").trim(),
+        body: String(form.get("body") ?? "").trim(),
+        relatedResource: String(form.get("relatedResource") ?? "").trim() || undefined,
+        workspaceId,
+        workspaceName,
+        priority: String(form.get("priority")) as MessagePriority,
+      });
+      setComposeOpen(false);
+      notifySuccess("Message envoyé", "Le destinataire a reçu une notification et l’action a été ajoutée à l’historique.");
+    } catch (error) {
+      notifyError("Le message n'a pas été envoyé", error instanceof Error ? error.message : undefined);
+    }
   }
 
-  function openThread(thread: MessageThread) {
+  async function openThread(thread: MessageThread) {
     setSelectedThreadId(thread.id);
-    thread.messages.filter((item) => item.recipientIds.includes(userId) && !item.readAtBy[userId]).forEach((item) => governanceService.markMessageRead(item.id, userId));
+    try {
+      await Promise.all(thread.messages
+        .filter((item) => item.recipientIds.includes(userId) && !item.readAtBy[userId])
+        .map((item) => governanceService.markMessageRead(item.id, userId)));
+    } catch (error) {
+      notifyError("La lecture du message n'a pas été enregistrée", error instanceof Error ? error.message : undefined);
+    }
   }
 
-  function replyToThread(event: FormEvent<HTMLFormElement>) {
+  async function toggleImportant() {
+    if (!selectedThread) return;
+    try {
+      await governanceService.toggleMessageImportant(selectedThread.messages[0].id, userId);
+    } catch (error) {
+      notifyError("Le marqueur important n'a pas été modifié", error instanceof Error ? error.message : undefined);
+    }
+  }
+
+  async function toggleArchived() {
+    if (!selectedThread) return;
+    try {
+      await governanceService.toggleMessageArchived(selectedThread.messages[0].id, userId);
+    } catch (error) {
+      notifyError("La conversation n'a pas été archivée", error instanceof Error ? error.message : undefined);
+    }
+  }
+
+  async function replyToThread(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedThread) return;
     const form = new FormData(event.currentTarget);
     const last = selectedThread.messages[selectedThread.messages.length - 1];
     const recipientId = last.senderId === userId ? last.recipientIds[0] : last.senderId;
     const recipientName = last.senderId === userId ? last.recipientNames[0] : last.senderName;
-    governanceService.sendMessage({
-      senderId: userId,
-      senderName: userName,
-      recipientId,
-      recipientName,
-      subject: last.subject.startsWith("Réponse :") ? last.subject : `Réponse : ${last.subject}`,
-      body: String(form.get("reply") ?? "").trim(),
-      relatedResource: last.relatedResource,
-      workspaceId: last.workspaceId,
-      workspaceName: last.workspaceName,
-      priority: last.priority,
-      threadId: selectedThread.id,
-      parentMessageId: last.id,
-    });
-    event.currentTarget.reset();
-    notifySuccess("Réponse envoyée");
+    try {
+      await governanceService.sendMessage({
+        senderId: userId,
+        senderName: userName,
+        recipientId,
+        recipientName,
+        subject: last.subject.startsWith("Réponse :") ? last.subject : `Réponse : ${last.subject}`,
+        body: String(form.get("reply") ?? "").trim(),
+        relatedResource: last.relatedResource,
+        workspaceId: last.workspaceId,
+        workspaceName: last.workspaceName,
+        priority: last.priority,
+        threadId: selectedThread.id,
+        parentMessageId: last.id,
+      });
+      event.currentTarget.reset();
+      notifySuccess("Réponse envoyée");
+    } catch (error) {
+      notifyError("La réponse n'a pas été envoyée", error instanceof Error ? error.message : undefined);
+    }
   }
 
   return (
@@ -127,11 +159,11 @@ export function MessagesV2Page() {
 
         <section className={`${selectedThread ? "hidden md:block" : "block"} min-w-0 border-r`} aria-label={`Messages — ${folders.find((item) => item.id === folder)?.label}`}>
           <div className="border-b px-4 py-3"><h2 className="whitespace-nowrap font-semibold">{folders.find((item) => item.id === folder)?.label}</h2><p className="mt-1 text-xs text-muted-foreground">{visibleThreads.length} conversation{visibleThreads.length > 1 ? "s" : ""}</p></div>
-          <div className="max-h-[560px] overflow-y-auto">{visibleThreads.length ? visibleThreads.map((thread) => <ThreadRow key={thread.id} thread={thread} userId={userId} selected={selectedThreadId === thread.id} onSelect={() => openThread(thread)} />) : <EmptyState icon={Mail} title="Aucun message" description="Les conversations correspondant à ce dossier apparaîtront ici." compact className="m-4" />}</div>
+          <div className="max-h-[560px] overflow-y-auto">{visibleThreads.length ? visibleThreads.map((thread) => <ThreadRow key={thread.id} thread={thread} userId={userId} selected={selectedThreadId === thread.id} onSelect={() => void openThread(thread)} />) : <EmptyState icon={Mail} title="Aucun message" description="Les conversations correspondant à ce dossier apparaîtront ici." compact className="m-4" />}</div>
         </section>
 
         <section className={`${selectedThread ? "flex" : "hidden md:flex"} min-w-0 flex-col`} aria-label="Conversation">
-          {selectedThread ? <Conversation thread={selectedThread} userId={userId} onBack={() => setSelectedThreadId(null)} onReply={replyToThread} onImportant={() => governanceService.toggleMessageImportant(selectedThread.messages[0].id, userId)} onArchive={() => governanceService.toggleMessageArchived(selectedThread.messages[0].id, userId)} /> : <div className="grid flex-1 place-items-center p-8 text-center"><div><span className="mx-auto grid size-12 place-items-center rounded-xl bg-earth-soft text-earth-deep"><Mail className="size-5" /></span><p className="mt-4 font-semibold">Sélectionnez une conversation</p><p className="mt-1 max-w-sm text-sm leading-6 text-muted-foreground">Le fil complet, les destinataires et les actions apparaîtront ici.</p></div></div>}
+          {selectedThread ? <Conversation thread={selectedThread} userId={userId} onBack={() => setSelectedThreadId(null)} onReply={replyToThread} onImportant={() => void toggleImportant()} onArchive={() => void toggleArchived()} /> : <div className="grid flex-1 place-items-center p-8 text-center"><div><span className="mx-auto grid size-12 place-items-center rounded-xl bg-earth-soft text-earth-deep"><Mail className="size-5" /></span><p className="mt-4 font-semibold">Sélectionnez une conversation</p><p className="mt-1 max-w-sm leading-6 text-muted-foreground">Le fil complet, les destinataires et les actions apparaîtront ici.</p></div></div>}
         </section>
       </div>
 

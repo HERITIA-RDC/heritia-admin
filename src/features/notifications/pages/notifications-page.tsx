@@ -5,6 +5,7 @@ import { useAuth } from "@/features/authentication/use-auth";
 import type { HeritiaNotification, NotificationCategory } from "@/features/notifications/types";
 import { notificationService } from "@/services/notifications/notification.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
+import { notifyError } from "@/shared/components/feedback/notifications";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -63,9 +64,25 @@ export function NotificationsPage() {
     ).includes(normalizeSearchText(query)));
   const unreadCount = items.filter((item) => !item.read).length;
 
-  function openNotification(item: HeritiaNotification) {
-    notificationService.mark(item.id, true);
+  async function mark(item: HeritiaNotification, read: boolean) {
+    try {
+      await notificationService.mark(item.id, read, session!.user.id);
+    } catch (error) {
+      notifyError("La notification n'a pas été mise à jour", error instanceof Error ? error.message : undefined);
+    }
+  }
+
+  async function openNotification(item: HeritiaNotification) {
+    await mark(item, true);
     if (item.resourcePath) navigate(item.resourcePath);
+  }
+
+  async function markAll() {
+    try {
+      await notificationService.markAll(session!.user.id, workspaceIds);
+    } catch (error) {
+      notifyError("Les notifications n'ont pas été mises à jour", error instanceof Error ? error.message : undefined);
+    }
   }
 
   return (
@@ -77,7 +94,7 @@ export function NotificationsPage() {
         actions={
           <Button
             variant="outline"
-            onClick={() => notificationService.markAll(session.user.id, workspaceIds)}
+            onClick={() => void markAll()}
           >
             <CheckCheck />
             Tout marquer comme lu
@@ -118,8 +135,8 @@ export function NotificationsPage() {
                   <p className="mt-2 text-xs text-muted-foreground">{item.workspaceName} · {formatDateTime(item.createdAt)} · {categoryLabels[item.category]}</p>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  {item.read ? <Button variant="ghost" size="sm" onClick={() => notificationService.mark(item.id, false)}>Marquer non lue</Button> : <Button variant="ghost" size="sm" onClick={() => notificationService.mark(item.id, true)}>Marquer comme lue</Button>}
-                  {item.resourcePath ? <Button variant="outline" size="sm" onClick={() => openNotification(item)}>Ouvrir <ExternalLink /></Button> : null}
+                  {item.read ? <Button variant="ghost" size="sm" onClick={() => void mark(item, false)}>Marquer non lue</Button> : <Button variant="ghost" size="sm" onClick={() => void mark(item, true)}>Marquer comme lue</Button>}
+                  {item.resourcePath ? <Button variant="outline" size="sm" onClick={() => void openNotification(item)}>Ouvrir <ExternalLink /></Button> : null}
                 </div>
               </CardContent>
             </Card>

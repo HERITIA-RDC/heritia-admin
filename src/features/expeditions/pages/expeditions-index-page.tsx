@@ -8,7 +8,7 @@ import { WorkflowBadge } from "@/features/contributions/components/workflow-badg
 import type { Expedition } from "@/features/expeditions/types";
 import { expeditionService } from "@/services/expeditions/expedition.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -34,7 +34,14 @@ export function ExpeditionsIndexPage() {
   const basePath = getWorkspaceHome(membership.workspace);
   const actor: WorkflowActor = { userId: session.user.id, name: session.user.name, workspaceId: membership.workspace.id, workspaceName: membership.workspace.name, workspaceType: membership.workspace.type, permissions: membership.permissions };
   const canCreate = membership.permissions.includes("expeditions.update");
-  function transition(item: Expedition, status: Expedition["status"]) { expeditionService.transition(item.id, status, actor); notifySuccess("Expédition mise à jour", "Le nouveau statut est enregistré dans l’historique."); }
+  async function transition(item: Expedition, status: Expedition["status"]) {
+    try {
+      await expeditionService.transition(item.id, status, actor);
+      notifySuccess("Expédition mise à jour", "Le nouveau statut est enregistré dans l’historique.");
+    } catch (error) {
+      notifyError("L'expédition n'a pas été mise à jour", error instanceof Error ? error.message : undefined);
+    }
+  }
 
   return <div className="space-y-6">
     <PageHeader eyebrow={isPlatform ? "Parcours globaux et validation" : "Parcours de l’espace"} title="Expéditions" description={isPlatform ? "Créez les parcours globaux HERITIA et validez les expéditions soumises par les institutions et les communautés." : "Concevez, prévisualisez et soumettez des parcours immersifs. La publication officielle reste contrôlée par HERITIA lorsqu’elle est requise."} actions={canCreate ? <Button onClick={() => navigate(`${basePath}/expeditions/new`)}><Plus /> Nouvelle expédition</Button> : undefined} />

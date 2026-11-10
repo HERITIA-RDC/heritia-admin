@@ -1,65 +1,93 @@
 import { Activity, ArrowRight, Award, Building2, Compass, FileCheck2, FileText, GraduationCap, Landmark, Microscope, Network, Send, ShieldAlert, Trees, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getWorkspaceHome } from "@/app/router/workspace-routing";
 import { useAuth } from "@/features/authentication/use-auth";
-import { resourceDefinitions } from "@/features/dashboard/resource-definitions";
 import { communityMocks } from "@/mocks/communities.mock";
-import { expeditionMocks } from "@/mocks/expeditions.mock";
-import { institutionMocks } from "@/mocks/institutions.mock";
+import { contributionService } from "@/services/contributions/contribution.service";
+import { expeditionService } from "@/services/expeditions/expedition.service";
+import { institutionService } from "@/services/institutions/institution.service";
 import { StatCard } from "@/shared/components/data-display/stat-card";
-import { StatusBadge } from "@/shared/components/feedback/status-badge";
+import { StatusBadge, type ContentStatus } from "@/shared/components/feedback/status-badge";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 
 export function DashboardPage() {
   const { activeMembership, session } = useAuth();
+  const [, setVersion] = useState(0);
+  useEffect(() => {
+    const refresh = () => setVersion((value) => value + 1);
+    window.addEventListener("heritia:contributions-updated", refresh);
+    window.addEventListener("heritia:expeditions-updated", refresh);
+    window.addEventListener("heritia:institutions-updated", refresh);
+    return () => {
+      window.removeEventListener("heritia:contributions-updated", refresh);
+      window.removeEventListener("heritia:expeditions-updated", refresh);
+      window.removeEventListener("heritia:institutions-updated", refresh);
+    };
+  }, []);
   if (!activeMembership || !session) return null;
   const home = getWorkspaceHome(activeMembership.workspace);
   const isPlatform = activeMembership.workspace.type === "HERITIA";
-  const articles = resourceDefinitions.articles.records;
-  const verifications = resourceDefinitions.verification.records;
+  const allContributions = contributionService.list();
+  const allExpeditions = expeditionService.list();
+  const institutions = institutionService.list();
+  const contributions = isPlatform
+    ? allContributions
+    : allContributions.filter(
+        (item) => item.workspaceId === activeMembership.workspace.id,
+      );
+  const expeditions = isPlatform
+    ? allExpeditions
+    : allExpeditions.filter(
+        (item) => item.provenance.workspaceId === activeMembership.workspace.id,
+      );
+  const pending = contributions.filter((item) =>
+    ["SUBMITTED", "UNDER_REVIEW"].includes(item.status)
+  );
+  const published = contributions.filter((item) => item.status === "PUBLISHED");
   const contextStats = {
     HERITIA: [
-      ["Utilisateurs", "1 253", Users, "/admin/users"],
-      ["En attente d’examen", "14", FileCheck2, "/admin/validation?status=SUBMITTED"],
-      ["Institutions", "26", Building2, "/admin/institutions"],
-      ["Alertes", "3", ShieldAlert, "/admin/notifications?filter=UNREAD"],
+      ["Contributions", String(contributions.length), FileText, "/admin/contributions"],
+      ["En attente d’examen", String(pending.length), FileCheck2, "/admin/validation?status=SUBMITTED"],
+      ["Institutions", String(institutions.length), Building2, "/admin/institutions"],
+      ["Publications", String(published.length), Send, "/admin/contributions?status=PUBLISHED"],
     ],
     SCHOOL: [
       ["Équipe", "18", Users, `${home}/team`],
       ["Joueurs", "184", GraduationCap, `${home}/players`],
-      ["Expéditions", "7", FileText, `${home}/expeditions`],
-      ["Vérification", "Terminée", FileCheck2, `${home}/verification`],
+      ["Expéditions", String(expeditions.length), FileText, `${home}/expeditions`],
+      ["Contributions", String(contributions.length), FileCheck2, `${home}/contributions`],
     ],
     UNIVERSITY: [
       ["Chercheurs", "42", Microscope, `${home}/team`],
       ["Joueurs", "428", Users, `${home}/players`],
-      ["Contributions", "11", FileCheck2, `${home}/contributions`],
-      ["Expéditions", "6", FileText, `${home}/expeditions`],
+      ["Contributions", String(contributions.length), FileCheck2, `${home}/contributions`],
+      ["Expéditions", String(expeditions.length), FileText, `${home}/expeditions`],
     ],
     MUSEUM: [
       ["Collections", "18", Landmark, `${home}/collections`],
       ["Joueurs", "34", Users, `${home}/players`],
-      ["Contributions", "4", FileText, `${home}/contributions`],
-      ["Médias à examiner", "9", ShieldAlert, `${home}/content`],
+      ["Contributions", String(contributions.length), FileText, `${home}/contributions`],
+      ["À examiner", String(pending.length), ShieldAlert, `${home}/content`],
     ],
     NATIONAL_PARK: [
       ["Espèces", "286", Trees, `${home}/nature`],
       ["Joueurs", "57", Users, `${home}/players`],
-      ["Expéditions", "8", FileText, `${home}/expeditions`],
-      ["Contributions", "12", FileCheck2, `${home}/contributions`],
+      ["Expéditions", String(expeditions.length), FileText, `${home}/expeditions`],
+      ["Contributions", String(contributions.length), FileCheck2, `${home}/contributions`],
     ],
     COMMUNITY: [
       ["Membres", "184", Users, `${home}/members`],
       ["Joueurs", "76", GraduationCap, `${home}/players`],
       ["Défis", "2", ShieldAlert, `${home}/community`],
-      ["Expéditions", "4", FileText, `${home}/expeditions`],
+      ["Expéditions", String(expeditions.length), FileText, `${home}/expeditions`],
     ],
     EXPERT: [
-      ["Contributions", "12", FileText, `${home}/contributions`],
-      ["Publications", "5", FileCheck2, `${home}/contributions?status=PUBLISHED`],
-      ["Sources", "48", Microscope, `${home}/contributions`],
+      ["Contributions", String(contributions.length), FileText, `${home}/contributions`],
+      ["Publications", String(published.length), FileCheck2, `${home}/contributions?status=PUBLISHED`],
+      ["Sources", String(contributions.reduce((sum, item) => sum + item.sources.length, 0)), Microscope, `${home}/contributions`],
       ["Documents", "Vérifiés", ShieldAlert, `${home}/documents`],
     ],
   } as const;
@@ -68,7 +96,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={isPlatform ? "Administration centrale" : "Espace institutionnel"} title={`Bienvenue, ${session.user.name.split(" ")[0]}`} description={`Retrouvez les activités prioritaires de ${activeMembership.workspace.name}. Tous les indicateurs correspondent à des données de démonstration isolées.`} actions={<Button asChild><Link to={isPlatform ? "/admin/articles" : `${home}/content`}>Voir les contenus <ArrowRight /></Link></Button>} />
+      <PageHeader eyebrow={isPlatform ? "Administration centrale" : "Espace institutionnel"} title={`Bienvenue, ${session.user.name.split(" ")[0]}`} description={`Retrouvez les activités prioritaires de ${activeMembership.workspace.name}. Les indicateurs métier sont chargés depuis l’API persistante.`} actions={<Button asChild><Link to={isPlatform ? "/admin/contributions" : `${home}/contributions`}>Voir les contenus <ArrowRight /></Link></Button>} />
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicateurs clés">
         {stats.map(([label, value, icon, href], index) => (
           <StatCard
@@ -101,11 +129,11 @@ export function DashboardPage() {
         <Card className="overflow-hidden">
           <CardHeader><CardTitle>Travail prioritaire</CardTitle><CardDescription>Éléments en attente d’une décision ou d’une contribution.</CardDescription></CardHeader>
           <CardContent className="space-y-3 p-5 pt-2">
-            {[...articles.slice(0, 2), ...verifications.slice(0, 1)].map((item) => (
+            {pending.slice(0, 3).map((item) => (
               <div key={item.id} className="flex flex-col gap-3 rounded-xl border p-3 transition-colors hover:border-primary/20 hover:bg-secondary/20 sm:flex-row sm:items-center">
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-warning/10 text-warning"><Activity className="size-4" /></span>
-                <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.title}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p></div>
-                <StatusBadge status={item.status} />
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.title}</p><p className="mt-1 text-xs text-muted-foreground">{item.workspaceName} · {item.contributorName}</p></div>
+                <StatusBadge status={item.status.toLowerCase() as ContentStatus} />
               </div>
             ))}
           </CardContent>
@@ -126,8 +154,8 @@ export function DashboardPage() {
             <Button asChild variant="outline" size="sm"><Link to="/admin/institutions">Explorer l’écosystème <ArrowRight /></Link></Button>
           </div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <EcosystemCard icon={Building2} eyebrow="Institution vérifiée" title={institutionMocks[0].name} description={institutionMocks[0].description} stats={[`${institutionMocks[0].members} membres`, `${institutionMocks[0].contributions} contributions`]} href="/admin/institutions" />
-            <EcosystemCard icon={Compass} eyebrow="Expédition publiée" title={expeditionMocks[0].title} description={expeditionMocks[0].subtitle} stats={[`${expeditionMocks[0].participants.length} participants`, `${expeditionMocks[0].reward.points} points`]} href={`/admin/expeditions/${expeditionMocks[0].id}`} />
+            {institutions[0] ? <EcosystemCard icon={Building2} eyebrow="Institution" title={institutions[0].name} description={institutions[0].description} stats={[`${institutions[0].members} membres`, `${institutions[0].contributions} contributions`]} href="/admin/institutions" /> : null}
+            {expeditions[0] ? <EcosystemCard icon={Compass} eyebrow="Expédition" title={expeditions[0].title} description={expeditions[0].subtitle} stats={[`${expeditions[0].steps.length} étapes`, `${expeditions[0].reward.points} points`]} href={`/admin/expeditions/${expeditions[0].id}`} /> : null}
             <EcosystemCard icon={Users} eyebrow="Communauté active" title={communityMocks[0].name} description={communityMocks[0].description} stats={[`${communityMocks[0].memberCount} membres`, `${communityMocks[0].expeditionCount} expéditions`]} href="/admin/communities" />
           </div>
         </section>

@@ -233,7 +233,7 @@ export function AdminShell() {
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => { setCollapsed(false); setMobileOpen(true); }} aria-label="Ouvrir la navigation"><Menu /></Button>
             <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Déployer la navigation" : "Réduire la navigation"}><PanelLeftClose className={cn(collapsed && "rotate-180")} /></Button>
-            <div className="ml-1"><p className="text-sm font-semibold">{activeMembership.workspace.name}</p><p className="hidden text-xs text-muted-foreground sm:block">Données de démonstration · {activeMembership.permissions.length} permissions actives</p></div>
+            <div className="ml-1"><p className="text-sm font-semibold">{activeMembership.workspace.name}</p><p className="hidden text-xs text-muted-foreground sm:block">Données persistées · identité métier de démonstration · {activeMembership.permissions.length} permissions actives</p></div>
           </div>
           <Button variant="ghost" size="icon" className="relative" aria-label={`Voir les notifications · ${unreadCount} non lues`} onClick={() => navigate(`${getWorkspaceHome(activeMembership.workspace)}/notifications`)}><Bell />{unreadCount ? <span className="absolute top-0 right-0 grid min-h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">{unreadCount > 9 ? "9+" : unreadCount}</span> : null}</Button>
         </header>

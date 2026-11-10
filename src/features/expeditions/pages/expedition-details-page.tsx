@@ -7,7 +7,7 @@ import type { WorkflowActor } from "@/features/content-governance/types";
 import { WorkflowBadge } from "@/features/contributions/components/workflow-badge";
 import type { Expedition } from "@/features/expeditions/types";
 import { expeditionService } from "@/services/expeditions/expedition.service";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 
@@ -27,7 +27,18 @@ export function ExpeditionDetailsPage() {
   const actor: WorkflowActor = { userId: session.user.id, name: session.user.name, workspaceId: activeMembership.workspace.id, workspaceName: activeMembership.workspace.name, workspaceType: activeMembership.workspace.type, permissions: activeMembership.permissions };
   const isPlatform = activeMembership.workspace.type === "HERITIA";
   const ownsItem = item.provenance.workspaceId === actor.workspaceId;
-  function transition(status: Expedition["status"]) { const updated = expeditionService.transition(item!.id, status, actor); if (updated) setItem(updated); notifySuccess("Expédition mise à jour", "Le nouveau statut est enregistré dans l’historique."); }
+  async function transition(status: Expedition["status"]) {
+    try {
+      const updated = await expeditionService.transition(item!.id, status, actor);
+      setItem(updated);
+      notifySuccess("Expédition mise à jour", "Le nouveau statut est enregistré dans l’historique.");
+    } catch (error) {
+      notifyError(
+        "L'expédition n'a pas été mise à jour",
+        error instanceof Error ? error.message : undefined,
+      );
+    }
+  }
   const completed = item.participants.filter((participant) => participant.status === "COMPLETED").length;
   const completionRate = item.participants.length ? Math.round((completed / item.participants.length) * 100) : 0;
   const averageProgress = item.participants.length ? Math.round(item.participants.reduce((sum, participant) => sum + participant.progress, 0) / item.participants.length) : 0;

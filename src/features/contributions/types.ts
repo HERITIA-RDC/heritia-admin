@@ -111,6 +111,7 @@ export interface Contribution {
   reviewer?: string;
   createdAt: string;
   updatedAt: string;
+  version?: number;
   submittedAt?: string;
   provenance: ContentProvenance;
   centralValidation?: CentralValidation;

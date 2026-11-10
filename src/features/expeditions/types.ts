@@ -1,4 +1,4 @@
-import type { ContentProvenance } from "@/features/content-governance/types";
+import type { ContentProvenance, OfficialPublication } from "@/features/content-governance/types";
 import type { ContentWorkflowStatus } from "@/shared/types";
 
 export type ExpeditionDifficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
@@ -78,6 +78,9 @@ export interface Expedition {
   reward: ExpeditionReward;
   provenance: ContentProvenance;
   status: ContentWorkflowStatus;
+  officialPublication?: OfficialPublication;
+  version?: number;
+  archivedFromStatus?: ContentWorkflowStatus;
   participants: readonly ExpeditionParticipant[];
   createdAt: string;
   updatedAt: string;

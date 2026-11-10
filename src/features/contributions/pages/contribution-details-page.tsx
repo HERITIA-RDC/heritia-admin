@@ -8,7 +8,7 @@ import { WorkflowBadge } from "@/features/contributions/components/workflow-badg
 import { contentImpactLabels, contributionTypeLabels, mediaTypeLabels, relationLabels } from "@/features/contributions/labels";
 import type { Contribution } from "@/features/contributions/types";
 import { contributionService } from "@/services/contributions/contribution.service";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Textarea } from "@/shared/components/ui/textarea";
@@ -37,11 +37,24 @@ export function ContributionDetailsPage() {
   const ownsItem = item.workspaceId === activeMembership.workspace.id;
   const canEdit = ownsItem && ["DRAFT", "REVISION_REQUIRED"].includes(item.status) && activeMembership.permissions.includes("articles.update");
 
-  function transition(status: Contribution["status"], action: string) {
-    const updated = contributionService.transition(item!.id, status, actor, action, reviewNote.trim() || undefined);
-    if (updated) setItem(updated);
-    setReviewNote("");
-    notifySuccess(action, `Le statut est maintenant « ${CONTENT_WORKFLOW_STATUS_LABELS[status].toLowerCase()} ».`);
+  async function transition(status: Contribution["status"], action: string) {
+    try {
+      const updated = await contributionService.transition(
+        item!.id,
+        status,
+        actor,
+        action,
+        reviewNote.trim() || undefined,
+      );
+      setItem(updated);
+      setReviewNote("");
+      notifySuccess(action, `Le statut est maintenant « ${CONTENT_WORKFLOW_STATUS_LABELS[status].toLowerCase()} ».`);
+    } catch (error) {
+      notifyError(
+        "La transition n'a pas été enregistrée",
+        error instanceof Error ? error.message : undefined,
+      );
+    }
   }
 
   const tabs: readonly { id: Tab; label: string; icon: typeof FileText }[] = [
