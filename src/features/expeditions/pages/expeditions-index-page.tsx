@@ -1,4 +1,4 @@
-import { Award, CalendarDays, CheckCheck, Clock3, Compass, Eye, Flag, ImageOff, MapPin, Pencil, Plus, Route, Search, Send, Users } from "lucide-react";
+import { Award, CalendarDays, CheckCheck, Clock3, Compass, Eye, Flag, MapPin, Pencil, Plus, Route, Search, Send, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getWorkspaceHome } from "@/app/router/workspace-routing";
@@ -6,6 +6,7 @@ import { useAuth } from "@/features/authentication/use-auth";
 import type { WorkflowActor } from "@/features/content-governance/types";
 import { WorkflowBadge } from "@/features/contributions/components/workflow-badge";
 import type { Expedition } from "@/features/expeditions/types";
+import { ExpeditionImageCarousel } from "@/features/expeditions/components/expedition-image-carousel";
 import { expeditionService } from "@/services/expeditions/expedition.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
 import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
@@ -65,7 +66,7 @@ const difficultyLabels = { BEGINNER: "Débutant", INTERMEDIATE: "Intermédiaire"
 const modeLabels = { REMOTE: "À distance", PHYSICAL: "Sur place", HYBRID: "Hybride" } as const;
 const lifecycleLabels = { UPCOMING: "À venir", IN_PROGRESS: "En cours", COMPLETED: "Terminée" } as const;
 
-function ExpeditionCover({ item, featured }: { item: Expedition; featured: boolean }) { const [failed, setFailed] = useState(!item.coverName); return <div className={`relative overflow-hidden border-b bg-earth-soft ${featured ? "aspect-[16/6] min-h-44" : "aspect-[16/8]"}`}>{failed ? <div className="absolute inset-0 flex items-center justify-center text-earth-deep"><div className="text-center"><ImageOff className="mx-auto size-7" /><p className="mt-2 text-xs">Couverture indisponible</p></div></div> : <img src={item.coverName} alt={`Couverture de l’expédition ${item.title}`} className="h-full w-full object-cover" sizes={featured ? "(min-width: 1280px) 66vw, 100vw" : "(min-width: 768px) 50vw, 100vw"} onError={() => setFailed(true)} />}<div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-[#0B3C5D]/90 to-[#1E3A8A]/35 p-4 text-white"><div><p className="text-xs text-white/70">{item.organizer}</p><p className="mt-1 text-sm font-semibold">{item.location}</p></div><Badge variant="outline" className="border-white/35 bg-white/15 text-white">{lifecycleLabels[item.lifecycle ?? "UPCOMING"]}</Badge></div></div>; }
+function ExpeditionCover({ item, featured }: { item: Expedition; featured: boolean }) { return <div className={`relative overflow-hidden border-b bg-earth-soft ${featured ? "aspect-[16/6] min-h-44" : "aspect-[16/8]"}`}><ExpeditionImageCarousel images={item.coverImages?.length ? item.coverImages : [item.coverName]} alt={`Couverture de l’expédition ${item.title}`} className="absolute inset-0" /><div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-[#0B3C5D]/90 to-[#1E3A8A]/35 p-4 text-white"><div><p className="text-xs text-white/70">{item.organizer}</p><p className="mt-1 text-sm font-semibold">{item.location}</p></div><Badge variant="outline" className="border-white/35 bg-white/15 text-white">{lifecycleLabels[item.lifecycle ?? "UPCOMING"]}</Badge></div></div>; }
 function LifecycleBadge({ lifecycle }: { lifecycle: Expedition["lifecycle"] }) { return <Badge variant={lifecycle === "COMPLETED" ? "success" : lifecycle === "IN_PROGRESS" ? "info" : "outline"}>{lifecycleLabels[lifecycle ?? "UPCOMING"]}</Badge>; }
 function Datum({ icon: Icon, value }: { icon: typeof MapPin; value: string }) { return <span className="flex min-w-0 items-center gap-2"><Icon className="size-3.5 shrink-0 text-petrol" /><span className="truncate">{value}</span></span>; }
 function MiniStat({ label, value, icon: Icon }: { label: string; value: number; icon: typeof Route }) { return <div className="rounded-lg border bg-muted/20 px-2 py-3"><Icon className="mx-auto size-3.5 text-petrol" /><p className="mt-1 text-base font-semibold">{value}</p><p className="mt-1 text-[11px] text-muted-foreground">{label}</p></div>; }

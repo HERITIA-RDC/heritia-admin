@@ -1,6 +1,7 @@
 import {
   type ReactNode,
   useCallback,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -12,6 +13,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(() =>
     authService.getSession(),
   );
+
+  useEffect(() => {
+    const updateSession = () => setSession(authService.getSession());
+    window.addEventListener("heritia:session-invalidated", updateSession);
+    window.addEventListener("storage", updateSession);
+    return () => {
+      window.removeEventListener("heritia:session-invalidated", updateSession);
+      window.removeEventListener("storage", updateSession);
+    };
+  }, []);
 
   const login = useCallback(async (credentials: LoginCredentials) => {
     const nextSession = await authService.login(credentials);

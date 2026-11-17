@@ -112,6 +112,7 @@ export const contributionService = {
     actor: WorkflowActor,
     _action: string,
     comment?: string,
+    confirmationHandled = false,
   ): Promise<Contribution> {
     void actor;
     const path = transitionPath(status);
@@ -123,6 +124,7 @@ export const contributionService = {
       `/admin/contributions/${id}/${path}`,
       {
         method: "POST",
+        confirmationHandled,
         body: {
           actor: requireApiActor(),
           comment,
@@ -133,8 +135,8 @@ export const contributionService = {
     return updateCache(item);
   },
 
-  archive(id: string, actor: WorkflowActor): Promise<Contribution> {
-    return this.transition(id, "ARCHIVED", actor, "Archivée");
+  archive(id: string, actor: WorkflowActor, confirmationHandled = false): Promise<Contribution> {
+    return this.transition(id, "ARCHIVED", actor, "Archivée", undefined, confirmationHandled);
   },
 
   async restore(id: string, actor: WorkflowActor): Promise<Contribution> {
@@ -151,5 +153,20 @@ export const contributionService = {
       },
     );
     return updateCache(item);
+  },
+
+  async moveToTrash(id: string): Promise<{ trashed: true; trashId: string }> {
+    const current = this.get(id);
+    const result = await apiRequest<{ trashed: true; trashId: string }>(
+      `/admin/contributions/${id}`,
+      {
+        method: "DELETE",
+        body: { version: current?.version },
+        confirmationHandled: true,
+      },
+    );
+    cache = cache.filter((item) => item.id !== id);
+    emitDataEvent(EVENT_NAME);
+    return result;
   },
 };

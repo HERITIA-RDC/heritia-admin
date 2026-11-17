@@ -22,6 +22,7 @@ const ChronologyPage = lazy(() => import("@/features/chronology/pages/chronology
 const ExpeditionsPage = lazy(() => import("@/features/expeditions/pages/expeditions-index-page").then((module) => ({ default: module.ExpeditionsIndexPage })));
 const ExpeditionDetailsPage = lazy(() => import("@/features/expeditions/pages/expedition-details-page").then((module) => ({ default: module.ExpeditionDetailsPage })));
 const ExpeditionEditorPage = lazy(() => import("@/features/expeditions/pages/expedition-editor-page").then((module) => ({ default: module.ExpeditionEditorPage })));
+const WeeklyTreasuresPage = lazy(() => import("@/features/weekly-treasures/pages/weekly-treasures-page").then((module) => ({ default: module.WeeklyTreasuresPage })));
 const CommunitiesPage = lazy(() => import("@/features/communities/pages/communities-page").then((module) => ({ default: module.CommunitiesPage })));
 const CommunityDetailsPage = lazy(() => import("@/features/communities/pages/community-details-page").then((module) => ({ default: module.CommunityDetailsPage })));
 const ModerationPage = lazy(() => import("@/features/moderation/pages/moderation-page").then((module) => ({ default: module.ModerationPage })));
@@ -33,6 +34,7 @@ const ContributionDetailsPage = lazy(() => import("@/features/contributions/page
 const ContributionEditorPage = lazy(() => import("@/features/contributions/pages/contribution-editor-page").then((module) => ({ default: module.ContributionEditorPage })));
 const ReviewCenterPage = lazy(() => import("@/features/contributions/pages/review-center-v2-page").then((module) => ({ default: module.ReviewCenterV2Page })));
 const ArchivesPage = lazy(() => import("@/features/contributions/pages/archives-v2-page").then((module) => ({ default: module.ArchivesV2Page })));
+const TrashPage = lazy(() => import("@/features/trash/pages/trash-page").then((module) => ({ default: module.TrashPage })));
 const DesignSystemPage = lazy(() => import("@/app/pages/DesignSystemPage").then((module) => ({ default: module.DesignSystemPage })));
 const GovernancePage = lazy(() => import("@/features/governance/pages/governance-page").then((module) => ({ default: module.GovernancePage })));
 const PlayersPage = lazy(() => import("@/features/players/pages/players-index-page").then((module) => ({ default: module.PlayersIndexPage })));
@@ -58,6 +60,10 @@ function contributionRoutes() {
     <Route key="contributions-detail" path="contributions/:contributionId" element={<PageSuspense><ContributionDetailsPage /></PageSuspense>} />,
     <Route key="contributions-edit" path="contributions/:contributionId/edit" element={<PageSuspense><ContributionEditorPage /></PageSuspense>} />,
   ];
+}
+
+function treasureRoute() {
+  return <Route key="treasures" path="treasures" element={<PageSuspense><WeeklyTreasuresPage /></PageSuspense>} />;
 }
 
 function expeditionRoutes() {
@@ -95,9 +101,9 @@ export function AppRouter() {
             <Route element={<PermissionGuard permission="verification.read" />}><Route path="verification" element={<PageSuspense><VerificationPage /></PageSuspense>} /></Route>
             <Route path="content" element={<Navigate to="../articles" replace />} />
             <Route element={<PermissionGuard permission="articles.read" />}><Route path="articles" element={<PageSuspense><ArticlesPage /></PageSuspense>} /></Route>
-            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}</Route>
+            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}{treasureRoute()}</Route>
             <Route element={<PermissionGuard permission="articles.review" />}><Route path="validation" element={<PageSuspense><ReviewCenterPage /></PageSuspense>} /></Route>
-            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /></Route>
+            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /><Route path="trash" element={<PageSuspense><TrashPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="museum.read" />}><Route path="museum" element={<PageSuspense><MuseumPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="parks.read" />}><Route path="parks" element={<PageSuspense><ParksPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="explorer.read" />}><Route path="explorer" element={<PageSuspense><ExplorerPage /></PageSuspense>} /></Route>
@@ -122,8 +128,8 @@ export function AppRouter() {
             <Route element={<PermissionGuard permission="museum.read" />}><Route path="collections" element={<PageSuspense><MuseumPage /></PageSuspense>} /><Route path="objects" element={<PageSuspense><MuseumPage /></PageSuspense>} /><Route path="exhibitions" element={<PageSuspense><MuseumPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="expeditions.read" />}>{expeditionRoutes()}</Route>
             <Route element={<PermissionGuard permission="articles.read" />}><Route path="content" element={<PageSuspense><ArticlesPage /></PageSuspense>} /></Route>
-            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}</Route>
-            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /></Route>
+            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}{treasureRoute()}</Route>
+            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /><Route path="trash" element={<PageSuspense><TrashPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="notifications.read" />}><Route path="notifications" element={<PageSuspense><NotificationsPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="settings.read" />}><Route path="settings" element={<PageSuspense><SettingsPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="audit.read" />}><Route path="audit" element={<PageSuspense><AuditPage /></PageSuspense>} /></Route>
@@ -140,8 +146,8 @@ export function AppRouter() {
             <Route element={<PermissionGuard permission="verification.read" />}><Route path="verification" element={<PageSuspense><VerificationPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="parks.read" />}><Route path="nature" element={<PageSuspense><ParksPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="articles.read" />}><Route path="content" element={<PageSuspense><ArticlesPage /></PageSuspense>} /></Route>
-            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}</Route>
-            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /></Route>
+            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}{treasureRoute()}</Route>
+            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /><Route path="trash" element={<PageSuspense><TrashPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="expeditions.read" />}>{expeditionRoutes()}</Route>
             <Route element={<PermissionGuard permission="notifications.read" />}><Route path="notifications" element={<PageSuspense><NotificationsPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="settings.read" />}><Route path="settings" element={<PageSuspense><SettingsPage /></PageSuspense>} /></Route>
@@ -156,8 +162,8 @@ export function AppRouter() {
             <Route element={<PermissionGuard permission="players.read" />}>{playerRoutes()}</Route>
             <Route element={<PermissionGuard permission="messages.read" />}><Route path="messages" element={<PageSuspense><MessagesPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="verification.read" />}><Route path="verification" element={<PageSuspense><VerificationPage /></PageSuspense>} /></Route>
-            <Route element={<PermissionGuard permission="articles.read" />}><Route path="content" element={<PageSuspense><ArticlesPage /></PageSuspense>} />{contributionRoutes()}</Route>
-            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /></Route>
+            <Route element={<PermissionGuard permission="articles.read" />}><Route path="content" element={<PageSuspense><ArticlesPage /></PageSuspense>} />{contributionRoutes()}{treasureRoute()}</Route>
+            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /><Route path="trash" element={<PageSuspense><TrashPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="expeditions.read" />}>{expeditionRoutes()}</Route>
             <Route element={<PermissionGuard permission="notifications.read" />}><Route path="notifications" element={<PageSuspense><NotificationsPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="settings.read" />}><Route path="settings" element={<PageSuspense><SettingsPage /></PageSuspense>} /></Route>
@@ -171,8 +177,8 @@ export function AppRouter() {
             <Route element={<PermissionGuard permission="players.read" />}>{playerRoutes()}</Route>
             <Route element={<PermissionGuard permission="messages.read" />}><Route path="messages" element={<PageSuspense><MessagesPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="verification.read" />}><Route path="verification" element={<PageSuspense><VerificationPage /></PageSuspense>} /></Route>
-            <Route element={<PermissionGuard permission="articles.read" />}><Route path="content" element={<PageSuspense><ArticlesPage /></PageSuspense>} />{contributionRoutes()}</Route>
-            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /></Route>
+            <Route element={<PermissionGuard permission="articles.read" />}><Route path="content" element={<PageSuspense><ArticlesPage /></PageSuspense>} />{contributionRoutes()}{treasureRoute()}</Route>
+            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /><Route path="trash" element={<PageSuspense><TrashPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="expeditions.read" />}>{expeditionRoutes()}</Route>
             <Route element={<PermissionGuard permission="notifications.read" />}><Route path="notifications" element={<PageSuspense><NotificationsPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="settings.read" />}><Route path="settings" element={<PageSuspense><SettingsPage /></PageSuspense>} /></Route>
@@ -185,8 +191,8 @@ export function AppRouter() {
             <Route element={<PermissionGuard permission="users.read" />}><Route path="members" element={<PageSuspense><UsersPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="players.read" />}>{playerRoutes()}</Route>
             <Route element={<PermissionGuard permission="messages.read" />}><Route path="messages" element={<PageSuspense><MessagesPage /></PageSuspense>} /></Route>
-            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}</Route>
-            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /></Route>
+            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}{treasureRoute()}</Route>
+            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /><Route path="trash" element={<PageSuspense><TrashPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="expeditions.read" />}>{expeditionRoutes()}</Route>
             <Route element={<PermissionGuard permission="notifications.read" />}><Route path="notifications" element={<PageSuspense><NotificationsPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="settings.read" />}><Route path="settings" element={<PageSuspense><SettingsPage /></PageSuspense>} /></Route>
@@ -197,8 +203,8 @@ export function AppRouter() {
           <Route path="/expert" element={<AdminShell />}>
             {ProtectedPage({ permission: "dashboard.read", children: <DashboardPage /> })}
             <Route element={<PermissionGuard permission="settings.read" />}><Route path="profile" element={<PageSuspense><SettingsPage /></PageSuspense>} /><Route path="settings" element={<PageSuspense><SettingsPage /></PageSuspense>} /></Route>
-            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}</Route>
-            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /></Route>
+            <Route element={<PermissionGuard permission="articles.read" />}>{contributionRoutes()}{treasureRoute()}</Route>
+            <Route element={<PermissionGuard permission="archives.read" />}><Route path="archives" element={<PageSuspense><ArchivesPage /></PageSuspense>} /><Route path="trash" element={<PageSuspense><TrashPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="verification.read" />}><Route path="documents" element={<PageSuspense><VerificationPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="messages.read" />}><Route path="messages" element={<PageSuspense><MessagesPage /></PageSuspense>} /></Route>
             <Route element={<PermissionGuard permission="notifications.read" />}><Route path="notifications" element={<PageSuspense><NotificationsPage /></PageSuspense>} /></Route>

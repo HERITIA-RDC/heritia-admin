@@ -38,11 +38,12 @@ export const institutionService = {
     workspaceId: string;
     workspaceName: string;
     justification: string;
-  }): Promise<InstitutionRecord> {
+  }, confirmationHandled = false): Promise<InstitutionRecord> {
     const item = await apiRequest<InstitutionRecord>(
       `/admin/institutions/${input.id}/status`,
       {
         method: "PATCH",
+        confirmationHandled,
         body: {
           status: input.status,
           justification: input.justification,

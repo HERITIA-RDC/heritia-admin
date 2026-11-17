@@ -171,7 +171,7 @@ export function FeatureManagementPage({ domain }: { domain: FeatureDomain }) {
   async function archiveRecord() {
     if (!archiveTarget) return;
     try {
-      await resourceService.updateStatus(domain, archiveTarget.id, "archived");
+      await resourceService.updateStatus(domain, archiveTarget.id, "archived", true);
       setArchiveTarget(null);
       notifySuccess("Élément archivé");
     } catch (caught) {

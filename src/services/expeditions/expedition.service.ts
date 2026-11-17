@@ -70,11 +70,13 @@ export const expeditionService = {
   async create(
     input: ExpeditionDraftInput,
     actor: WorkflowActor,
+    confirmationHandled = false,
   ): Promise<Expedition> {
     void actor;
     const item = await apiRequest<Expedition>("/admin/expeditions", {
       method: "POST",
       body: { data: input, actor: requireApiActor() },
+      confirmationHandled,
     });
     return updateCache(item);
   },
@@ -83,6 +85,7 @@ export const expeditionService = {
     id: string,
     input: ExpeditionDraftInput,
     actor: WorkflowActor,
+    confirmationHandled = false,
   ): Promise<Expedition> {
     void actor;
     const current = this.get(id);
@@ -93,6 +96,7 @@ export const expeditionService = {
         actor: requireApiActor(),
         version: current?.version ?? 1,
       },
+      confirmationHandled,
     });
     return updateCache(item);
   },

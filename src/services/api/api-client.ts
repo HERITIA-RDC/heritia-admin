@@ -1,3 +1,8 @@
+import {
+  describeAdminMutation,
+  requestAdminConfirmation,
+} from "@/services/api/admin-confirmation";
+
 export interface ApiActorContext {
   userId: string;
   name: string;
@@ -60,6 +65,8 @@ const apiBaseUrl = (
 
 let currentActor: ApiActorContext | null = null;
 let currentAccessToken: string | null = null;
+let refreshAccessToken: (() => Promise<string | null>) | null = null;
+let pendingRefresh: Promise<string | null> | null = null;
 
 export function configureApiActor(actor: ApiActorContext | null): void {
   currentActor = actor;
@@ -67,6 +74,12 @@ export function configureApiActor(actor: ApiActorContext | null): void {
 
 export function configureApiAccessToken(token: string | null): void {
   currentAccessToken = token;
+}
+
+export function configureApiTokenRefresh(
+  handler: () => Promise<string | null>,
+): void {
+  refreshAccessToken = handler;
 }
 
 export function requireApiActor(): ApiActorContext {
@@ -84,46 +97,85 @@ export function adminRealtimeUrl(): string {
   return `${apiBaseUrl}/admin/events`;
 }
 
+export function resolveApiAssetPath(path: string): string {
+  return new URL(path, new URL(apiBaseUrl, window.location.origin)).toString();
+}
+
 export async function apiRequest<T>(
   path: string,
-  options: Omit<RequestInit, "body"> & { body?: unknown } = {},
+  options: Omit<RequestInit, "body"> & {
+    body?: unknown;
+    rawBody?: Blob;
+    confirmationHandled?: boolean;
+  } = {},
 ): Promise<T> {
+  const { body, rawBody, confirmationHandled, ...requestOptions } = options;
+  const method = (requestOptions.method ?? "GET").toUpperCase();
+  if (!confirmationHandled && path.startsWith("/admin/") && !["GET", "HEAD", "OPTIONS"].includes(method)) {
+    const confirmed = await requestAdminConfirmation(describeAdminMutation(path, method));
+    if (!confirmed) {
+      throw new ApiError("Action annulée.", "ACTION_CANCELLED", 0);
+    }
+  }
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 15_000);
+  const timeout = window.setTimeout(() => controller.abort(), rawBody ? 60_000 : 15_000);
 
   try {
-    const response = await fetch(`${apiBaseUrl}${path}`, {
-      ...options,
-      body: options.body === undefined
-        ? undefined
-        : JSON.stringify(options.body),
-      headers: {
-        Accept: "application/json",
-        ...(currentAccessToken
-          ? { Authorization: `Bearer ${currentAccessToken}` }
-          : {}),
-        ...(options.body === undefined
-          ? {}
-          : { "Content-Type": "application/json" }),
-        ...options.headers,
-      },
-      signal: controller.signal,
-    });
-    const payload = await response.json() as ApiSuccess<T> | ApiFailure;
+    const send = async (token: string | null): Promise<T> => {
+      const response = await fetch(`${apiBaseUrl}${path}`, {
+        ...requestOptions,
+        body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
+        headers: {
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(rawBody
+            ? { "Content-Type": rawBody.type }
+            : body === undefined ? {} : { "Content-Type": "application/json" }),
+          ...requestOptions.headers,
+        },
+        signal: controller.signal,
+      });
+      const payload = await response.json() as ApiSuccess<T> | ApiFailure;
 
-    if (!response.ok || !payload.success) {
-      const error = payload.success
-        ? undefined
-        : payload.error;
-      throw new ApiError(
-        error?.message ?? "La requête a échoué.",
-        error?.code ?? "HTTP_ERROR",
-        response.status,
-        error?.details,
-        error?.requestId,
-      );
+      if (!response.ok || !payload.success) {
+        const error = payload.success ? undefined : payload.error;
+        throw new ApiError(
+          error?.message ?? "La requête a échoué.",
+          error?.code ?? "HTTP_ERROR",
+          response.status,
+          error?.details,
+          error?.requestId,
+        );
+      }
+      return payload.data;
+    };
+
+    const requestToken = currentAccessToken;
+    try {
+      return await send(requestToken);
+    } catch (error) {
+      if (!(error instanceof ApiError)
+        || error.status !== 401
+        || !requestToken
+        || !refreshAccessToken
+        || ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"].includes(path)) {
+        throw error;
+      }
+
+      if (currentAccessToken !== requestToken) {
+        if (!currentAccessToken) throw error;
+        return await send(currentAccessToken);
+      }
+
+      if (!pendingRefresh) {
+        pendingRefresh = refreshAccessToken().finally(() => {
+          pendingRefresh = null;
+        });
+      }
+      const renewedToken = await pendingRefresh;
+      if (!renewedToken) throw error;
+      return await send(renewedToken);
     }
-    return payload.data;
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {

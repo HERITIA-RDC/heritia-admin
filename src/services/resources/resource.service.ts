@@ -59,12 +59,14 @@ export const resourceService = {
     domain: FeatureDomain,
     id: string,
     status: ResourceRecord["status"],
+    confirmationHandled = false,
   ): Promise<ResourceRecord> {
     const record = await apiRequest<ResourceRecord>(
       `/admin/${domain}/${id}/status`,
       {
         method: "PATCH",
         body: { status, actor: requireApiActor() },
+        confirmationHandled,
       },
     );
     return updateCache(domain, record);

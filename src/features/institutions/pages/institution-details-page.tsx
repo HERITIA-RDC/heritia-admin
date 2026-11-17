@@ -53,7 +53,7 @@ export function InstitutionDetailsPage() {
 
   const isSuperAdmin = activeMembership.permissions.includes("security.manage");
 
-  async function changeStatus(status: InstitutionStatus, justification: string) {
+  async function changeStatus(status: InstitutionStatus, justification: string, confirmationHandled = false) {
     if (!institution) return;
     try {
       const updated = await institutionService.updateStatus({
@@ -64,7 +64,7 @@ export function InstitutionDetailsPage() {
         workspaceId: activeMembership!.workspace.id,
         workspaceName: activeMembership!.workspace.name,
         justification,
-      });
+      }, confirmationHandled);
       setInstitution(updated);
       notifySuccess("Statut de l’institution mis à jour");
     } catch (error) {
@@ -100,7 +100,7 @@ export function InstitutionDetailsPage() {
         <aside className="space-y-4"><section className="rounded-2xl border border-info/20 bg-petrol-soft p-5"><p className="text-xs font-semibold tracking-[0.1em] text-petrol uppercase">Responsabilité</p><h2 className="mt-2 font-semibold">Validation centrale HERITIA</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">L’institution produit et soumet ses données. HERITIA conserve la responsabilité de la validation et de la publication officielle lorsque le circuit l’exige.</p></section><section className="rounded-2xl border bg-card p-5"><h2 className="font-semibold">État du dossier</h2><div className="mt-4"><InstitutionStatusBadge status={institution.status} /></div><p className="mt-4 text-sm leading-6 text-muted-foreground">Toutes les décisions sont conservées dans l’historique d’audit.</p></section></aside>
       </div>
 
-      <ConfirmDialog open={suspendOpen} onOpenChange={setSuspendOpen} title="Suspendre cette institution ?" description="L’accès administratif sera marqué comme suspendu. Cette décision restera visible dans l’historique d’audit." confirmLabel="Suspendre" variant="destructive" onConfirm={async () => { await changeStatus("SUSPENDED", "Suspension confirmée par le Super Admin."); setSuspendOpen(false); }} />
+      <ConfirmDialog open={suspendOpen} onOpenChange={setSuspendOpen} title="Suspendre cette institution ?" description="L’accès administratif sera marqué comme suspendu. Cette décision restera visible dans l’historique d’audit." confirmLabel="Suspendre" variant="destructive" onConfirm={async () => { await changeStatus("SUSPENDED", "Suspension confirmée par le Super Admin.", true); setSuspendOpen(false); }} />
     </div>
   );
 }

@@ -5,8 +5,10 @@ import {
   type DemoUser,
 } from "@/mocks/demo-accounts.mock";
 import {
+  ApiError,
   apiRequest,
   configureApiAccessToken,
+  configureApiTokenRefresh,
 } from "@/services/api/api-client";
 import { storageService } from "@/services/storage/storage.service";
 import type { WorkspaceMembership } from "@/shared/types/workspace.types";
@@ -14,6 +16,12 @@ import type { AuthSession, LoginCredentials } from "./types";
 
 const SESSION_KEY = "session";
 const CURRENT_DATA_VERSION = 3;
+const SESSION_INVALIDATED_EVENT = "heritia:session-invalidated";
+
+interface ApiTokens {
+  accessToken: string;
+  refreshToken: string;
+}
 
 interface ApiLoginResult {
   accessToken: string;
@@ -138,6 +146,52 @@ function readConfiguredSession(): AuthSession | null {
   return session;
 }
 
+async function refreshApiSession(): Promise<string | null> {
+  const session = storageService.read<AuthSession>(SESSION_KEY);
+  if (session?.authMode !== "api" || !session.refreshToken) return null;
+
+  try {
+    const tokens = await apiRequest<ApiTokens>("/auth/refresh", {
+      method: "POST",
+      body: { refreshToken: session.refreshToken },
+    });
+    const latest = storageService.read<AuthSession>(SESSION_KEY);
+    if (latest?.authMode !== "api") return null;
+    if (latest.refreshToken !== session.refreshToken) {
+      configureApiAccessToken(latest.accessToken ?? null);
+      return latest.accessToken ?? null;
+    }
+
+    storageService.write(SESSION_KEY, {
+      ...latest,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    });
+    configureApiAccessToken(tokens.accessToken);
+    return tokens.accessToken;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      const latest = storageService.read<AuthSession>(SESSION_KEY);
+      if (latest?.authMode === "api"
+        && latest.refreshToken !== session.refreshToken) {
+        configureApiAccessToken(latest.accessToken ?? null);
+        return latest.accessToken ?? null;
+      }
+      storageService.remove(SESSION_KEY);
+      configureApiAccessToken(null);
+      window.dispatchEvent(new Event(SESSION_INVALIDATED_EVENT));
+      throw new ApiError(
+        "Votre session a expiré. Connectez-vous de nouveau.",
+        "SESSION_EXPIRED",
+        401,
+      );
+    }
+    throw error;
+  }
+}
+
+configureApiTokenRefresh(refreshApiSession);
+
 async function loginWithApi(
   credentials: LoginCredentials,
 ): Promise<AuthSession> {
@@ -197,7 +251,10 @@ export const authService = {
   },
 
   updateSession(session: AuthSession): void {
-    storageService.write(SESSION_KEY, session);
+    const latest = storageService.read<AuthSession>(SESSION_KEY);
+    storageService.write(SESSION_KEY, session.authMode === "api" && latest?.authMode === "api"
+      ? { ...session, accessToken: latest.accessToken, refreshToken: latest.refreshToken }
+      : session);
   },
 
   updateProfile(name: string, title: string): AuthSession | null {
