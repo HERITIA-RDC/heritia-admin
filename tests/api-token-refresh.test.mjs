@@ -5,6 +5,7 @@ import { createServer } from "vite";
 test("une expédition est enregistrée après renouvellement du jeton", async () => {
   process.env.VITE_HERITIA_AUTH_MODE = "api";
   const values = new Map();
+  const sessionValues = new Map();
   const browser = new EventTarget();
   browser.setTimeout = setTimeout;
   browser.clearTimeout = clearTimeout;
@@ -12,6 +13,11 @@ test("une expédition est enregistrée après renouvellement du jeton", async ()
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
     removeItem: (key) => values.delete(key),
+  };
+  browser.sessionStorage = {
+    getItem: (key) => sessionValues.get(key) ?? null,
+    setItem: (key, value) => sessionValues.set(key, value),
+    removeItem: (key) => sessionValues.delete(key),
   };
   globalThis.window = browser;
 
@@ -38,11 +44,11 @@ test("une expédition est enregistrée après renouvellement du jeton", async ()
     registerAdminConfirmation(async () => true);
     storageService.write("session", {
       authMode: "api",
-      accessToken: "expired-access",
-      refreshToken: "valid-refresh",
       user: { id: "test-admin", email: "test@heritia.local", memberships: [] },
       activeWorkspaceId: "heritia-platform",
     });
+    browser.sessionStorage.setItem("heritia-admin:access-token", "expired-access");
+    browser.sessionStorage.setItem("heritia-admin:refresh-token", "valid-refresh");
     authService.getSession();
 
     let refreshCount = 0;
@@ -80,7 +86,11 @@ test("une expédition est enregistrée après renouvellement du jeton", async ()
     assert.equal(expiredCount, 2);
     assert.equal(refreshCount, 1);
     assert.equal(savedCount, 2);
-    assert.equal(storageService.read("session").refreshToken, "rotated-refresh");
+    assert.equal(
+      browser.sessionStorage.getItem("heritia-admin:refresh-token"),
+      "rotated-refresh",
+    );
+    assert.equal(storageService.read("session").refreshToken, undefined);
 
     globalThis.fetch = async (url) => {
       if (url.endsWith("/auth/refresh")) {
@@ -102,6 +112,10 @@ test("une expédition est enregistrée après renouvellement du jeton", async ()
     );
     assert.equal(invalidated, 1);
     assert.equal(storageService.read("session"), null);
+    assert.equal(
+      browser.sessionStorage.getItem("heritia-admin:refresh-token"),
+      null,
+    );
 
     let requestsAfterCancellation = 0;
     globalThis.fetch = async () => {

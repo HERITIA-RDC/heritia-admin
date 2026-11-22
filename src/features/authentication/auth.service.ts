@@ -2,6 +2,7 @@ import {
   demoAccounts,
   platformPermissions,
   superAdminPermissions,
+  type AccountStatus,
   type DemoUser,
 } from "@/mocks/demo-accounts.mock";
 import {
@@ -12,33 +13,54 @@ import {
 } from "@/services/api/api-client";
 import { storageService } from "@/services/storage/storage.service";
 import type { WorkspaceMembership } from "@/shared/types/workspace.types";
-import type { AuthSession, LoginCredentials } from "./types";
+import { tokenStorageService } from "./token-storage.service";
+import {
+  normalizeAdministrativeIdentifier,
+  type AuthSession,
+  type LoginCredentials,
+} from "./types";
 
 const SESSION_KEY = "session";
-const CURRENT_DATA_VERSION = 3;
+const CURRENT_DATA_VERSION = 4;
 const SESSION_INVALIDATED_EVENT = "heritia:session-invalidated";
 
 interface ApiTokens {
-  accessToken: string;
-  refreshToken: string;
+  accessToken?: string;
+  refreshToken?: string;
 }
 
-interface ApiLoginResult {
-  accessToken: string;
-  refreshToken: string;
+interface ApiLoginResult extends ApiTokens {
   user: {
     id: string;
     email: string;
-    username: string;
-    displayName: string | null;
+    username?: string;
+    administrativeIdentifier?: string;
+    displayName?: string | null;
     emailVerified: boolean;
+    accountStatus?: string;
     roles: readonly string[];
+    memberships?: readonly WorkspaceMembership[];
   };
+}
+
+function normalizeAccountStatus(
+  status: string | undefined,
+  emailVerified: boolean,
+): AccountStatus {
+  if (status === "ACTIVE" || status === "VERIFIED") return status;
+  if (status === "REVISION_REQUIRED") return status;
+  if (status === "SUSPENDED" || status === "REJECTED") return "SUSPENDED";
+  if (status) return "PENDING_VERIFICATION";
+  return emailVerified ? "ACTIVE" : "PENDING_VERIFICATION";
 }
 
 export function isApiAuthenticationEnabled(): boolean {
   return String(import.meta.env.VITE_HERITIA_AUTH_MODE ?? "demo")
     .toLocaleLowerCase("en") === "api";
+}
+
+export function isAccountActive(status: AccountStatus): boolean {
+  return status === "ACTIVE" || status === "VERIFIED";
 }
 
 function createApiMembership(roles: readonly string[]): WorkspaceMembership {
@@ -65,20 +87,26 @@ function createApiMembership(roles: readonly string[]): WorkspaceMembership {
 }
 
 function createApiUser(result: ApiLoginResult): DemoUser {
+  const username = result.user.username?.trim() ?? "";
   const displayName = result.user.displayName?.trim()
-    || result.user.username.trim()
+    || username
     || result.user.email;
-  const membership = createApiMembership(result.user.roles);
+  const memberships = result.user.memberships?.length
+    ? result.user.memberships
+    : [createApiMembership(result.user.roles)];
 
   return {
     id: result.user.id,
     name: displayName,
     email: result.user.email,
-    title: membership.roles[0]?.name ?? "Administrateur HERITIA",
-    accountStatus: result.user.emailVerified
-      ? "VERIFIED"
-      : "PENDING_VERIFICATION",
-    memberships: [membership],
+    administrativeIdentifier: result.user.administrativeIdentifier
+      ?? `${username || result.user.email.split("@")[0]}.heritia.org`,
+    title: memberships[0]?.roles[0]?.name ?? "Administrateur HERITIA",
+    accountStatus: normalizeAccountStatus(
+      result.user.accountStatus,
+      result.user.emailVerified,
+    ),
+    memberships,
   };
 }
 
@@ -86,97 +114,76 @@ function migrateLegacySession(session: AuthSession | null): AuthSession | null {
   if (!session || session.authMode === "api") return session;
 
   const canonicalAccount = demoAccounts.find(
-    ({ user }) =>
-      user.email.toLocaleLowerCase("fr")
-        === session.user.email.toLocaleLowerCase("fr"),
+    ({ user }) => user.email.toLocaleLowerCase("fr")
+      === session.user.email.toLocaleLowerCase("fr"),
   );
-  if (canonicalAccount && session.dataVersion !== CURRENT_DATA_VERSION) {
-    const activeWorkspaceId = canonicalAccount.user.memberships.some(
-      ({ workspace }) => workspace.id === session.activeWorkspaceId,
-    )
-      ? session.activeWorkspaceId
-      : canonicalAccount.user.memberships[0].workspace.id;
-    const refreshed: AuthSession = {
-      user: canonicalAccount.user,
-      activeWorkspaceId,
-      dataVersion: CURRENT_DATA_VERSION,
-      authMode: "demo",
-    };
-    storageService.write(SESSION_KEY, refreshed);
-    return refreshed;
+  if (!canonicalAccount || session.dataVersion === CURRENT_DATA_VERSION) {
+    return session;
   }
 
-  const legacyDemo = session.user.id === "usr-demo-admin"
-    || session.user.email === "admin@heritia.demo";
-  if (!legacyDemo) return session;
-
-  const currentDemo = demoAccounts.find(
-    ({ user }) => user.email === "admin@demo.heritia.invalid",
-  );
-  if (!currentDemo) return session;
-
-  const migrated: AuthSession = {
-    user: currentDemo.user,
-    activeWorkspaceId: currentDemo.user.memberships.some(
-      ({ workspace }) => workspace.id === session.activeWorkspaceId,
-    )
-      ? session.activeWorkspaceId
-      : currentDemo.user.memberships[0].workspace.id,
+  const activeWorkspaceId = canonicalAccount.user.memberships.some(
+    ({ workspace }) => workspace.id === session.activeWorkspaceId,
+  )
+    ? session.activeWorkspaceId
+    : canonicalAccount.user.memberships[0].workspace.id;
+  const refreshed: AuthSession = {
+    user: canonicalAccount.user,
+    activeWorkspaceId,
     dataVersion: CURRENT_DATA_VERSION,
     authMode: "demo",
   };
-  storageService.write(SESSION_KEY, migrated);
-  return migrated;
+  storageService.write(SESSION_KEY, refreshed);
+  return refreshed;
 }
 
 function readConfiguredSession(): AuthSession | null {
-  const session = migrateLegacySession(
-    storageService.read<AuthSession>(SESSION_KEY),
-  );
+  const stored = storageService.read<AuthSession & ApiTokens>(SESSION_KEY);
+  if (stored?.authMode === "api" && (stored.accessToken || stored.refreshToken)) {
+    tokenStorageService.write(stored.accessToken, stored.refreshToken);
+    storageService.write<AuthSession>(SESSION_KEY, {
+      user: stored.user,
+      activeWorkspaceId: stored.activeWorkspaceId,
+      dataVersion: CURRENT_DATA_VERSION,
+      authMode: "api",
+    });
+  }
+
+  const session = migrateLegacySession(stored);
   const expectsApi = isApiAuthenticationEnabled();
   const usesApi = session?.authMode === "api";
 
   if (session && expectsApi !== usesApi) {
     storageService.remove(SESSION_KEY);
+    tokenStorageService.clear();
     configureApiAccessToken(null);
     return null;
   }
 
-  configureApiAccessToken(session?.accessToken ?? null);
+  const { accessToken } = tokenStorageService.read();
+  configureApiAccessToken(accessToken);
   return session;
 }
 
 async function refreshApiSession(): Promise<string | null> {
-  const session = storageService.read<AuthSession>(SESSION_KEY);
-  if (session?.authMode !== "api" || !session.refreshToken) return null;
+  const tokens = tokenStorageService.read();
+  if (!tokens.refreshToken) return null;
 
   try {
-    const tokens = await apiRequest<ApiTokens>("/auth/refresh", {
+    const nextTokens = await apiRequest<ApiTokens>("/auth/refresh", {
       method: "POST",
-      body: { refreshToken: session.refreshToken },
+      body: { refreshToken: tokens.refreshToken },
     });
-    const latest = storageService.read<AuthSession>(SESSION_KEY);
-    if (latest?.authMode !== "api") return null;
-    if (latest.refreshToken !== session.refreshToken) {
-      configureApiAccessToken(latest.accessToken ?? null);
-      return latest.accessToken ?? null;
-    }
+    if (!nextTokens.accessToken) return null;
 
-    storageService.write(SESSION_KEY, {
-      ...latest,
-      accessToken: tokens.accessToken,
-      refreshToken: tokens.refreshToken,
-    });
-    configureApiAccessToken(tokens.accessToken);
-    return tokens.accessToken;
+    tokenStorageService.write(
+      nextTokens.accessToken,
+      nextTokens.refreshToken ?? tokens.refreshToken,
+    );
+    configureApiAccessToken(nextTokens.accessToken);
+    return nextTokens.accessToken;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
-      const latest = storageService.read<AuthSession>(SESSION_KEY);
-      if (latest?.authMode === "api"
-        && latest.refreshToken !== session.refreshToken) {
-        configureApiAccessToken(latest.accessToken ?? null);
-        return latest.accessToken ?? null;
-      }
+      tokenStorageService.clear();
       storageService.remove(SESSION_KEY);
       configureApiAccessToken(null);
       window.dispatchEvent(new Event(SESSION_INVALIDATED_EVENT));
@@ -195,10 +202,12 @@ configureApiTokenRefresh(refreshApiSession);
 async function loginWithApi(
   credentials: LoginCredentials,
 ): Promise<AuthSession> {
+  const identifier = normalizeAdministrativeIdentifier(credentials.identifier);
   const result = await apiRequest<ApiLoginResult>("/auth/login", {
     method: "POST",
     body: {
-      email: credentials.email.trim().toLocaleLowerCase("en"),
+      identifier,
+      email: identifier.includes("@") ? identifier : undefined,
       password: credentials.password,
     },
   });
@@ -208,10 +217,10 @@ async function loginWithApi(
     activeWorkspaceId: user.memberships[0].workspace.id,
     dataVersion: CURRENT_DATA_VERSION,
     authMode: "api",
-    accessToken: result.accessToken,
-    refreshToken: result.refreshToken,
   };
-  configureApiAccessToken(result.accessToken);
+
+  tokenStorageService.write(result.accessToken, result.refreshToken);
+  configureApiAccessToken(result.accessToken ?? null);
   storageService.write(SESSION_KEY, session);
   return session;
 }
@@ -219,14 +228,15 @@ async function loginWithApi(
 async function loginWithDemo(
   credentials: LoginCredentials,
 ): Promise<AuthSession> {
-  await new Promise((resolve) => window.setTimeout(resolve, 500));
-  const normalizedEmail = credentials.email.trim().toLocaleLowerCase("en");
-  const account = demoAccounts.find(
-    ({ user }) => user.email.toLocaleLowerCase("en") === normalizedEmail,
-  );
+  await new Promise((resolve) => window.setTimeout(resolve, 350));
+  const identifier = normalizeAdministrativeIdentifier(credentials.identifier);
+  const account = demoAccounts.find(({ user }) => (
+    user.administrativeIdentifier.toLocaleLowerCase("fr") === identifier
+      || user.email.toLocaleLowerCase("fr") === identifier
+  ));
 
   if (!account || account.password !== credentials.password) {
-    throw new Error("Compte de démonstration ou mot de passe incorrect.");
+    throw new Error("Identifiant administratif ou mot de passe incorrect.");
   }
 
   const session: AuthSession = {
@@ -251,10 +261,7 @@ export const authService = {
   },
 
   updateSession(session: AuthSession): void {
-    const latest = storageService.read<AuthSession>(SESSION_KEY);
-    storageService.write(SESSION_KEY, session.authMode === "api" && latest?.authMode === "api"
-      ? { ...session, accessToken: latest.accessToken, refreshToken: latest.refreshToken }
-      : session);
+    storageService.write(SESSION_KEY, session);
   },
 
   updateProfile(name: string, title: string): AuthSession | null {
@@ -273,15 +280,16 @@ export const authService = {
   },
 
   logout(): void {
-    const session = this.getSession();
-    if (session?.authMode === "api" && session.refreshToken) {
+    const { refreshToken } = tokenStorageService.read();
+    if (isApiAuthenticationEnabled()) {
       void apiRequest("/auth/logout", {
         method: "POST",
-        body: { refreshToken: session.refreshToken },
+        body: refreshToken ? { refreshToken } : {},
       }).catch(() => {
-        // La session locale doit pouvoir être fermée même si l'API est hors ligne.
+        // La fermeture locale reste prioritaire si le serveur est indisponible.
       });
     }
+    tokenStorageService.clear();
     configureApiAccessToken(null);
     storageService.remove(SESSION_KEY);
   },

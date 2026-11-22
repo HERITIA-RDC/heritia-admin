@@ -8,7 +8,7 @@
     "typecheck": "tsc -b",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node --test tests/api-token-refresh.test.mjs",
+    "test": "node --test tests/api-token-refresh.test.mjs tests/admin-access-catalog.test.mjs tests/password-policy.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

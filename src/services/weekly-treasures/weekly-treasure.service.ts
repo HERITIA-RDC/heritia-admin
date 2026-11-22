@@ -1,5 +1,14 @@
 import { apiRequest, requireApiActor } from "@/services/api/api-client";
 
+export type WeeklyTreasureResourceKind = "ARTICLE" | "LINK" | "DOCUMENT";
+
+export interface WeeklyTreasureResource {
+  id: string;
+  kind: WeeklyTreasureResourceKind;
+  title: string;
+  url: string;
+}
+
 export interface WeeklyTreasureDraft {
   title: string;
   description: string;
@@ -9,6 +18,7 @@ export interface WeeklyTreasureDraft {
   sourcePlace: string;
   sourceReference: string;
   linkedArticleSlug?: string | null;
+  linkedResources: WeeklyTreasureResource[];
 }
 
 export interface WeeklyTreasure extends WeeklyTreasureDraft {
@@ -24,6 +34,7 @@ export interface WeeklyTreasure extends WeeklyTreasureDraft {
   version: number;
   createdAt: string;
   updatedAt: string;
+  republishAvailableAt: string;
 }
 
 interface Page<T> {

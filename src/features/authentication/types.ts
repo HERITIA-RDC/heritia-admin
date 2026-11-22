@@ -5,11 +5,22 @@ export interface AuthSession {
   activeWorkspaceId: string;
   dataVersion?: number;
   authMode?: "demo" | "api";
-  accessToken?: string;
-  refreshToken?: string;
 }
 
 export interface LoginCredentials {
-  email: string;
+  identifier: string;
   password: string;
+}
+
+export function normalizeAdministrativeIdentifier(value: string): string {
+  return value
+    .trim()
+    .toLocaleLowerCase("fr")
+    .replace(/\s+/g, "-");
+}
+
+export function isAdministrativeIdentifier(value: string): boolean {
+  return /^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?\.heritia\.org$/.test(
+    normalizeAdministrativeIdentifier(value),
+  );
 }

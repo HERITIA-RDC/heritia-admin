@@ -12,6 +12,7 @@ export interface DemoUser {
   id: string;
   name: string;
   email: string;
+  administrativeIdentifier: string;
   title: string;
   accountStatus: AccountStatus;
   memberships: readonly WorkspaceMembership[];
@@ -192,9 +193,21 @@ function account(
   memberships: readonly WorkspaceMembership[],
   accountStatus: AccountStatus = "VERIFIED",
 ): DemoAccount {
+  const identifierBase = email.split("@")[0]
+    .toLocaleLowerCase("fr")
+    .replace(/[^a-z0-9-]/g, "-");
+
   return {
     password: "HeritiaDemo2026!",
-    user: { id, name, email, title, accountStatus, memberships },
+    user: {
+      id,
+      name,
+      email,
+      administrativeIdentifier: `${identifierBase}.heritia.org`,
+      title,
+      accountStatus,
+      memberships,
+    },
   };
 }
 

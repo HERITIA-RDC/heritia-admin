@@ -7,6 +7,10 @@ import { AdminShell } from "@/app/layouts/admin-shell";
 import { NotFoundPage } from "@/app/pages/not-found-page";
 import { UnauthorizedPage } from "@/app/pages/unauthorized-page";
 import { LoginPage } from "@/features/authentication/pages/login-page";
+import { AccessApplicationPage } from "@/features/authentication/pages/access-application-page";
+import { AccessStatusPage } from "@/features/authentication/pages/access-status-page";
+import { ForgotPasswordPage } from "@/features/authentication/pages/forgot-password-page";
+import { ResetPasswordPage } from "@/features/authentication/pages/reset-password-page";
 import { Loader } from "@/shared/components/feedback/loader";
 
 const DashboardPage = lazy(() => import("@/features/dashboard/pages/dashboard-page").then((module) => ({ default: module.DashboardPage })));
@@ -86,10 +90,21 @@ export function AppRouter() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route
+        path="/register/institution"
+        element={<AccessApplicationPage kind="institution" />}
+      />
+      <Route
+        path="/register/professional"
+        element={<AccessApplicationPage kind="professional" />}
+      />
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
       <Route path="/dev/design-system" element={<PageSuspense><DesignSystemPage /></PageSuspense>} />
 
       <Route element={<AuthGuard />}>
+        <Route path="/access-status" element={<AccessStatusPage />} />
         <Route element={<WorkspaceGuard expectedType="HERITIA" />}>
           <Route path="/admin" element={<AdminShell />}>
             {ProtectedPage({ permission: "dashboard.read", children: <DashboardPage /> })}

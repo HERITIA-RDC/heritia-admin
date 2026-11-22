@@ -106,10 +106,17 @@ export async function apiRequest<T>(
   options: Omit<RequestInit, "body"> & {
     body?: unknown;
     rawBody?: Blob;
+    formData?: FormData;
     confirmationHandled?: boolean;
   } = {},
 ): Promise<T> {
-  const { body, rawBody, confirmationHandled, ...requestOptions } = options;
+  const {
+    body,
+    rawBody,
+    formData,
+    confirmationHandled,
+    ...requestOptions
+  } = options;
   const method = (requestOptions.method ?? "GET").toUpperCase();
   if (!confirmationHandled && path.startsWith("/admin/") && !["GET", "HEAD", "OPTIONS"].includes(method)) {
     const confirmed = await requestAdminConfirmation(describeAdminMutation(path, method));
@@ -124,11 +131,16 @@ export async function apiRequest<T>(
     const send = async (token: string | null): Promise<T> => {
       const response = await fetch(`${apiBaseUrl}${path}`, {
         ...requestOptions,
-        body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
+        credentials: "include",
+        body: formData
+          ?? rawBody
+          ?? (body === undefined ? undefined : JSON.stringify(body)),
         headers: {
           Accept: "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...(rawBody
+          ...(formData
+            ? {}
+            : rawBody
             ? { "Content-Type": rawBody.type }
             : body === undefined ? {} : { "Content-Type": "application/json" }),
           ...requestOptions.headers,
