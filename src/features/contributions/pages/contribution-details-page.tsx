@@ -1,4 +1,4 @@
-import { ArrowLeft, Building2, CalendarDays, CheckCheck, Clock3, ExternalLink, FileText, History, Image, MapPin, MessageSquareText, Pencil, Send, ShieldCheck, UserRound, XCircle } from "lucide-react";
+import { Archive, ArrowLeft, Building2, CalendarDays, CheckCheck, Clock3, ExternalLink, FileText, History, Image, MapPin, MessageSquareText, Pencil, Send, ShieldCheck, Trash2, UserRound, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { getWorkspaceHome } from "@/app/router/workspace-routing";
@@ -7,8 +7,9 @@ import type { WorkflowActor } from "@/features/content-governance/types";
 import { WorkflowBadge } from "@/features/contributions/components/workflow-badge";
 import { contentImpactLabels, contributionTypeLabels, mediaTypeLabels, relationLabels } from "@/features/contributions/labels";
 import type { Contribution } from "@/features/contributions/types";
+import { requestAdminConfirmation } from "@/services/api/admin-confirmation";
 import { contributionService } from "@/services/contributions/contribution.service";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Textarea } from "@/shared/components/ui/textarea";
@@ -36,12 +37,65 @@ export function ContributionDetailsPage() {
   const isPlatform = activeMembership.workspace.type === "HERITIA";
   const ownsItem = item.workspaceId === activeMembership.workspace.id;
   const canEdit = ownsItem && ["DRAFT", "REVISION_REQUIRED"].includes(item.status) && activeMembership.permissions.includes("articles.update");
+  const canArchive = item.status !== "ARCHIVED"
+    && activeMembership.permissions.includes("articles.archive")
+    && (isPlatform || ownsItem);
+  const canMoveToTrash = item.status === "ARCHIVED"
+    && activeMembership.permissions.includes("articles.delete")
+    && (isPlatform || ownsItem);
 
-  function transition(status: Contribution["status"], action: string) {
-    const updated = contributionService.transition(item!.id, status, actor, action, reviewNote.trim() || undefined);
-    if (updated) setItem(updated);
-    setReviewNote("");
-    notifySuccess(action, `Le statut est maintenant « ${CONTENT_WORKFLOW_STATUS_LABELS[status].toLowerCase()} ».`);
+  async function transition(status: Contribution["status"], action: string) {
+    try {
+      const updated = await contributionService.transition(
+        item!.id,
+        status,
+        actor,
+        action,
+        reviewNote.trim() || undefined,
+      );
+      setItem(updated);
+      setReviewNote("");
+      notifySuccess(action, `Le statut est maintenant « ${CONTENT_WORKFLOW_STATUS_LABELS[status].toLowerCase()} ».`);
+    } catch (error) {
+      notifyError(
+        "La transition n'a pas été enregistrée",
+        error instanceof Error ? error.message : undefined,
+      );
+    }
+  }
+
+  async function archiveContribution() {
+    const confirmed = await requestAdminConfirmation({
+      title: `Archiver « ${item!.title} » ?`,
+      description: "La contribution quittera les contenus actifs, mais son statut précédent et son historique seront conservés.",
+      confirmLabel: "Archiver",
+      variant: "destructive",
+    });
+    if (!confirmed) return;
+    try {
+      const updated = await contributionService.archive(item!.id, actor, true);
+      setItem(updated);
+      notifySuccess("Contribution archivée", "Elle est maintenant disponible dans les archives.");
+    } catch (error) {
+      notifyError("La contribution n’a pas été archivée", error instanceof Error ? error.message : undefined);
+    }
+  }
+
+  async function moveContributionToTrash() {
+    const confirmed = await requestAdminConfirmation({
+      title: `Envoyer « ${item!.title} » à la corbeille ?`,
+      description: "La contribution quittera les archives mais pourra encore être restaurée depuis la corbeille.",
+      confirmLabel: "Envoyer à la corbeille",
+      variant: "destructive",
+    });
+    if (!confirmed) return;
+    try {
+      await contributionService.moveToTrash(item!.id);
+      notifySuccess("Contribution envoyée à la corbeille");
+      navigate(`${basePath}/trash`);
+    } catch (error) {
+      notifyError("La contribution n’a pas été déplacée", error instanceof Error ? error.message : undefined);
+    }
   }
 
   const tabs: readonly { id: Tab; label: string; icon: typeof FileText }[] = [
@@ -51,7 +105,7 @@ export function ContributionDetailsPage() {
   return <div className="space-y-6">
     <div className="border-b pb-5">
       <Link to={`${basePath}/contributions`} className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Contributions</Link>
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><WorkflowBadge status={item.status} /><Badge variant="outline">{contributionTypeLabels[item.type]}</Badge></div><h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{item.title}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{item.subtitle || item.shortDescription}</p></div><div className="flex shrink-0 flex-wrap gap-2">{canEdit ? <Button variant="outline" onClick={() => navigate(`${basePath}/contributions/${item.id}/edit`)}><Pencil /> Modifier le brouillon</Button> : null}{ownsItem && ["DRAFT", "REVISION_REQUIRED"].includes(item.status) && activeMembership.permissions.includes("articles.submit") ? <Button onClick={() => transition("SUBMITTED", item.status === "REVISION_REQUIRED" ? "Soumise à nouveau" : "Soumise")}><Send /> Soumettre à HERITIA</Button> : null}</div></div>
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><WorkflowBadge status={item.status} /><Badge variant="outline">{contributionTypeLabels[item.type]}</Badge></div><h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{item.title}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{item.subtitle || item.shortDescription}</p></div><div className="flex shrink-0 flex-wrap gap-2">{canEdit ? <Button variant="outline" onClick={() => navigate(`${basePath}/contributions/${item.id}/edit`)}><Pencil /> Modifier le brouillon</Button> : null}{ownsItem && ["DRAFT", "REVISION_REQUIRED"].includes(item.status) && activeMembership.permissions.includes("articles.submit") ? <Button onClick={() => transition("SUBMITTED", item.status === "REVISION_REQUIRED" ? "Soumise à nouveau" : "Soumise")}><Send /> Soumettre à HERITIA</Button> : null}{canArchive ? <Button variant="outline" onClick={() => void archiveContribution()}><Archive />Archiver</Button> : null}{canMoveToTrash ? <Button variant="destructive" onClick={() => void moveContributionToTrash()}><Trash2 />Corbeille</Button> : null}</div></div>
     </div>
 
     <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">

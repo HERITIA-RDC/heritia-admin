@@ -23,12 +23,11 @@ import type {
   UserAccountStatus,
   UserProfileType,
 } from "@/features/users/types";
-import { activityService } from "@/services/activity/activity.service";
 import { governanceService } from "@/services/governance/governance.service";
 import { userService } from "@/services/users/user.service";
 import { AvatarDisplay } from "@/shared/components/data-display/avatar-display";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -64,8 +63,8 @@ const profileLabels: Record<UserProfileType, string> = {
 
 const statusLabels: Record<UserAccountStatus, string> = {
   ACTIVE: "Actif",
-  PENDING_VERIFICATION: "Vérification en attente",
-  VERIFIED: "Vérifié",
+  PENDING_VERIFICATION: "Email non vérifié",
+  VERIFIED: "Email vérifié",
   REVISION_REQUIRED: "Révision demandée",
   SUSPENDED: "Suspendu",
 };
@@ -139,57 +138,49 @@ export function UsersPage() {
       && (workspace === "ALL" || item.workspaceName === workspace);
   });
 
-  function submitRequest(event: FormEvent<HTMLFormElement>) {
+  async function submitRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!requestTarget) return;
     const form = new FormData(event.currentTarget);
-    governanceService.requestUserUpdate({
-      targetUserId: requestTarget.id,
-      targetUserName: requestTarget.name,
-      field: String(form.get("field") ?? "Titre public"),
-      previousValue: String(form.get("previousValue") ?? ""),
-      proposedValue: String(form.get("proposedValue") ?? ""),
-      justification: String(form.get("justification") ?? ""),
-      requestedById: currentSession.user.id,
-      requestedByName: currentSession.user.name,
-      workspaceId: currentMembership.workspace.id,
-      workspaceName: currentMembership.workspace.name,
-    });
-    setRequestTarget(null);
-    notifySuccess(
-      "Demande envoyée",
-      "Le Super Admin a été notifié et doit examiner la demande.",
-    );
+    try {
+      await governanceService.requestUserUpdate({
+        targetUserId: requestTarget.id,
+        targetUserName: requestTarget.name,
+        field: String(form.get("field") ?? "Titre public"),
+        previousValue: String(form.get("previousValue") ?? ""),
+        proposedValue: String(form.get("proposedValue") ?? ""),
+        justification: String(form.get("justification") ?? ""),
+        requestedById: currentSession.user.id,
+        requestedByName: currentSession.user.name,
+        workspaceId: currentMembership.workspace.id,
+        workspaceName: currentMembership.workspace.name,
+      });
+      setRequestTarget(null);
+      notifySuccess(
+        "Demande envoyée",
+        "Le Super Admin a été notifié et doit examiner la demande.",
+      );
+    } catch (error) {
+      notifyError("La demande n'a pas été envoyée", error instanceof Error ? error.message : undefined);
+    }
   }
 
-  function reviewRequest(item: UserUpdateRequest, approved: boolean) {
-    governanceService.reviewUserUpdateRequest(
-      item.id,
-      approved,
-      { id: currentSession.user.id, name: currentSession.user.name },
-    );
-    if (approved) {
-      userService.applyApprovedChange(
-        item.targetUserId,
-        item.field,
-        item.proposedValue,
+  async function reviewRequest(item: UserUpdateRequest, approved: boolean) {
+    try {
+      await governanceService.reviewUserUpdateRequest(
+        item.id,
+        approved,
+        { id: currentSession.user.id, name: currentSession.user.name },
       );
+      await userService.refresh(
+        currentMembership.workspace.type === "HERITIA"
+          ? undefined
+          : currentMembership.workspace.id,
+      );
+      notifySuccess(approved ? "Modification approuvée" : "Demande rejetée");
+    } catch (error) {
+      notifyError("La décision n'a pas été enregistrée", error instanceof Error ? error.message : undefined);
     }
-    activityService.record({
-      actorId: currentSession.user.id,
-      actorName: currentSession.user.name,
-      action: approved ? "USER_CHANGE_APPLIED" : "USER_CHANGE_NOT_APPLIED",
-      resourceType: "user",
-      resourceId: item.targetUserId,
-      resourceLabel: item.targetUserName,
-      workspaceId: currentMembership.workspace.id,
-      workspaceName: currentMembership.workspace.name,
-      metadata: {
-        field: item.field,
-        decision: approved ? "APPROVED" : "REJECTED",
-      },
-    });
-    notifySuccess(approved ? "Modification approuvée" : "Demande rejetée");
   }
 
   return (
@@ -229,7 +220,7 @@ export function UsersPage() {
               icon={Users}
             />
             <Summary
-              label="Vérifiés"
+              label="Emails vérifiés"
               value={String(visibleUsers.filter((item) => item.verification === "VERIFIED").length)}
               icon={ShieldCheck}
             />

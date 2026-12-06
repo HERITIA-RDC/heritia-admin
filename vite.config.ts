@@ -16,4 +16,10 @@ export default defineConfig({
       "@": import.meta.dirname + "/src",
     },
   },
+
+  build: {
+    // Le tableau analytique charge plusieurs bibliothèques visuelles lourdes.
+    // Les pages métier restent découpées par route grâce aux imports différés.
+    chunkSizeWarningLimit: 550,
+  },
 });

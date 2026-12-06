@@ -1,43 +1,50 @@
 import type { AdminUserRecord } from "@/features/users/types";
-import { userMocks } from "@/mocks/users.mock";
-import { storageService } from "@/services/storage/storage.service";
+import { apiRequest } from "@/services/api/api-client";
+import { emitDataEvent } from "@/services/api/cache";
 
-const STORAGE_KEY = "users:v1";
-
-function readAll() {
-  return storageService.read<readonly AdminUserRecord[]>(STORAGE_KEY)
-    ?? userMocks;
+interface PaginatedUsers {
+  items: readonly AdminUserRecord[];
 }
 
-function writeAll(items: readonly AdminUserRecord[]) {
-  storageService.write(STORAGE_KEY, items);
-  window.dispatchEvent(new CustomEvent("heritia:users-updated"));
-}
+const EVENT_NAME = "heritia:users-updated";
+let cache: readonly AdminUserRecord[] = [];
+let messageRecipientCache: readonly AdminUserRecord[] = [];
+let professionalMessageRecipientCache: readonly AdminUserRecord[] = [];
 
 export const userService = {
   list() {
-    return readAll();
+    return cache;
   },
 
-  applyApprovedChange(
-    userId: string,
-    field: string,
-    value: string,
-  ) {
-    let updated: AdminUserRecord | null = null;
-    writeAll(readAll().map((item) => {
-      if (item.id !== userId) return item;
-      if (field === "Titre public" || field === "Public title") {
-        updated = { ...item, role: value };
-      } else if (field === "Institution") {
-        updated = { ...item, institution: value };
-      } else if (field === "Présentation publique" || field === "Public summary") {
-        updated = { ...item, publicSummary: value };
-      } else {
-        updated = item;
-      }
-      return updated;
-    }));
-    return updated;
+  listMessageRecipients(): readonly AdminUserRecord[] {
+    return messageRecipientCache.length ? messageRecipientCache : cache;
+  },
+
+  listProfessionalMessageRecipients(): readonly AdminUserRecord[] {
+    return professionalMessageRecipientCache;
+  },
+
+  async refresh(workspaceId?: string): Promise<readonly AdminUserRecord[]> {
+    const query = new URLSearchParams({ pageSize: "100" });
+    if (workspaceId) query.set("workspaceId", workspaceId);
+    const result = await apiRequest<PaginatedUsers>(`/admin/users?${query}`);
+    cache = result.items;
+    emitDataEvent(EVENT_NAME);
+    return cache;
+  },
+
+  async refreshMessageRecipients(): Promise<readonly AdminUserRecord[]> {
+    const query = new URLSearchParams({ pageSize: "100", messageRecipients: "1" });
+    const result = await apiRequest<PaginatedUsers>(`/admin/users?${query}`);
+    messageRecipientCache = result.items;
+    emitDataEvent(EVENT_NAME);
+    return messageRecipientCache;
+  },
+
+  async refreshProfessionalMessageRecipients(): Promise<readonly AdminUserRecord[]> {
+    const result = await apiRequest<PaginatedUsers>("/admin/messages/recipients");
+    professionalMessageRecipientCache = result.items;
+    emitDataEvent(EVENT_NAME);
+    return professionalMessageRecipientCache;
   },
 };

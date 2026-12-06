@@ -7,7 +7,7 @@ import type { WorkflowActor } from "@/features/content-governance/types";
 import type { ContentImpact, ContributionDraftInput, ContributionType, HeritiaRelationType, MediaItem, MediaType } from "@/features/contributions/types";
 import { relationLabels } from "@/features/contributions/labels";
 import { contributionService } from "@/services/contributions/contribution.service";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -42,7 +42,7 @@ export function ContributionEditorPage() {
     setFiles(Array.from(event.target.files ?? []).map((file) => ({ id: `media-${crypto.randomUUID()}`, name: file.name, type: mediaType(file), mimeType: file.type || "application/octet-stream", size: file.size, status: "LOCAL_PREVIEW" })));
   }
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const linkUrl = String(form.get("linkUrl") ?? "").trim();
@@ -52,10 +52,18 @@ export function ContributionEditorPage() {
       relations: form.getAll("relations").map(String) as HeritiaRelationType[], quizEnabled: form.get("quizEnabled") === "on", expeditionEnabled: form.get("expeditionEnabled") === "on", permanent: form.get("permanent") === "on", publishAt: String(form.get("publishAt") ?? "") || undefined, expireAt: String(form.get("expireAt") ?? "") || undefined,
       tags: tags(form.get("tags")), references: lines(form.get("references")), sources: lines(form.get("sources")), links: linkUrl ? [{ id: existing?.links[0]?.id ?? `link-${crypto.randomUUID()}`, label: String(form.get("linkLabel") ?? "Ressource externe").trim(), url: new URL(linkUrl).toString() }] : [], media: files, internalNotes: String(form.get("internalNotes") ?? "").trim(),
     };
-    const saved = existing ? contributionService.update(existing.id, input, actor) : contributionService.create(input, { contributorId: currentSession.user.id, contributorName: currentSession.user.name, institution: membership.workspace.name, workspaceId: membership.workspace.id, workspaceName: membership.workspace.name, workspaceType: membership.workspace.type });
-    if (!saved) return;
-    notifySuccess(existing ? "Brouillon mis à jour" : "Brouillon créé", "La contribution reste privée jusqu’à sa soumission.");
-    navigate(`${basePath}/contributions/${saved.id}`);
+    try {
+      const saved = existing
+        ? await contributionService.update(existing.id, input, actor)
+        : await contributionService.create(input, { contributorId: currentSession.user.id, contributorName: currentSession.user.name, institution: membership.workspace.name, workspaceId: membership.workspace.id, workspaceName: membership.workspace.name, workspaceType: membership.workspace.type });
+      notifySuccess(existing ? "Brouillon mis à jour" : "Brouillon créé", "La contribution reste privée jusqu’à sa soumission.");
+      navigate(`${basePath}/contributions/${saved.id}`);
+    } catch (error) {
+      notifyError(
+        "Le brouillon n'a pas été enregistré",
+        error instanceof Error ? error.message : undefined,
+      );
+    }
   }
 
   const sectionLinks = [{ id: "identity", label: "Identité", icon: FileText }, { id: "content", label: "Contenu", icon: BookOpenText }, { id: "sources", label: "Sources et médias", icon: ImagePlus }, { id: "connections", label: "Connexions HERITIA", icon: Link2 }, { id: "publishing", label: "Publication", icon: Globe2 }];

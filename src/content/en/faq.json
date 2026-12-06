@@ -1,0 +1,1145 @@
+{
+  "title": "Frequently asked questions",
+  "intro": "Find answers to the most common questions about HERITIA Admin, institutional management, professional spaces, contributions and platform administration.",
+  "categories": [
+    {
+      "id": "category-01",
+      "title": "Understanding HERITIA Admin",
+      "questions": [
+        {
+          "id": "category-01-01",
+          "question": "What is HERITIA Admin?",
+          "answer": [
+            "HERITIA Admin is HERITIA's administrative, institutional and professional environment. It enables authorised contributors to take part in managing, documenting, preserving and passing on Congolese historical and cultural heritage."
+          ]
+        },
+        {
+          "id": "category-01-02",
+          "question": "What is the difference between HERITIA Web and HERITIA Admin?",
+          "answer": [
+            "HERITIA Web is for discovery, learning and cultural exploration. HERITIA Admin is for institutional management, knowledge production, supporting players and administering the ecosystem."
+          ]
+        },
+        {
+          "id": "category-01-03",
+          "question": "Who can use HERITIA Admin?",
+          "answer": [
+            "HERITIA Admin is intended for institutions, education and heritage professionals, and authorised HERITIA administrators."
+          ]
+        },
+        {
+          "id": "category-01-04",
+          "question": "Can I use my HERITIA Web account to access HERITIA Admin?",
+          "answer": [
+            "A HERITIA Web user account does not automatically grant access to HERITIA Admin. Authorised administrative, institutional or professional access is required."
+          ]
+        },
+        {
+          "id": "category-01-05",
+          "question": "Is HERITIA Admin a paid service?",
+          "answer": [
+            "Any pricing conditions applicable to institutions, professionals and services will be communicated officially by HERITIA."
+          ]
+        },
+        {
+          "id": "category-01-06",
+          "question": "Can I use HERITIA Admin on a smartphone?",
+          "answer": [
+            "HERITIA Admin is designed to be accessible from different devices. A computer is still recommended for complex administrative operations, writing content and managing documents."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-02",
+      "title": "Account categories",
+      "questions": [
+        {
+          "id": "category-02-01",
+          "question": "What are the different HERITIA Admin profiles?",
+          "answer": [
+            "HERITIA Admin is organised around thirteen main categories.",
+            "Central administration:",
+            "HERITIA Super Admin.",
+            "HERITIA Admin.",
+            "Institutional administration:",
+            "School Administrator.",
+            "University Administrator.",
+            "Museum Administrator.",
+            "National Park Administrator.",
+            "Education and expertise:",
+            "Teacher.",
+            "Researcher.",
+            "Historian.",
+            "Archaeologist.",
+            "Heritage Professional.",
+            "Reading Professional.",
+            "History and Culture Professional.",
+            "Each category has features adapted to its responsibilities and permissions."
+          ]
+        },
+        {
+          "id": "category-02-02",
+          "question": "Which category should I choose when registering?",
+          "answer": [
+            "Choose the category corresponding to your actual role, professional field or the institution you are authorised to represent."
+          ]
+        },
+        {
+          "id": "category-02-03",
+          "question": "Can I have several roles?",
+          "answer": [
+            "HERITIA Admin's access model allows several roles to be associated with one user when those roles are assigned by authorised managers.",
+            "A historian may, for example, also be a museum member. A researcher may also be associated with a university."
+          ]
+        },
+        {
+          "id": "category-02-04",
+          "question": "Do I need to create several accounts if I have several roles?",
+          "answer": [
+            "The system provides for managing several roles and workspaces. If you already have access, it is preferable to request additional responsibilities instead of creating unnecessary accounts."
+          ]
+        },
+        {
+          "id": "category-02-05",
+          "question": "Can I change my professional category?",
+          "answer": [
+            "Changing category may require a change to your profile, another verification or additional permissions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-03",
+      "title": "Creating an institution",
+      "questions": [
+        {
+          "id": "category-03-01",
+          "question": "Which institutions can join HERITIA?",
+          "answer": [
+            "Schools, universities, museums and national parks are the main institutional categories provided for in HERITIA Admin."
+          ]
+        },
+        {
+          "id": "category-03-02",
+          "question": "How do I register my institution?",
+          "answer": [
+            "From the authentication page, select the option to create an institution, choose its category, complete the requested information and submit the documents needed for verification."
+          ]
+        },
+        {
+          "id": "category-03-03",
+          "question": "Who can register an institution?",
+          "answer": [
+            "Anyone with the necessary authorisation to officially represent the institution concerned."
+          ]
+        },
+        {
+          "id": "category-03-04",
+          "question": "Which documents must I provide?",
+          "answer": [
+            "Required documents vary by institutional category. The registration form specifies the supporting documents needed."
+          ]
+        },
+        {
+          "id": "category-03-05",
+          "question": "What if my institution already exists?",
+          "answer": [
+            "Contact its administrative manager or HERITIA support to request appropriate access. Avoid registering the same institution a second time."
+          ]
+        },
+        {
+          "id": "category-03-06",
+          "question": "Can I register several institutions?",
+          "answer": [
+            "A person authorised to represent several institutions may request the corresponding access. Each institution must have its own workspace and verification information."
+          ]
+        },
+        {
+          "id": "category-03-07",
+          "question": "Can I change my institution's information?",
+          "answer": [
+            "Information that can be edited is accessible according to assigned permissions. Some significant changes may require another verification."
+          ]
+        },
+        {
+          "id": "category-03-08",
+          "question": "What if the person in charge of my institution changes?",
+          "answer": [
+            "The change must be reported to authorised administrators so they can verify the new manager's identity and update the relevant access."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-04",
+      "title": "Professional registration",
+      "questions": [
+        {
+          "id": "category-04-01",
+          "question": "Can I join HERITIA Admin without representing an institution?",
+          "answer": [
+            "Eligible professionals may request independent access according to the categories and registration conditions offered."
+          ]
+        },
+        {
+          "id": "category-04-02",
+          "question": "How do I obtain a professional account?",
+          "answer": [
+            "Select your professional category, enter your information and submit the supporting documents requested to verify your profile."
+          ]
+        },
+        {
+          "id": "category-04-03",
+          "question": "Must I provide a diploma or certification?",
+          "answer": [
+            "Supporting documents depend on your professional category and the verification requirements shown during registration."
+          ]
+        },
+        {
+          "id": "category-04-04",
+          "question": "Can I link my professional profile to an institution?",
+          "answer": [
+            "HERITIA Admin's model provides for associating professionals with institutions. This association must reflect a real and authorised relationship."
+          ]
+        },
+        {
+          "id": "category-04-05",
+          "question": "Can I contribute to several institutions?",
+          "answer": [
+            "This is possible when the corresponding roles and workspaces are assigned to you."
+          ]
+        },
+        {
+          "id": "category-04-06",
+          "question": "Will my professional qualifications be publicly visible?",
+          "answer": [
+            "Some professional information may be presented publicly when intended for that use. Supporting documents used for verification remain private."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-05",
+      "title": "Account verification and activation",
+      "questions": [
+        {
+          "id": "category-05-01",
+          "question": "Why is my account awaiting approval?",
+          "answer": [
+            "Institutional and professional applications may require verification of identity, declared information and submitted documents."
+          ]
+        },
+        {
+          "id": "category-05-02",
+          "question": "What are the different verification statuses?",
+          "answer": [
+            "The verification process provides for the following situations in particular:",
+            "Application created.",
+            "Documents submitted.",
+            "Awaiting review.",
+            "Profile verified.",
+            "Changes requested.",
+            "Application refused.",
+            "The labels shown may vary by interface."
+          ]
+        },
+        {
+          "id": "category-05-03",
+          "question": "Does submitting my documents mean my account is verified?",
+          "answer": [
+            "No. Submitting documents is one step in the process. Verification requires their review by authorised people."
+          ]
+        },
+        {
+          "id": "category-05-04",
+          "question": "Who approves my registration?",
+          "answer": [
+            "HERITIA administrators with the permissions required to verify institutions and professionals."
+          ]
+        },
+        {
+          "id": "category-05-05",
+          "question": "What can I do during verification?",
+          "answer": [
+            "View information about your application and use the available actions to respond to requests for corrections or additional information."
+          ]
+        },
+        {
+          "id": "category-05-06",
+          "question": "What if a document is rejected?",
+          "answer": [
+            "Read the reason given, correct the relevant information and submit a compliant document when that action is available."
+          ]
+        },
+        {
+          "id": "category-05-07",
+          "question": "How long does verification take?",
+          "answer": [
+            "The time depends on the type of application, document compliance and required checks."
+          ]
+        },
+        {
+          "id": "category-05-08",
+          "question": "Why are some features still unavailable after I register?",
+          "answer": [
+            "Registration, profile verification and assignment of permissions are separate steps. Some features require additional authorisations."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-06",
+      "title": "Signing in and account security",
+      "questions": [
+        {
+          "id": "category-06-01",
+          "question": "How do I sign in to HERITIA Admin?",
+          "answer": [
+            "Use the administrative identifier and password associated with your account."
+          ]
+        },
+        {
+          "id": "category-06-02",
+          "question": "What is the difference between my administrative identifier and email address?",
+          "answer": [
+            "The administrative identifier identifies your account in the system. Your email address may be used for communications and verification or recovery procedures.",
+            "Use the format requested in the sign-in form."
+          ]
+        },
+        {
+          "id": "category-06-03",
+          "question": "What if I forget my password?",
+          "answer": [
+            "Use the recovery procedure offered on the sign-in page or contact HERITIA support."
+          ]
+        },
+        {
+          "id": "category-06-04",
+          "question": "Can I share my account with a colleague?",
+          "answer": [
+            "No. Each person must have their own access to preserve information security and the traceability of actions."
+          ]
+        },
+        {
+          "id": "category-06-05",
+          "question": "What if I suspect unauthorised access to my account?",
+          "answer": [
+            "Change your password when possible and report the situation promptly to HERITIA support."
+          ]
+        },
+        {
+          "id": "category-06-06",
+          "question": "Why might my session expire?",
+          "answer": [
+            "Sessions may be limited for security reasons. Sign in again when necessary."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-07",
+      "title": "Roles, permissions and workspaces",
+      "questions": [
+        {
+          "id": "category-07-01",
+          "question": "What is a role?",
+          "answer": [
+            "A role is a function or responsibility assigned to a user, such as School Administrator, Historian or Researcher."
+          ]
+        },
+        {
+          "id": "category-07-02",
+          "question": "What is a permission?",
+          "answer": [
+            "A permission determines the actions a user is authorised to perform, such as viewing, creating, editing, verifying or publishing content."
+          ]
+        },
+        {
+          "id": "category-07-03",
+          "question": "What is an access scope?",
+          "answer": [
+            "The access scope determines the resources on which a user may exercise their permissions.",
+            "A school administrator may, for example, have permissions limited to their own institution."
+          ]
+        },
+        {
+          "id": "category-07-04",
+          "question": "What is a workspace?",
+          "answer": [
+            "A workspace is the environment in which a user exercises their responsibilities.",
+            "It may be a school, university, museum, national park or personal professional space."
+          ]
+        },
+        {
+          "id": "category-07-05",
+          "question": "Can I belong to several workspaces?",
+          "answer": [
+            "Yes, when several spaces are assigned to you. The system provides a way to switch between authorised workspaces."
+          ]
+        },
+        {
+          "id": "category-07-06",
+          "question": "Why are some features missing from my dashboard?",
+          "answer": [
+            "Displayed features depend on your roles, permissions, workspace and account status."
+          ]
+        },
+        {
+          "id": "category-07-07",
+          "question": "Can I change my own permissions?",
+          "answer": [
+            "No. Permissions are assigned by authorised managers."
+          ]
+        },
+        {
+          "id": "category-07-08",
+          "question": "Why is an action refused when I can view the content?",
+          "answer": [
+            "Viewing and editing are separate permissions. You may be allowed to view a resource without being able to edit, delete or publish it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-08",
+      "title": "HERITIA central administration",
+      "questions": [
+        {
+          "id": "category-08-01",
+          "question": "What is the Super Admin's role?",
+          "answer": [
+            "The Super Admin oversees the ecosystem as a whole, including management of administrators, institutions, roles, permissions, security and authorised administrative operations."
+          ]
+        },
+        {
+          "id": "category-08-02",
+          "question": "What is a HERITIA Administrator's role?",
+          "answer": [
+            "A HERITIA Administrator participates in the platform's operational management according to their assigned responsibilities."
+          ]
+        },
+        {
+          "id": "category-08-03",
+          "question": "Do all HERITIA administrators have the same permissions?",
+          "answer": [
+            "No. Some administrators may specialise in content management, profile verification, moderation, museums or communities."
+          ]
+        },
+        {
+          "id": "category-08-04",
+          "question": "Can a content administrator view institutions' private documents?",
+          "answer": [
+            "Not automatically. Access to verification documents requires specific permissions."
+          ]
+        },
+        {
+          "id": "category-08-05",
+          "question": "Why do some actions require confirmation?",
+          "answer": [
+            "Sensitive operations can have significant consequences for users, institutions or publications. Confirmation helps limit accidental mistakes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-09",
+      "title": "Managing schools and universities",
+      "questions": [
+        {
+          "id": "category-09-01",
+          "question": "What can a school administrator do?",
+          "answer": [
+            "Depending on their permissions, they can manage their institution's information, affiliations, authorised members, educational activities, resources and educational expeditions."
+          ]
+        },
+        {
+          "id": "category-09-02",
+          "question": "What can a university administrator do?",
+          "answer": [
+            "Their space may include managing institutional information, students, teachers, researchers, departments, publications and academic collaborations."
+          ]
+        },
+        {
+          "id": "category-09-03",
+          "question": "How does a pupil or student join their institution?",
+          "answer": [
+            "When registering on HERITIA Web, they may declare their institution. This information can initiate an affiliation request through the prescribed process."
+          ]
+        },
+        {
+          "id": "category-09-04",
+          "question": "How do I approve an affiliation?",
+          "answer": [
+            "View the received request, verify the player's information and take the authorised approval action from your institutional space."
+          ]
+        },
+        {
+          "id": "category-09-05",
+          "question": "What if a pupil does not appear in my institution?",
+          "answer": [
+            "Check the institution declared by the pupil, their affiliation status, pending requests and filters applied in your interface."
+          ]
+        },
+        {
+          "id": "category-09-06",
+          "question": "What happens if a pupil declared a school that is not yet registered?",
+          "answer": [
+            "Their affiliation must not be considered officially approved until the institution has been identified and the necessary checks completed."
+          ]
+        },
+        {
+          "id": "category-09-07",
+          "question": "Can I view pupils from another institution?",
+          "answer": [
+            "No, unless you have specific and legitimate authorisation. Institutional data are limited to authorised access scopes."
+          ]
+        },
+        {
+          "id": "category-09-08",
+          "question": "Can I view my pupils' or students' progress?",
+          "answer": [
+            "Authorised managers can view the progress information and educational results made available to them."
+          ]
+        },
+        {
+          "id": "category-09-09",
+          "question": "Can I organise activities reserved for my institution?",
+          "answer": [
+            "When this option is available, activities and expeditions may be associated with an authorised institutional audience."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-10",
+      "title": "Managing museums",
+      "questions": [
+        {
+          "id": "category-10-01",
+          "question": "What is the purpose of the Museum space?",
+          "answer": [
+            "The Museum space enables cultural institutions to contribute to documenting, preserving and promoting heritage."
+          ]
+        },
+        {
+          "id": "category-10-02",
+          "question": "What kinds of resources can a museum manage?",
+          "answer": [
+            "Depending on available modules, a museum may manage collections, objects, works, archives, photographs and other documentary resources."
+          ]
+        },
+        {
+          "id": "category-10-03",
+          "question": "Can I create a digital exhibition?",
+          "answer": [
+            "Exhibitions, guided tours and cultural activities are among the features planned for museum spaces. Their availability depends on deployed modules."
+          ]
+        },
+        {
+          "id": "category-10-04",
+          "question": "Can I publish an object or collection directly to HERITIA Web?",
+          "answer": [
+            "Publication depends on assigned permissions and the applicable approval process."
+          ]
+        },
+        {
+          "id": "category-10-05",
+          "question": "Can I add 3D models of historical objects?",
+          "answer": [
+            "Integrating 3D models is among the planned developments for digitally showcasing collections. It must not be considered available until the corresponding module is deployed."
+          ]
+        },
+        {
+          "id": "category-10-06",
+          "question": "How do I protect rights associated with a collection?",
+          "answer": [
+            "Before contributing, check reproduction rights, licences, distribution authorisations and any restrictions associated with the resources."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-11",
+      "title": "Managing national parks",
+      "questions": [
+        {
+          "id": "category-11-01",
+          "question": "What is the purpose of the National Park space?",
+          "answer": [
+            "This space enables contributions to documenting and promoting natural and environmental heritage."
+          ]
+        },
+        {
+          "id": "category-11-02",
+          "question": "What kinds of content can be proposed?",
+          "answer": [
+            "Contributions may concern fauna, flora, species, habitats, natural territories, documented observations and conservation programmes."
+          ]
+        },
+        {
+          "id": "category-11-03",
+          "question": "Can I document an animal or plant species?",
+          "answer": [
+            "The planned specialised modules make it possible to structure this kind of contribution. Scientific information must be supported by appropriate references."
+          ]
+        },
+        {
+          "id": "category-11-04",
+          "question": "Can I publish the precise coordinates of a protected species?",
+          "answer": [
+            "Sensitive information that could compromise protection of a species or site requires particular care. It must not be shared without appropriate authorisation."
+          ]
+        },
+        {
+          "id": "category-11-05",
+          "question": "Must scientific contributions be verified?",
+          "answer": [
+            "Yes. Information intended to become official HERITIA content must follow the applicable approval process."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-12",
+      "title": "Teacher space",
+      "questions": [
+        {
+          "id": "category-12-01",
+          "question": "What is a teacher's role in HERITIA Admin?",
+          "answer": [
+            "Teachers help pass on knowledge and provide educational support to learners."
+          ]
+        },
+        {
+          "id": "category-12-02",
+          "question": "Does a teacher automatically become an administrator of their school?",
+          "answer": [
+            "No. The teacher role is separate from the institutional administrator role. Additional permissions are needed to manage an institution."
+          ]
+        },
+        {
+          "id": "category-12-03",
+          "question": "Can I create educational resources?",
+          "answer": [
+            "Teachers may contribute educational resources according to available modules and permissions."
+          ]
+        },
+        {
+          "id": "category-12-04",
+          "question": "Can I create quizzes and educational expeditions?",
+          "answer": [
+            "These features are among the planned possibilities for teacher spaces. Their use depends on authorisations and modules actually available."
+          ]
+        },
+        {
+          "id": "category-12-05",
+          "question": "Can I monitor my pupils' results?",
+          "answer": [
+            "Access to results depends on your relationship with learners, your institution and your assigned permissions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-13",
+      "title": "Research and professional expertise",
+      "questions": [
+        {
+          "id": "category-13-01",
+          "question": "What is the Expert portal?",
+          "answer": [
+            "The Expert portal is a shared environment for researchers, historians, archaeologists and other heritage, reading, history and culture professionals.",
+            "It offers a common foundation and features specialised by professional field."
+          ]
+        },
+        {
+          "id": "category-13-02",
+          "question": "What contributions can a researcher propose?",
+          "answer": [
+            "Research work, sources, documents, publications and documentary relationships."
+          ]
+        },
+        {
+          "id": "category-13-03",
+          "question": "What contributions can a historian propose?",
+          "answer": [
+            "Content relating to historical periods, events, people, kingdoms, timelines and historical relationships."
+          ]
+        },
+        {
+          "id": "category-13-04",
+          "question": "What contributions can an archaeologist propose?",
+          "answer": [
+            "Information on archaeological sites, discoveries, artefacts, periods, reports and associated documentary resources."
+          ]
+        },
+        {
+          "id": "category-13-05",
+          "question": "What contributions can a heritage professional propose?",
+          "answer": [
+            "Content concerning tangible and intangible heritage, traditions, sites, collections and conservation."
+          ]
+        },
+        {
+          "id": "category-13-06",
+          "question": "What is the role of reading professionals?",
+          "answer": [
+            "They may help promote documentary resources, pass on knowledge and make content accessible according to their responsibilities."
+          ]
+        },
+        {
+          "id": "category-13-07",
+          "question": "What is the role of history and culture professionals?",
+          "answer": [
+            "They may contribute to documenting, researching, promoting and passing on historical and cultural knowledge."
+          ]
+        },
+        {
+          "id": "category-13-08",
+          "question": "Can I track the status of my contributions?",
+          "answer": [
+            "The Expert portal provides a submission history and information about how submissions are processed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-14",
+      "title": "Articles, resources and publications",
+      "questions": [
+        {
+          "id": "category-14-01",
+          "question": "How do I propose an article?",
+          "answer": [
+            "Go to the relevant module, create your content, enter the necessary information, add your references and submit it according to your permissions."
+          ]
+        },
+        {
+          "id": "category-14-02",
+          "question": "What is the difference between creating and publishing content?",
+          "answer": [
+            "Creating content prepares a contribution. Publishing content makes it accessible to the public or authorised users.",
+            "These actions require separate permissions."
+          ]
+        },
+        {
+          "id": "category-14-03",
+          "question": "What are the different states of a publication?",
+          "answer": [
+            "The publication process provides for the following states in particular:",
+            "Draft.",
+            "Submitted for verification.",
+            "Under review.",
+            "Approved.",
+            "Published.",
+            "Changes requested.",
+            "Rejected.",
+            "Archived."
+          ]
+        },
+        {
+          "id": "category-14-04",
+          "question": "Is approved content automatically published?",
+          "answer": [
+            "No. Approval and publication are separate stages of the process."
+          ]
+        },
+        {
+          "id": "category-14-05",
+          "question": "Why does my content not appear on HERITIA Web?",
+          "answer": [
+            "It may be a draft, awaiting verification, approved but unpublished, archived or reserved for a particular audience."
+          ]
+        },
+        {
+          "id": "category-14-06",
+          "question": "What if changes are requested?",
+          "answer": [
+            "Read the feedback received, make the necessary changes and resubmit your contribution when that action is available."
+          ]
+        },
+        {
+          "id": "category-14-07",
+          "question": "Must I cite my sources?",
+          "answer": [
+            "Yes. Historical, cultural and scientific content must include the references needed to understand and verify it."
+          ]
+        },
+        {
+          "id": "category-14-08",
+          "question": "Can I use images found on the Internet?",
+          "answer": [
+            "Only when you have the necessary rights or the licence terms permit their use."
+          ]
+        },
+        {
+          "id": "category-14-09",
+          "question": "Can I edit a publication that is already available?",
+          "answer": [
+            "This depends on your permissions and the applicable review process."
+          ]
+        },
+        {
+          "id": "category-14-10",
+          "question": "Can I restore deleted content?",
+          "answer": [
+            "When the module has a trash and the content remains eligible for restoration, an authorised user may take this action."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-15",
+      "title": "HERITIA expeditions",
+      "questions": [
+        {
+          "id": "category-15-01",
+          "question": "What is a HERITIA expedition?",
+          "answer": [
+            "An expedition is a cultural or educational discovery journey that lets players explore a subject through structured activities."
+          ]
+        },
+        {
+          "id": "category-15-02",
+          "question": "Who can create an expedition?",
+          "answer": [
+            "Administrators, institutions and professionals with the necessary permissions."
+          ]
+        },
+        {
+          "id": "category-15-03",
+          "question": "How do I prepare an expedition?",
+          "answer": [
+            "Define its subject, objectives, resources, stages, activities and the participation conditions offered by the module."
+          ]
+        },
+        {
+          "id": "category-15-04",
+          "question": "Can I publish an expedition without approval?",
+          "answer": [
+            "Publication depends on assigned permissions and the applicable approval process."
+          ]
+        },
+        {
+          "id": "category-15-05",
+          "question": "Can I view participants' results?",
+          "answer": [
+            "Authorised users may view statistics and results made available to them within their access scope."
+          ]
+        },
+        {
+          "id": "category-15-06",
+          "question": "Can I award participants rewards?",
+          "answer": [
+            "Rewards must comply with the mechanisms and conditions provided by the system. They must not be awarded arbitrarily."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-16",
+      "title": "Treasure of the week",
+      "questions": [
+        {
+          "id": "category-16-01",
+          "question": "What is the treasure of the week?",
+          "answer": [
+            "The treasure of the week highlights an element of heritage, a tradition, event, object or cultural knowledge."
+          ]
+        },
+        {
+          "id": "category-16-02",
+          "question": "Who can propose a treasure?",
+          "answer": [
+            "Administrators, institutions and professionals with the necessary permissions."
+          ]
+        },
+        {
+          "id": "category-16-03",
+          "question": "How do I create a treasure of the week?",
+          "answer": [
+            "Enter its title, content, illustrations, references and available distribution settings."
+          ]
+        },
+        {
+          "id": "category-16-04",
+          "question": "Can several treasures be presented on HERITIA Web?",
+          "answer": [
+            "The planned operation allows several published and eligible treasures to appear in succession, according to their visibility and scheduling conditions."
+          ]
+        },
+        {
+          "id": "category-16-05",
+          "question": "Why is my treasure not visible yet?",
+          "answer": [
+            "Check its approval status, publication status and any distribution conditions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-17",
+      "title": "Players, progress and the Cultural Passport",
+      "questions": [
+        {
+          "id": "category-17-01",
+          "question": "What is the Cultural Passport?",
+          "answer": [
+            "The Cultural Passport represents the player's personal journey in HERITIA through their progress, activities and rewards."
+          ]
+        },
+        {
+          "id": "category-17-02",
+          "question": "Does every player have a personal passport identifier?",
+          "answer": [
+            "The Cultural Passport system provides for a unique identifier associated with the player."
+          ]
+        },
+        {
+          "id": "category-17-03",
+          "question": "Can I find a player using their passport identifier?",
+          "answer": [
+            "When this feature is available, the search is reserved for users with the necessary permissions."
+          ]
+        },
+        {
+          "id": "category-17-04",
+          "question": "Can I view a pupil's Cultural Passport?",
+          "answer": [
+            "Only information authorised for institutional monitoring may be viewed."
+          ]
+        },
+        {
+          "id": "category-17-05",
+          "question": "Can I directly change a player's badges or points?",
+          "answer": [
+            "Badges, points and progress are governed by system rules. They must not be changed arbitrarily."
+          ]
+        },
+        {
+          "id": "category-17-06",
+          "question": "Is the Cultural Passport an official identity document?",
+          "answer": [
+            "No. It is a digital document specific to HERITIA."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-18",
+      "title": "Messaging and notifications",
+      "questions": [
+        {
+          "id": "category-18-01",
+          "question": "With whom can I communicate?",
+          "answer": [
+            "Accessible recipients depend on your role, institution and assigned communication permissions."
+          ]
+        },
+        {
+          "id": "category-18-02",
+          "question": "Can I communicate with HERITIA administrators?",
+          "answer": [
+            "Yes, when that communication is authorised from your space."
+          ]
+        },
+        {
+          "id": "category-18-03",
+          "question": "Can a school administrator communicate with their pupils?",
+          "answer": [
+            "Institutional communication features are intended to enable authorised exchanges with affiliated players while protecting their safety and privacy."
+          ]
+        },
+        {
+          "id": "category-18-04",
+          "question": "Must I create a new message for each reply?",
+          "answer": [
+            "No. When conversational messaging is available, replies should be sent in the existing thread."
+          ]
+        },
+        {
+          "id": "category-18-05",
+          "question": "How do I know if a request requires my action?",
+          "answer": [
+            "Check notifications, pending requests and information displayed in your workspace."
+          ]
+        },
+        {
+          "id": "category-18-06",
+          "question": "Can I turn off notification sounds?",
+          "answer": [
+            "Use the notification preferences offered in your settings."
+          ]
+        },
+        {
+          "id": "category-18-07",
+          "question": "Why are some conversations inaccessible?",
+          "answer": [
+            "Communications are subject to applicable privacy rules and permissions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-19",
+      "title": "Moderation, statistics and traceability",
+      "questions": [
+        {
+          "id": "category-19-01",
+          "question": "Who can moderate content and communities?",
+          "answer": [
+            "Users with specific moderation permissions."
+          ]
+        },
+        {
+          "id": "category-19-02",
+          "question": "How do I report incorrect or inappropriate content?",
+          "answer": [
+            "Use the available reporting mechanisms or contact authorised managers."
+          ]
+        },
+        {
+          "id": "category-19-03",
+          "question": "Can administrative actions be recorded?",
+          "answer": [
+            "HERITIA Admin's architecture provides traceability mechanisms for sensitive operations and administrative events."
+          ]
+        },
+        {
+          "id": "category-19-04",
+          "question": "Can I view activity logs?",
+          "answer": [
+            "Access to activity logs is reserved for users with the necessary permissions."
+          ]
+        },
+        {
+          "id": "category-19-05",
+          "question": "Why do my statistics differ from another administrator's?",
+          "answer": [
+            "Statistics may depend on role, institutional scope, period and selected filters."
+          ]
+        },
+        {
+          "id": "category-19-06",
+          "question": "Can I export statistical data?",
+          "answer": [
+            "When this feature is available, exports must comply with assigned permissions and privacy rules."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-20",
+      "title": "Privacy and data protection",
+      "questions": [
+        {
+          "id": "category-20-01",
+          "question": "Are my verification documents public?",
+          "answer": [
+            "No. Diplomas, certifications, legal documents and supporting documents used for verification are intended for private processing by authorised people."
+          ]
+        },
+        {
+          "id": "category-20-02",
+          "question": "What professional information may be public?",
+          "answer": [
+            "Depending on the profile and distribution conditions, information such as name, position, institution, professional field, description or photograph may be presented publicly."
+          ]
+        },
+        {
+          "id": "category-20-03",
+          "question": "Can I download or share an institution's documents?",
+          "answer": [
+            "Only when you have the necessary authorisations and the use falls within your responsibilities."
+          ]
+        },
+        {
+          "id": "category-20-04",
+          "question": "How should pupil and student data be used?",
+          "answer": [
+            "They must be used solely within authorised institutional responsibilities, with particular attention to protecting minors."
+          ]
+        },
+        {
+          "id": "category-20-05",
+          "question": "Can I ask for my data to be corrected or deleted?",
+          "answer": [
+            "Requests concerning personal data are handled according to the privacy policy and applicable obligations."
+          ]
+        },
+        {
+          "id": "category-20-06",
+          "question": "Where can I read the rules about my data?",
+          "answer": [
+            "Read the HERITIA Admin privacy policy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-21",
+      "title": "Support and troubleshooting",
+      "questions": [
+        {
+          "id": "category-21-01",
+          "question": "What if a page does not load?",
+          "answer": [
+            "Check your Internet connection, refresh the page and sign in again if necessary.",
+            "If the problem persists, contact support."
+          ]
+        },
+        {
+          "id": "category-21-02",
+          "question": "Why was an action refused?",
+          "answer": [
+            "Check your permissions, workspace, account status and the conditions applicable to the action concerned."
+          ]
+        },
+        {
+          "id": "category-21-03",
+          "question": "What if a publication does not appear on HERITIA Web?",
+          "answer": [
+            "Check its status, visibility conditions and any scheduling settings."
+          ]
+        },
+        {
+          "id": "category-21-04",
+          "question": "How do I report a technical problem?",
+          "answer": [
+            "Specify the relevant section, the action taken, the expected result and the error message received.",
+            "A screenshot may help identify the problem provided it contains no confidential information."
+          ]
+        },
+        {
+          "id": "category-21-05",
+          "question": "Must I give my password to support?",
+          "answer": [
+            "No. Never disclose your password, verification codes or session information."
+          ]
+        },
+        {
+          "id": "category-21-06",
+          "question": "Where can I find detailed instructions?",
+          "answer": [
+            "Read the HERITIA Admin documentation, organised by user categories, responsibilities and platform features."
+          ]
+        },
+        {
+          "id": "category-21-07",
+          "question": "Where can I read the HERITIA Admin usage rules?",
+          "answer": [
+            "The terms of use and privacy policy are accessible from the public spaces provided for that purpose."
+          ]
+        },
+        {
+          "id": "category-21-08",
+          "question": "Did you not find the answer to your question?",
+          "answer": [
+            "Read the HERITIA Admin documentation or contact support through the official communication channels made available to you."
+          ]
+        }
+      ]
+    }
+  ]
+}

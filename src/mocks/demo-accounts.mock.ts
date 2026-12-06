@@ -6,12 +6,15 @@ export type AccountStatus =
   | "PENDING_VERIFICATION"
   | "VERIFIED"
   | "REVISION_REQUIRED"
+  | "REJECTED"
   | "SUSPENDED";
 
 export interface DemoUser {
   id: string;
   name: string;
   email: string;
+  avatarUrl?: string;
+  administrativeIdentifier: string;
   title: string;
   accountStatus: AccountStatus;
   memberships: readonly WorkspaceMembership[];
@@ -45,7 +48,7 @@ const contributorPermissions = [
   "verification.read",
 ] as const satisfies readonly Permission[];
 
-const platformPermissions = [
+export const platformPermissions = [
   ...commonPermissions,
   "users.read",
   "users.update",
@@ -88,7 +91,7 @@ const platformPermissions = [
 ] as const satisfies readonly Permission[];
 
 // Les opérations de sécurité et de suppression restent propres au Super Admin.
-const superAdminPermissions = [
+export const superAdminPermissions = [
   ...platformPermissions,
   "roles.read",
   "roles.update",
@@ -192,9 +195,21 @@ function account(
   memberships: readonly WorkspaceMembership[],
   accountStatus: AccountStatus = "VERIFIED",
 ): DemoAccount {
+  const identifierBase = email.split("@")[0]
+    .toLocaleLowerCase("fr")
+    .replace(/[^a-z0-9-]/g, "-");
+
   return {
     password: "HeritiaDemo2026!",
-    user: { id, name, email, title, accountStatus, memberships },
+    user: {
+      id,
+      name,
+      email,
+      administrativeIdentifier: `${identifierBase}.heritia.org`,
+      title,
+      accountStatus,
+      memberships,
+    },
   };
 }
 
