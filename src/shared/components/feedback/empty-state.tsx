@@ -1,0 +1,7 @@
+import { motion } from "motion/react";
+import { Archive, SearchX, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { cn } from "@/shared/utils/cn";
+interface EmptyStateProps { icon?: LucideIcon; title: string; description?: string; action?: ReactNode; secondaryAction?: ReactNode; compact?: boolean; className?: string; }
+export function EmptyState({ icon: Icon = Archive, title, description, action, secondaryAction, compact = false, className }: EmptyStateProps) { return <motion.section initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} aria-live="polite" className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/70 px-5 text-center", compact ? "min-h-44 py-7" : "min-h-72 py-10", className)}><span className="grid size-12 place-items-center rounded-xl border border-primary/15 bg-secondary text-primary"><Icon className="size-5" aria-hidden="true" /></span><p className="mt-4 font-semibold">{title}</p>{description ? <p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">{description}</p> : null}{action || secondaryAction ? <div className="mt-5 flex flex-wrap justify-center gap-2">{action}{secondaryAction}</div> : null}</motion.section>; }
+export function SearchEmptyState({ title = "Aucun résultat", description }: { title?: string; description?: string }) { return <EmptyState icon={SearchX} title={title} description={description ?? "Essayez de modifier les termes de recherche ou les filtres."} compact />; }
