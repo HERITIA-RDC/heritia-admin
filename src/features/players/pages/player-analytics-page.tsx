@@ -3,9 +3,9 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getWorkspaceHome } from "@/app/router/workspace-routing";
 import { useAuth } from "@/features/authentication/use-auth";
-import { estimatePlayerProgression, playerService } from "@/services/players/player.service";
+import { estimatePlayerProgression, passportIdentity, playerService } from "@/services/players/player.service";
 import { Badge } from "@/shared/components/ui/badge";
-import { formatDateTime } from "@/shared/utils/date";
+import { formatDate, formatDateTime } from "@/shared/utils/date";
 
 export function PlayerAnalyticsPage() {
   const { playerId } = useParams();
@@ -27,6 +27,7 @@ export function PlayerAnalyticsPage() {
     { label: "Niveau suivant", value: estimate.activitiesToNextLevel },
   ];
   const passportProgress = Math.min(100, Math.round((player.culturalPassport.stamps / 25) * 100));
+  const passport = passportIdentity(player);
   const strongestCategory = [...quizData].sort((a, b) => b.score - a.score)[0];
 
   return <div className="space-y-6">
@@ -48,7 +49,40 @@ export function PlayerAnalyticsPage() {
     </section>
 
     <section className="grid gap-4 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-      <section className="rounded-2xl border bg-card p-5"><div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">Passeport culturel</h2><p className="mt-1 text-sm text-muted-foreground">Couverture des lieux et des périodes.</p></div><ShieldCheck className="size-5 text-petrol" /></div><div className="mt-5"><div className="flex justify-between text-sm"><span className="font-medium">Objectif de tampons</span><span>{passportProgress}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${passportProgress}%` }} /></div></div><dl className="mt-6 grid grid-cols-3 gap-3 text-center"><Mini label="Tampons" value={player.culturalPassport.stamps} /><Mini label="Régions" value={player.culturalPassport.regionsExplored} /><Mini label="Périodes" value={player.culturalPassport.periodsExplored} /></dl></section>
+      <section className="rounded-2xl border bg-card p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">Passeport culturel</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Couverture des lieux et des périodes.</p>
+          </div>
+          <ShieldCheck className="size-5 text-petrol" />
+        </div>
+        {passport.number ? (
+          <div className="mt-5 rounded-xl border bg-muted/20 p-4">
+            <p className="text-xs text-muted-foreground">Numéro officiel</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">{passport.number}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {passport.issuedAt
+                ? `Délivré le ${formatDate(passport.issuedAt)}`
+                : "Date de délivrance indisponible"}
+            </p>
+          </div>
+        ) : null}
+        <div className="mt-5">
+          <div className="flex justify-between text-sm">
+            <span className="font-medium">Objectif de tampons</span>
+            <span>{passportProgress}%</span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${passportProgress}%` }} />
+          </div>
+        </div>
+        <dl className="mt-6 grid grid-cols-3 gap-3 text-center">
+          <Mini label="Tampons" value={player.culturalPassport.stamps} />
+          <Mini label="Régions" value={player.culturalPassport.regionsExplored} />
+          <Mini label="Périodes" value={player.culturalPassport.periodsExplored} />
+        </dl>
+      </section>
       <section className="rounded-2xl border bg-card"><div className="border-b px-5 py-4"><div className="flex items-center gap-2"><Award className="size-5 text-primary" /><h2 className="font-semibold">Badges et réussites</h2></div></div><div className="grid gap-3 p-5 sm:grid-cols-2">{player.achievements.map((achievement) => <article key={achievement.id} className="rounded-xl border p-4"><div className="flex items-start gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><Medal className="size-4" /></div><div><h3 className="text-sm font-semibold">{achievement.title}</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">{achievement.description}</p></div></div><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${achievement.progress}%` }} /></div><div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>{achievement.progress}% terminé</span><span>{achievement.earnedAt ? formatDateTime(achievement.earnedAt) : "En cours"}</span></div></article>)}</div></section>
     </section>
 

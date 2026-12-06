@@ -1,19 +1,14 @@
 import { Activity, ArrowLeft, Compass, FileText, MapPin, Target, Users } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import type { Community } from "@/features/communities/types";
-import { communityMocks } from "@/mocks/communities.mock";
-import { storageService } from "@/services/storage/storage.service";
+import { communityService } from "@/services/communities/community.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 
-const STORAGE_KEY = "communities:v1";
-
 export function CommunityDetailsPage() {
   const { communityId } = useParams();
   const navigate = useNavigate();
-  const communities = storageService.read<readonly Community[]>(STORAGE_KEY) ?? communityMocks;
-  const community = communities.find((item) => item.id === communityId);
+  const community = communityId ? communityService.get(communityId) : null;
 
   if (!community) {
     return <EmptyState icon={Users} title="Communauté introuvable" description="Cette communauté n’existe pas ou n’est plus disponible dans cet espace." action={<Button onClick={() => navigate(-1)}>Revenir à la liste</Button>} />;

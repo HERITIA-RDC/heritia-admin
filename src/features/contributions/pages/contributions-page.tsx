@@ -29,7 +29,7 @@ import type {
   MediaType,
 } from "@/features/contributions/types";
 import { contributionService } from "@/services/contributions/contribution.service";
-import { notifySuccess } from "@/shared/components/feedback/notifications";
+import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { ConfirmDialog } from "@/shared/components/overlays/confirm-dialog";
@@ -364,12 +364,16 @@ export function ContributionsPage() {
         description="Elle restera conservée avec son statut précédent et pourra être restaurée selon vos permissions."
         confirmLabel="Archiver"
         variant="destructive"
-        onConfirm={() => {
+        onConfirm={async () => {
           if (!archiveTarget) return;
-          contributionService.archive(archiveTarget.id, actor);
-          setArchiveTarget(null);
-          refreshSelection();
-          notifySuccess("Contribution archivée");
+          try {
+            await contributionService.archive(archiveTarget.id, actor, true);
+            setArchiveTarget(null);
+            refreshSelection();
+            notifySuccess("Contribution archivée");
+          } catch (error) {
+            notifyError("La contribution n’a pas été archivée", error instanceof Error ? error.message : undefined);
+          }
         }}
       />
     </div>

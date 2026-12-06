@@ -673,276 +673,51 @@ La communication entre administrateurs, institutions et professionnels constitue
 
 ### Messagerie
 
-Le périmètre fonctionnel de la messagerie comprend :
+## Intégration avec `heritia-api`
 
-- Les conversations entre administrateurs autorisés.
-- Les échanges entre HERITIA et les institutions.
-- Les fils de conversation.
-- Les réponses successives dans une même conversation.
-- L'identification des expéditeurs et destinataires.
-- La distinction entre les messages lus et non lus.
-- La recherche et le filtrage des conversations.
-- Le suivi de l'historique des échanges.
-
-Les administrateurs disposant des permissions appropriées doivent pouvoir envoyer et recevoir des messages sans dépendre exclusivement du Super Admin.
-
-Une réponse doit pouvoir être intégrée dans la conversation existante sans imposer la création d'un nouveau message indépendant.
-
-La messagerie doit être adaptée aux ordinateurs, tablettes et appareils mobiles.
-
-### Notifications
-
-Les notifications permettent d'informer les utilisateurs des événements liés à leurs responsabilités.
-
-Elles peuvent concerner :
-
-- Les nouvelles demandes d'affiliation.
-- Les inscriptions institutionnelles.
-- Les demandes de vérification.
-- Les documents complémentaires.
-- Les messages reçus.
-- Les modifications de statut.
-- Les publications.
-- Les activités administratives.
-- Les alertes de sécurité.
-
-Les utilisateurs doivent pouvoir distinguer les notifications lues et non lues.
-
-Lorsque les notifications sonores sont disponibles, elles doivent pouvoir être désactivées depuis les paramètres.
-
-La réception et la persistance des notifications doivent être assurées par les services correspondants de HERITIA API.
-
-## Gestion des contenus
-
-HERITIA Admin constitue l'environnement de gestion éditoriale et culturelle de HERITIA.
-
-Le périmètre fonctionnel comprend notamment :
-
-- Les articles.
-- Les histoires et récits.
-- Les royaumes.
-- Les peuples.
-- Les langues.
-- Les traditions.
-- Les chronologies.
-- Les collections muséales.
-- Les expéditions.
-- Les communautés.
-- Les ressources pédagogiques.
-- Les contenus interactifs.
-
-### Workflow éditorial
-
-Les contenus suivent un processus de création, de validation et de publication.
-
-```mermaid
-flowchart TD
-    D[DRAFT]
-    S[SUBMITTED]
-    R[UNDER_REVIEW]
-    A[APPROVED]
-    P[PUBLISHED]
-    E[REVISION_REQUIRED]
-    X[REJECTED]
-    Z[ARCHIVED]
-
-    D --> S
-    S --> R
-    R --> A
-    R --> E
-    R --> X
-    E --> D
-    A --> P
-    P --> Z
-```
-
-| État | Description |
-| :--- | :--- |
-| `DRAFT` | Contenu en cours de préparation |
-| `SUBMITTED` | Contenu soumis à validation |
-| `UNDER_REVIEW` | Contenu en cours d'examen |
-| `APPROVED` | Contenu approuvé |
-| `PUBLISHED` | Contenu publié |
-| `REVISION_REQUIRED` | Modifications complémentaires demandées |
-| `REJECTED` | Contenu refusé |
-| `ARCHIVED` | Contenu archivé |
-
-Les états effectivement pris en charge doivent correspondre aux services et modèles de données de HERITIA API.
-
-Créer, modifier, examiner et publier un contenu constituent des opérations distinctes.
-
-Un contributeur peut disposer des permissions :
+Les données métier principales sont maintenant persistées dans PostgreSQL via
+`heritia-api` : contributions, expéditions, workflow éditorial, archives,
+institutions, communautés, utilisateurs, joueurs, paramètres, messages,
+notifications, missions, demandes administratives, ressources des modules et
+journal d'activité.
 
 ```text
-articles.create
-articles.submit
+UI → services asynchrones → REST /api/v1/admin → Prisma → PostgreSQL
+                         ↖ invalidations SSE ────┘
 ```
 
-sans disposer de la permission :
+Copier `.env.example` vers `.env.local` si l'API locale n'utilise pas la valeur
+par défaut :
 
 ```text
-articles.publish
+VITE_HERITIA_API_URL=http://localhost:3000/api/v1
 ```
 
-Les contenus historiques et culturels doivent être traités avec rigueur, dans le respect des sources et des communautés concernées.
+Au démarrage d'une session de démonstration, le fournisseur de données hydrate
+les caches des services avant d'afficher l'application. Une erreur serveur
+affiche un écran réessayable ; une mutation n'annonce son succès qu'après la
+réponse de l'API.
 
-## Vérification des profils
+### Module encore simulé
 
-Les profils professionnels et institutionnels peuvent être soumis à une procédure de vérification.
+- authentification, identité, rôles et sélection du workspace de démonstration.
 
-Les documents susceptibles d'être demandés comprennent :
+Les données métier des dashboards démarrent vides et sont chargées depuis les
+services REST. Le téléversement de fichiers reste indisponible tant que le
+service de stockage n'est pas raccordé ; aucun fichier fictif n'est injecté.
 
-- Diplômes.
-- Certifications.
-- Justificatifs professionnels.
-- Documents institutionnels.
-- Autorisations administratives.
-- Autres pièces nécessaires à l'examen du dossier.
+Le contexte `actor` envoyé par le frontend sert uniquement à tester les règles
+métier. Il devra être dérivé côté serveur d'un jeton signé avant mise en
+production.
 
-La vérification repose sur un processus distinct de l'inscription.
-
-```mermaid
-flowchart TD
-    C[Profil cree]
-    D[Documents soumis]
-    R[Verification en cours]
-    V[Profil verifie]
-    E[Corrections demandees]
-    X[Demande rejetee]
-
-    C --> D
-    D --> R
-    R --> V
-    R --> E
-    R --> X
-    E --> D
-```
-
-Les utilisateurs doivent pouvoir consulter l'état de leur demande et fournir les informations complémentaires nécessaires.
-
-Seuls les responsables disposant des permissions appropriées peuvent valider les dossiers.
-
-## Gestion des fichiers et documents
-
-Les documents et ressources multimédias ne doivent pas être stockés directement dans `localStorage` sous forme Base64.
-
-Cette règle concerne notamment :
-
-- Les documents PDF.
-- Les certifications.
-- Les justificatifs administratifs.
-- Les images volumineuses.
-- Les vidéos.
-- Les archives.
-- Les modèles 3D.
-
-L'architecture cible prévoit l'utilisation de Cloudflare R2 pour le stockage des fichiers.
-
-```mermaid
-flowchart TD
-    A[HERITIA Admin]
-    U[Upload Service]
-    API[HERITIA API]
-    V[Validation et permissions]
-    R[(Cloudflare R2)]
-    DB[(PostgreSQL)]
-
-    A --> U
-    U --> API
-    API --> V
-    V --> R
-    API --> DB
-```
-
-HERITIA API doit contrôler les autorisations et organiser les opérations de stockage.
-
-Les métadonnées nécessaires à la gestion des fichiers sont conservées dans PostgreSQL.
-
-Selon le mécanisme retenu, les transferts de fichiers peuvent également utiliser des URL temporaires signées.
-
-### Documents confidentiels
-
-Les documents administratifs, professionnels et institutionnels doivent être conservés dans des espaces de stockage privés.
-
-Ils ne doivent être accessibles qu'aux utilisateurs disposant des autorisations appropriées.
-
-Aucune clé d'accès Cloudflare R2 ne doit être exposée dans le frontend.
-
-## Données publiques et privées
-
-HERITIA distingue les informations destinées à la consultation publique des informations nécessaires à la gestion administrative et à la vérification.
-
-### Informations potentiellement publiques
-
-Selon les autorisations et les préférences applicables :
-
-- Nom.
-- Rôle professionnel.
-- Institution.
-- Domaine de compétence.
-- Expérience.
-- Description professionnelle.
-- Photo de profil.
-
-### Informations privées
-
-- Diplômes.
-- Certifications.
-- Documents légaux.
-- Justificatifs.
-- Informations personnelles sensibles.
-- Données de vérification.
-- Communications confidentielles.
-- Identifiants et informations de sécurité.
-- Informations administratives concernant les élèves.
-
-Une information privée ne doit jamais être publiée automatiquement dans un profil public ou dans une communauté.
-
-Les informations relatives aux mineurs nécessitent une attention particulière.
-
-## Communication avec HERITIA API
-
-HERITIA Admin communique avec HERITIA API pour accéder aux données et exécuter les opérations métier.
-
-### Évolution de l'architecture
-
-Pendant les premières étapes du développement, les services locaux et `localStorage` permettaient de simuler certaines fonctionnalités avant la disponibilité du backend.
-
-Cette approche facilitait la construction des interfaces et la validation des parcours utilisateurs.
-
-```text
-UI
-  |
-Hooks / Context
-  |
-Services
-  |
-Local Storage / Mock Data
-```
-
-L'architecture de référence pour la production repose désormais sur la communication avec HERITIA API.
-
-```text
-UI
-  |
-Hooks / Context
-  |
-Services
-  |
-HERITIA API
-  |
-PostgreSQL
-```
-
-Les simulations locales doivent être progressivement retirées des fonctionnalités connectées au backend.
+### Important
 
 ### Source de vérité
 
 PostgreSQL constitue la source de vérité des données persistantes de HERITIA.
 
-HERITIA Admin ne doit pas simuler localement la réussite d'une opération qui a échoué au niveau du backend.
-
-Les données affichées doivent correspondre aux informations réellement enregistrées dans le système.
+Le stockage local est réservé à la session d'authentification de démonstration.
+Les données métier ne doivent jamais revenir à une source locale.
 
 ### Gestion des services
 

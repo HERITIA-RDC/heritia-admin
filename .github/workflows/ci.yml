@@ -59,6 +59,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # Compilation de l'application
+      - name: Tests
+        run: npm test
+
       - name: Build
         run: npm run build

@@ -1,4 +1,4 @@
-import type { ContentProvenance } from "@/features/content-governance/types";
+import type { ContentProvenance, OfficialPublication } from "@/features/content-governance/types";
 import type { ContentWorkflowStatus } from "@/shared/types";
 
 export type ExpeditionDifficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
@@ -27,6 +27,7 @@ export interface ExpeditionReward {
 
 export interface ExpeditionStep {
   id: string;
+  kind?: "orientation" | "reading" | "exploration" | "reflection";
   title: string;
   description: string;
   location?: string;
@@ -41,6 +42,14 @@ export interface ExpeditionStep {
   placeId?: string;
   reward?: string;
   unlockCondition?: string;
+  attachments?: readonly ExpeditionAttachment[];
+}
+
+export interface ExpeditionAttachment {
+  id: string;
+  kind: "BOOK" | "VIDEO" | "LINK" | "IMAGE";
+  title: string;
+  url: string;
 }
 
 export interface ExpeditionParticipant {
@@ -59,6 +68,7 @@ export interface Expedition {
   subtitle: string;
   description: string;
   coverName: string;
+  coverImages?: readonly string[];
   organizer: string;
   category: string;
   type: string;
@@ -78,6 +88,9 @@ export interface Expedition {
   reward: ExpeditionReward;
   provenance: ContentProvenance;
   status: ContentWorkflowStatus;
+  officialPublication?: OfficialPublication;
+  version?: number;
+  archivedFromStatus?: ContentWorkflowStatus;
   participants: readonly ExpeditionParticipant[];
   createdAt: string;
   updatedAt: string;
@@ -88,6 +101,7 @@ export interface ExpeditionDraftInput {
   subtitle: string;
   description: string;
   coverName: string;
+  coverImages?: readonly string[];
   category: string;
   type: string;
   difficulty: ExpeditionDifficulty;
