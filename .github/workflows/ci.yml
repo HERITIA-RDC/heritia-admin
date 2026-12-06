@@ -11,6 +11,9 @@ on:
       - main
       - develop
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate frontend
@@ -20,20 +23,42 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Vérification des fichiers nécessaires à l'installation
+      - name: Verify dependency files
+        run: |
+          pwd
+          ls -la
+
+          if [ ! -f package.json ]; then
+            echo "::error::package.json is missing"
+            exit 1
+          fi
+
+          if [ ! -f package-lock.json ]; then
+            echo "::error::package-lock.json is missing"
+            exit 1
+          fi
+
+      # Configuration de Node.js et du cache npm
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: "24"
           cache: npm
+          cache-dependency-path: package-lock.json
 
+      # Installation des dépendances verrouillées
       - name: Install dependencies
         run: npm ci
 
+      # Vérification des types TypeScript
       - name: TypeScript check
         run: npm run typecheck
 
+      # Vérification de la qualité du code
       - name: Lint
         run: npm run lint
 
+      # Compilation de l'application
       - name: Build
         run: npm run build
