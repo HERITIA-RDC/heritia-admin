@@ -19,6 +19,7 @@ import {
   type AuthSession,
   type LoginCredentials,
 } from "./types";
+import { ensureCommunicationPermissions } from "./communication-permissions";
 
 const SESSION_KEY = "session";
 const CURRENT_DATA_VERSION = 4;
@@ -36,6 +37,7 @@ interface ApiLoginResult extends ApiTokens {
     username?: string;
     administrativeIdentifier?: string;
     displayName?: string | null;
+    avatarUrl?: string | null;
     emailVerified: boolean;
     accountStatus?: string;
     roles: readonly string[];
@@ -49,7 +51,7 @@ function normalizeAccountStatus(
 ): AccountStatus {
   if (status === "ACTIVE" || status === "VERIFIED") return status;
   if (status === "REVISION_REQUIRED") return status;
-  if (status === "SUSPENDED" || status === "REJECTED") return "SUSPENDED";
+  if (status === "SUSPENDED" || status === "REJECTED") return status;
   if (status) return "PENDING_VERIFICATION";
   return emailVerified ? "ACTIVE" : "PENDING_VERIFICATION";
 }
@@ -91,14 +93,16 @@ function createApiUser(result: ApiLoginResult): DemoUser {
   const displayName = result.user.displayName?.trim()
     || username
     || result.user.email;
-  const memberships = result.user.memberships?.length
+  const receivedMemberships = result.user.memberships?.length
     ? result.user.memberships
     : [createApiMembership(result.user.roles)];
+  const memberships = ensureCommunicationPermissions(receivedMemberships);
 
   return {
     id: result.user.id,
     name: displayName,
     email: result.user.email,
+    avatarUrl: result.user.avatarUrl ?? undefined,
     administrativeIdentifier: result.user.administrativeIdentifier
       ?? `${username || result.user.email.split("@")[0]}.heritia.org`,
     title: memberships[0]?.roles[0]?.name ?? "Administrateur HERITIA",
@@ -148,7 +152,29 @@ function readConfiguredSession(): AuthSession | null {
     });
   }
 
-  const session = migrateLegacySession(stored);
+  let session = migrateLegacySession(stored);
+  const { accessToken } = tokenStorageService.read();
+  if (session?.authMode === "api" && !accessToken) {
+    storageService.remove(SESSION_KEY);
+    tokenStorageService.clear();
+    configureApiAccessToken(null);
+    return null;
+  }
+  if (session?.authMode === "api") {
+    const memberships = ensureCommunicationPermissions(
+      session.user.memberships,
+    );
+    if (memberships !== session.user.memberships) {
+      session = {
+        ...session,
+        user: {
+          ...session.user,
+          memberships,
+        },
+      };
+      storageService.write(SESSION_KEY, session);
+    }
+  }
   const expectsApi = isApiAuthenticationEnabled();
   const usesApi = session?.authMode === "api";
 
@@ -159,7 +185,6 @@ function readConfiguredSession(): AuthSession | null {
     return null;
   }
 
-  const { accessToken } = tokenStorageService.read();
   configureApiAccessToken(accessToken);
   return session;
 }
@@ -211,6 +236,18 @@ async function loginWithApi(
       password: credentials.password,
     },
   });
+  const hasAdministrativeContext = Boolean(result.user.memberships?.length)
+    || Boolean(result.user.administrativeIdentifier)
+    || result.user.roles.some((role) => role === "ADMIN" || role === "HERITIA_ADMIN");
+  if (!hasAdministrativeContext) {
+    if (result.refreshToken) {
+      await apiRequest("/auth/logout", {
+        method: "POST",
+        body: { refreshToken: result.refreshToken },
+      }).catch(() => {});
+    }
+    throw new Error("Ce compte ne dispose pas d'un accès à HERITIA Admin.");
+  }
   const user = createApiUser(result);
   const session: AuthSession = {
     user,
@@ -264,7 +301,11 @@ export const authService = {
     storageService.write(SESSION_KEY, session);
   },
 
-  updateProfile(name: string, title: string): AuthSession | null {
+  updateProfile(
+    name: string,
+    title: string,
+    avatarUrl?: string,
+  ): AuthSession | null {
     const session = this.getSession();
     if (!session) return null;
     const next = {
@@ -273,6 +314,7 @@ export const authService = {
         ...session.user,
         name,
         title,
+        avatarUrl,
       },
     };
     storageService.write(SESSION_KEY, next);

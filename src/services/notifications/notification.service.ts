@@ -1,6 +1,7 @@
 import type { HeritiaNotification } from "@/features/notifications/types";
 import { apiRequest } from "@/services/api/api-client";
 import { emitDataEvent, replaceById } from "@/services/api/cache";
+import { notificationSoundService } from "@/services/notifications/notification-sound.service";
 
 interface PaginatedNotifications {
   items: readonly HeritiaNotification[];
@@ -8,6 +9,7 @@ interface PaginatedNotifications {
 
 const EVENT_NAME = "heritia:notifications-updated";
 let cache: readonly HeritiaNotification[] = [];
+let hydratedContext = "";
 
 function updateCache(item: HeritiaNotification): HeritiaNotification {
   cache = replaceById(cache, item);
@@ -29,7 +31,10 @@ export const notificationService = {
   async refresh(
     userId: string,
     workspaceIds: readonly string[],
+    announceNew = false,
   ): Promise<readonly HeritiaNotification[]> {
+    const contextKey = `${userId}:${workspaceIds.join(",")}`;
+    const knownIds = new Set(cache.map((item) => item.id));
     const query = new URLSearchParams({
       userId,
       workspaceIds: workspaceIds.join(","),
@@ -38,8 +43,15 @@ export const notificationService = {
     const result = await apiRequest<PaginatedNotifications>(
       `/admin/notifications?${query}`,
     );
+    const hasNewUnreadNotification = hydratedContext === contextKey
+      && announceNew
+      && result.items.some((item) => !item.read && !knownIds.has(item.id));
     cache = result.items;
+    hydratedContext = contextKey;
     emitDataEvent(EVENT_NAME);
+    if (hasNewUnreadNotification) {
+      notificationSoundService.playNotification();
+    }
     return cache;
   },
 
@@ -58,6 +70,7 @@ export const notificationService = {
       {
         method: "PATCH",
         body: { userId: targetUserId, read },
+        confirmationHandled: true,
       },
     );
     return updateCache(item);
@@ -70,6 +83,7 @@ export const notificationService = {
     await apiRequest<{ updated: boolean }>("/admin/notifications/mark-all", {
       method: "POST",
       body: { userId, workspaceIds },
+      confirmationHandled: true,
     });
     cache = cache.map((item) => item.targetUserId === userId
       || (item.targetUserId === "*" && workspaceIds.includes(item.workspaceId))

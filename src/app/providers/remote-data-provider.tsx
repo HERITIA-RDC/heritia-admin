@@ -16,6 +16,7 @@ import { expeditionService } from "@/services/expeditions/expedition.service";
 import { governanceService } from "@/services/governance/governance.service";
 import { institutionService } from "@/services/institutions/institution.service";
 import { notificationService } from "@/services/notifications/notification.service";
+import { isAccountActive } from "@/features/authentication/auth.service";
 import { playerService } from "@/services/players/player.service";
 import { resourceService } from "@/services/resources/resource.service";
 import { settingsService } from "@/services/settings/settings.service";
@@ -57,7 +58,7 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
   const [realtimeEnabled, setRealtimeEnabled] = useState(false);
 
   const context = useMemo(() => {
-    if (!session || !activeMembership) return null;
+    if (!session || !activeMembership || !isAccountActive(session.user.accountStatus)) return null;
     const workspaceIds = session.user.memberships.map(
       ({ workspace }) => workspace.id,
     );
@@ -80,6 +81,7 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
       canSuperviseAll: activeMembership.permissions.includes(
         "assignments.create",
       ),
+      isProfessional: activeMembership.workspace.type === "EXPERT",
       canReadAllActivity: activeMembership.workspace.type === "HERITIA"
         && activeMembership.permissions.includes("audit.read"),
     };
@@ -100,7 +102,7 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
           activityService.refresh(
             context.canReadAllActivity ? undefined : context.workspaceIds,
           ),
-          governanceService.refresh(
+          context.isProfessional ? governanceService.refreshMessages() : governanceService.refresh(
             context.userId,
             context.workspaceIds,
             context.canSuperviseAll,
@@ -109,6 +111,7 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
           communityService.refresh(context.scopeWorkspaceId),
           playerService.refresh(context.scopeWorkspaceId),
           userService.refresh(context.scopeWorkspaceId),
+          context.isProfessional ? userService.refreshProfessionalMessageRecipients() : userService.refreshMessageRecipients(),
           settingsService.refresh(context.userId, context.actor.workspaceId),
           ...dashboardResourceDomains[context.actor.workspaceType].map(
             (domain) => resourceService.refresh(domain),
@@ -137,11 +140,15 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
         void Promise.all([
           contributionService.refresh(context.scopeWorkspaceId),
           expeditionService.refresh(context.scopeWorkspaceId),
-          notificationService.refresh(context.userId, context.workspaceIds),
+          notificationService.refresh(
+            context.userId,
+            context.workspaceIds,
+            true,
+          ),
           activityService.refresh(
             context.canReadAllActivity ? undefined : context.workspaceIds,
           ),
-          governanceService.refresh(
+          context.isProfessional ? governanceService.refreshMessages() : governanceService.refresh(
             context.userId,
             context.workspaceIds,
             context.canSuperviseAll,
@@ -150,6 +157,7 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
           communityService.refresh(context.scopeWorkspaceId),
           playerService.refresh(context.scopeWorkspaceId),
           userService.refresh(context.scopeWorkspaceId),
+          context.isProfessional ? userService.refreshProfessionalMessageRecipients() : userService.refreshMessageRecipients(),
           settingsService.refresh(context.userId, context.actor.workspaceId),
           ...dashboardResourceDomains[context.actor.workspaceType].map(
             (domain) => resourceService.refresh(domain),
@@ -167,6 +175,28 @@ export function RemoteDataProvider({ children }: { children: ReactNode }) {
       source.close();
     };
   }, [context, realtimeEnabled]);
+
+  useEffect(() => {
+    if (!context) return;
+    const refreshMessagesAndNotifications = () => {
+      void Promise.all([
+        notificationService.refresh(
+          context.userId,
+          context.workspaceIds,
+          true,
+        ),
+        context.isProfessional ? governanceService.refreshMessages() : governanceService.refresh(
+          context.userId,
+          context.workspaceIds,
+          context.canSuperviseAll,
+        ),
+      ]).catch(() => {
+        // Le prochain passage reprend automatiquement après une coupure réseau.
+      });
+    };
+    const interval = window.setInterval(refreshMessagesAndNotifications, 15_000);
+    return () => window.clearInterval(interval);
+  }, [context]);
 
   return children;
 }

@@ -14,7 +14,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   INSTITUTION_ACCESS_TYPES,
   PROFESSIONAL_ACCESS_TYPES,
@@ -26,6 +26,7 @@ import {
   type InstitutionSearchResult,
 } from "@/features/authentication/admin-access.service";
 import { PublicAuthLayout } from "@/features/authentication/components/public-auth-layout";
+import { useAuth } from "@/features/authentication/use-auth";
 import { DocumentUploadField } from "@/features/authentication/components/document-upload-field";
 import { PasswordField } from "@/features/authentication/components/password-field";
 import {
@@ -85,6 +86,8 @@ const steps = [
 ] as const;
 
 export function AccessApplicationPage({ kind }: AccessApplicationPageProps) {
+  const navigate = useNavigate();
+  const { login } = useAuth();
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<FormValues>(initialValues);
   const [documents, setDocuments] = useState<Record<string, File>>({});
@@ -329,6 +332,15 @@ export function AccessApplicationPage({ kind }: AccessApplicationPageProps) {
     try {
       await adminAccessService.submitApplication(kind, payload);
       setSubmitted(true);
+      try {
+        await login({
+          identifier: `${values.identifierBase}.heritia.org`,
+          password: values.password,
+        });
+        navigate("/access-status", { replace: true });
+      } catch {
+        // Le dossier est soumis : la confirmation conserve l'accès par connexion.
+      }
     } catch (submitError) {
       setError(
         submitError instanceof Error

@@ -31,6 +31,7 @@ import heritiaLogo from "@/assets/logos/logo-Herita2.png";
 import { getWorkspaceHome } from "@/app/router/workspace-routing";
 import { useAuth } from "@/features/authentication/use-auth";
 import { notificationService } from "@/services/notifications/notification.service";
+import { settingsService } from "@/services/settings/settings.service";
 import { ConfirmDialog } from "@/shared/components/overlays/confirm-dialog";
 import { AvatarDisplay } from "@/shared/components/data-display/avatar-display";
 import { Button } from "@/shared/components/ui/button";
@@ -96,6 +97,7 @@ export function AdminShell() {
   const [collapsed, setCollapsed] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [settingsVersion, setSettingsVersion] = useState(0);
 
   useEffect(() => {
     if (!session) return;
@@ -108,6 +110,12 @@ export function AdminShell() {
     window.addEventListener("heritia:notifications-updated", refresh);
     return () => window.removeEventListener("heritia:notifications-updated", refresh);
   }, [session]);
+
+  useEffect(() => {
+    const refresh = () => setSettingsVersion((value) => value + 1);
+    window.addEventListener("heritia:settings-updated", refresh);
+    return () => window.removeEventListener("heritia:settings-updated", refresh);
+  }, []);
 
   const navigation = useMemo(() => {
     if (!activeMembership) return [];
@@ -170,6 +178,13 @@ export function AdminShell() {
 
   if (!session || !activeMembership) return null;
 
+  void settingsVersion;
+  const profileImageUrl = session.user.avatarUrl
+    || settingsService.get(
+      session.user.id,
+      activeMembership.workspace.id,
+    )?.profileImageUrl;
+
   function selectWorkspace(workspaceId: string) {
     const membership = session?.user.memberships.find(({ workspace }) => workspace.id === workspaceId);
     if (!membership) return;
@@ -226,7 +241,13 @@ export function AdminShell() {
 
       <div className="border-t border-white/10 p-3 text-white">
         <button className={cn("flex w-full min-w-0 items-center gap-3 rounded-xl bg-white/[0.05] p-2 text-left transition-colors hover:bg-white/[0.10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-steel", collapsed && "justify-center")} onClick={() => navigate(`${getWorkspaceHome(activeMembership.workspace)}/settings`)} title={collapsed ? `${session.user.name} · ${activeMembership.roles.map(({ name }) => name).join(", ")} · ${activeMembership.workspace.name}` : undefined}>
-          <AvatarDisplay name={session.user.name} subtitle={session.user.title} compact={collapsed} className="text-white [&_p:last-child]:text-white/55" />
+          <AvatarDisplay
+            name={session.user.name}
+            subtitle={session.user.title}
+            src={profileImageUrl}
+            compact={collapsed}
+            className="text-white [&_p:last-child]:text-white/55"
+          />
           {!collapsed ? <Settings className="ml-auto size-4 shrink-0 text-white/45" /> : null}
         </button>
         {!collapsed ? <Button variant="ghost" size="sm" className="mt-1 w-full justify-start text-white/60 hover:bg-white/[0.08] hover:text-white" onClick={() => setLogoutOpen(true)}><LogOut />Se déconnecter</Button> : null}

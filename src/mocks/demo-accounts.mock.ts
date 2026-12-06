@@ -6,12 +6,14 @@ export type AccountStatus =
   | "PENDING_VERIFICATION"
   | "VERIFIED"
   | "REVISION_REQUIRED"
+  | "REJECTED"
   | "SUSPENDED";
 
 export interface DemoUser {
   id: string;
   name: string;
   email: string;
+  avatarUrl?: string;
   administrativeIdentifier: string;
   title: string;
   accountStatus: AccountStatus;

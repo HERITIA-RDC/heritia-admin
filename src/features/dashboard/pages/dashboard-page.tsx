@@ -47,6 +47,9 @@ export function DashboardPage() {
   const institutions = institutionService.list();
   const users = userService.list();
   const players = playerService.list(isPlatform ? undefined : activeMembership.workspace.id);
+  const playerCount = playerService.state(
+    isPlatform ? undefined : activeMembership.workspace.id,
+  ).status === "ready" ? String(players.length) : "—";
   const communities = communityService.list(isPlatform ? undefined : activeMembership.workspace.id);
   const museumRecords = resourceService.list("museum");
   const parkRecords = resourceService.list("parks");
@@ -79,31 +82,31 @@ export function DashboardPage() {
     ],
     SCHOOL: [
       ["Équipe", String(workspaceUsers.length), Users, `${home}/team`],
-      ["Joueurs", String(players.length), GraduationCap, `${home}/players`],
+      ["Joueurs", playerCount, GraduationCap, `${home}/players`],
       ["Expéditions", String(expeditions.length), FileText, `${home}/expeditions`],
       ["Contributions", String(contributions.length), FileCheck2, `${home}/contributions`],
     ],
     UNIVERSITY: [
       ["Chercheurs", String(workspaceUsers.length), Microscope, `${home}/team`],
-      ["Joueurs", String(players.length), Users, `${home}/players`],
+      ["Joueurs", playerCount, Users, `${home}/players`],
       ["Contributions", String(contributions.length), FileCheck2, `${home}/contributions`],
       ["Expéditions", String(expeditions.length), FileText, `${home}/expeditions`],
     ],
     MUSEUM: [
       ["Collections", String(museumRecords.filter((item) => item.category === "Collection").length), Landmark, `${home}/collections`],
-      ["Joueurs", String(players.length), Users, `${home}/players`],
+      ["Joueurs", playerCount, Users, `${home}/players`],
       ["Contributions", String(contributions.length), FileText, `${home}/contributions`],
       ["À examiner", String(pending.length), ShieldAlert, `${home}/content`],
     ],
     NATIONAL_PARK: [
       ["Espèces", String(parkRecords.filter((item) => item.category === "Espèce").length), Trees, `${home}/nature`],
-      ["Joueurs", String(players.length), Users, `${home}/players`],
+      ["Joueurs", playerCount, Users, `${home}/players`],
       ["Expéditions", String(expeditions.length), FileText, `${home}/expeditions`],
       ["Contributions", String(contributions.length), FileCheck2, `${home}/contributions`],
     ],
     COMMUNITY: [
       ["Membres", String(communityMembers), Users, `${home}/members`],
-      ["Joueurs", String(players.length), GraduationCap, `${home}/players`],
+      ["Joueurs", playerCount, GraduationCap, `${home}/players`],
       ["Défis", String(communityChallenges), ShieldAlert, `${home}/community`],
       ["Expéditions", String(expeditions.length), FileText, `${home}/expeditions`],
     ],

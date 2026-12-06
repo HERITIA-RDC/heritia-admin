@@ -63,8 +63,8 @@ const profileLabels: Record<UserProfileType, string> = {
 
 const statusLabels: Record<UserAccountStatus, string> = {
   ACTIVE: "Actif",
-  PENDING_VERIFICATION: "Vérification en attente",
-  VERIFIED: "Vérifié",
+  PENDING_VERIFICATION: "Email non vérifié",
+  VERIFIED: "Email vérifié",
   REVISION_REQUIRED: "Révision demandée",
   SUSPENDED: "Suspendu",
 };
@@ -220,7 +220,7 @@ export function UsersPage() {
               icon={Users}
             />
             <Summary
-              label="Vérifiés"
+              label="Emails vérifiés"
               value={String(visibleUsers.filter((item) => item.verification === "VERIFIED").length)}
               icon={ShieldCheck}
             />

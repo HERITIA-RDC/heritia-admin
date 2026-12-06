@@ -10,7 +10,8 @@ import {
   RotateCcw,
   XCircle,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { getAdminAccessDefinition } from "@/features/authentication/admin-access-catalog";
 import {
   adminAccessService,
@@ -61,6 +62,9 @@ const documentStatusLabels = {
 } as const;
 
 export function VerificationPage() {
+  const location = useLocation();
+  const requestedApplicationId = new URLSearchParams(location.search).get("applicationId");
+  const openedLink = useRef<string | null>(null);
   const canReview = usePermission("verification.review");
   const [applications, setApplications] = useState<readonly AccessApplicationSummary[]>([]);
   const [filter, setFilter] = useState<StatusFilter>("ALL");
@@ -120,7 +124,7 @@ export function VerificationPage() {
     [applications, filter],
   );
 
-  async function openApplication(application: AccessApplicationSummary) {
+  const openApplication = useCallback(async (application: AccessApplicationSummary) => {
     setSelected({
       ...application,
       documents: application.documents ?? [],
@@ -136,7 +140,15 @@ export function VerificationPage() {
     } finally {
       setLoadingDetails(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    if (!requestedApplicationId || loading || openedLink.current === requestedApplicationId) return;
+    const application = applications.find((item) => item.id === requestedApplicationId);
+    if (!application) return;
+    openedLink.current = requestedApplicationId;
+    void openApplication(application);
+  }, [applications, loading, openApplication, requestedApplicationId]);
 
   async function reviewDocument(
     document: AccessApplicationDocument,

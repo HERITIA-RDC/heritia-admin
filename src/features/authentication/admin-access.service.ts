@@ -31,6 +31,19 @@ export interface AccessApplicationSummary {
   documentCount: number;
   documents?: readonly AccessApplicationDocument[];
   reviewNote?: string;
+  applicantEmail?: string;
+  phone?: string;
+  city?: string;
+  country?: string;
+  address?: string;
+  specialization?: string;
+  currentRole?: string;
+  decisionHistory?: readonly {
+    type: string;
+    note?: string;
+    reviewerName: string;
+    decidedAt: string;
+  }[];
 }
 
 export interface AccessApplicationDocument {
@@ -49,6 +62,14 @@ export interface AccessApplicationDocument {
 
 export interface CurrentApplication extends AccessApplicationSummary {
   documents: readonly AccessApplicationDocument[];
+}
+
+export interface ApplicantNotification {
+  id: string;
+  action: string;
+  detail: string;
+  read: boolean;
+  createdAt: string;
 }
 
 export interface ChangePasswordInput {
@@ -106,6 +127,25 @@ export const adminAccessService = {
 
   getCurrentApplication(): Promise<CurrentApplication> {
     return apiRequest<CurrentApplication>("/admin-access/me/application");
+  },
+
+  listApplicantNotifications(): Promise<readonly ApplicantNotification[]> {
+    return apiRequest<readonly ApplicantNotification[]>("/admin-access/me/notifications");
+  },
+
+  markApplicantNotificationRead(id: string): Promise<ApplicantNotification> {
+    return apiRequest<ApplicantNotification>(`/admin-access/me/notifications/${id}`, {
+      method: "PATCH",
+    });
+  },
+
+  replaceDocument(documentId: string, file: File): Promise<AccessApplicationDocument> {
+    const formData = new FormData();
+    formData.append("file", file, file.name);
+    return apiRequest<AccessApplicationDocument>(
+      `/admin-access/me/application/documents/${documentId}/replacement`,
+      { method: "POST", formData },
+    );
   },
 
   listApplications(): Promise<readonly AccessApplicationSummary[]> {

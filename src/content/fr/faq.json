@@ -1,0 +1,1145 @@
+{
+  "title": "Questions fréquemment posées",
+  "intro": "Retrouvez les réponses aux questions les plus fréquentes concernant HERITIA Admin, la gestion des institutions, les espaces professionnels, les contributions et l'administration de la plateforme.",
+  "categories": [
+    {
+      "id": "category-01",
+      "title": "Comprendre HERITIA Admin",
+      "questions": [
+        {
+          "id": "category-01-01",
+          "question": "Qu'est-ce que HERITIA Admin ?",
+          "answer": [
+            "HERITIA Admin est l'environnement administratif, institutionnel et professionnel de HERITIA. Il permet aux acteurs autorisés de participer à la gestion, à la documentation, à la préservation et à la transmission du patrimoine historique et culturel congolais."
+          ]
+        },
+        {
+          "id": "category-01-02",
+          "question": "Quelle est la différence entre HERITIA Web et HERITIA Admin ?",
+          "answer": [
+            "HERITIA Web est destiné à la découverte, à l'apprentissage et à l'exploration culturelle. HERITIA Admin est destiné à la gestion des institutions, à la production de connaissances, à l'accompagnement des joueurs et à l'administration de l'écosystème."
+          ]
+        },
+        {
+          "id": "category-01-03",
+          "question": "Qui peut utiliser HERITIA Admin ?",
+          "answer": [
+            "HERITIA Admin s'adresse aux institutions, aux professionnels de l'éducation et du patrimoine, ainsi qu'aux administrateurs autorisés de HERITIA."
+          ]
+        },
+        {
+          "id": "category-01-04",
+          "question": "Puis-je utiliser mon compte HERITIA Web pour accéder à HERITIA Admin ?",
+          "answer": [
+            "Un compte utilisateur HERITIA Web ne donne pas automatiquement accès à HERITIA Admin. Un accès administratif, institutionnel ou professionnel autorisé est nécessaire."
+          ]
+        },
+        {
+          "id": "category-01-05",
+          "question": "HERITIA Admin est-il payant ?",
+          "answer": [
+            "Les éventuelles conditions tarifaires applicables aux institutions, aux professionnels et aux services seront communiquées officiellement par HERITIA."
+          ]
+        },
+        {
+          "id": "category-01-06",
+          "question": "Puis-je utiliser HERITIA Admin depuis un smartphone ?",
+          "answer": [
+            "HERITIA Admin est conçu pour être accessible depuis différents appareils. L'utilisation d'un ordinateur reste recommandée pour les opérations administratives complexes, la rédaction de contenus et la gestion de documents."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-02",
+      "title": "Catégories de comptes",
+      "questions": [
+        {
+          "id": "category-02-01",
+          "question": "Quels sont les différents profils de HERITIA Admin ?",
+          "answer": [
+            "HERITIA Admin est organisé autour de treize catégories principales.",
+            "Administration centrale :",
+            "HERITIA Super Admin.",
+            "HERITIA Admin.",
+            "Administration institutionnelle :",
+            "Administrateur École.",
+            "Administrateur Université.",
+            "Administrateur Musée.",
+            "Administrateur Parc National.",
+            "Éducation et expertise :",
+            "Enseignant.",
+            "Chercheur.",
+            "Historien.",
+            "Archéologue.",
+            "Professionnel du patrimoine.",
+            "Professionnel de la lecture.",
+            "Professionnel de l'histoire et de la culture.",
+            "Chaque catégorie dispose de fonctionnalités adaptées à ses responsabilités et à ses permissions."
+          ]
+        },
+        {
+          "id": "category-02-02",
+          "question": "Quelle catégorie dois-je choisir lors de mon inscription ?",
+          "answer": [
+            "Choisissez la catégorie correspondant à votre véritable fonction, à votre domaine professionnel ou à l'institution que vous êtes autorisé à représenter."
+          ]
+        },
+        {
+          "id": "category-02-03",
+          "question": "Puis-je posséder plusieurs rôles ?",
+          "answer": [
+            "Le modèle d'accès de HERITIA Admin permet d'associer plusieurs rôles à un même utilisateur lorsque ces rôles lui sont attribués par les responsables autorisés.",
+            "Un historien peut, par exemple, être également membre d'un musée. Un chercheur peut aussi être associé à une université."
+          ]
+        },
+        {
+          "id": "category-02-04",
+          "question": "Dois-je créer plusieurs comptes si j'exerce plusieurs fonctions ?",
+          "answer": [
+            "Le système prévoit la gestion de plusieurs rôles et espaces de travail. Lorsqu'un accès existe déjà, il est préférable de demander l'attribution des responsabilités supplémentaires plutôt que de créer inutilement plusieurs comptes."
+          ]
+        },
+        {
+          "id": "category-02-05",
+          "question": "Puis-je changer de catégorie professionnelle ?",
+          "answer": [
+            "Un changement de catégorie peut nécessiter une modification de votre profil, une nouvelle vérification ou l'attribution de permissions supplémentaires."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-03",
+      "title": "Création d'une institution",
+      "questions": [
+        {
+          "id": "category-03-01",
+          "question": "Quelles institutions peuvent rejoindre HERITIA ?",
+          "answer": [
+            "Les écoles, les universités, les musées et les parcs nationaux constituent les principales catégories institutionnelles prévues dans HERITIA Admin."
+          ]
+        },
+        {
+          "id": "category-03-02",
+          "question": "Comment inscrire mon institution ?",
+          "answer": [
+            "Depuis la page d'authentification, sélectionnez l'option de création d'une institution, choisissez sa catégorie, complétez les informations demandées et transmettez les documents nécessaires à sa vérification."
+          ]
+        },
+        {
+          "id": "category-03-03",
+          "question": "Qui peut inscrire une institution ?",
+          "answer": [
+            "Toute personne disposant de l'autorisation nécessaire pour représenter officiellement l'établissement concerné."
+          ]
+        },
+        {
+          "id": "category-03-04",
+          "question": "Quels documents dois-je fournir ?",
+          "answer": [
+            "Les documents requis varient selon la catégorie de l'institution. Le formulaire d'inscription indique les justificatifs nécessaires."
+          ]
+        },
+        {
+          "id": "category-03-05",
+          "question": "Que faire si mon institution existe déjà ?",
+          "answer": [
+            "Contactez son responsable administratif ou l'assistance HERITIA afin de demander un accès approprié. Évitez de créer une seconde inscription pour le même établissement."
+          ]
+        },
+        {
+          "id": "category-03-06",
+          "question": "Puis-je inscrire plusieurs institutions ?",
+          "answer": [
+            "Une personne autorisée à représenter plusieurs institutions peut demander les accès correspondants. Chaque institution doit disposer de son propre espace de travail et de ses informations de vérification."
+          ]
+        },
+        {
+          "id": "category-03-07",
+          "question": "Puis-je modifier les informations de mon établissement ?",
+          "answer": [
+            "Les informations modifiables sont accessibles selon les permissions attribuées. Certaines modifications importantes peuvent nécessiter une nouvelle vérification."
+          ]
+        },
+        {
+          "id": "category-03-08",
+          "question": "Que faire si le responsable de mon institution change ?",
+          "answer": [
+            "Le changement doit être signalé aux administrateurs autorisés afin de vérifier l'identité du nouveau responsable et de mettre à jour les accès concernés."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-04",
+      "title": "Inscription des professionnels",
+      "questions": [
+        {
+          "id": "category-04-01",
+          "question": "Puis-je rejoindre HERITIA Admin sans représenter une institution ?",
+          "answer": [
+            "Les professionnels admissibles peuvent demander un accès indépendant selon les catégories et les conditions d'inscription proposées."
+          ]
+        },
+        {
+          "id": "category-04-02",
+          "question": "Comment obtenir un compte professionnel ?",
+          "answer": [
+            "Sélectionnez votre catégorie professionnelle, renseignez vos informations et transmettez les justificatifs demandés pour la vérification de votre profil."
+          ]
+        },
+        {
+          "id": "category-04-03",
+          "question": "Dois-je fournir un diplôme ou une certification ?",
+          "answer": [
+            "Les justificatifs dépendent de votre catégorie professionnelle et des exigences de vérification indiquées lors de votre inscription."
+          ]
+        },
+        {
+          "id": "category-04-04",
+          "question": "Puis-je associer mon profil professionnel à une institution ?",
+          "answer": [
+            "Le modèle de HERITIA Admin prévoit l'association de professionnels à des institutions. Cette association doit correspondre à une relation réelle et autorisée."
+          ]
+        },
+        {
+          "id": "category-04-05",
+          "question": "Puis-je contribuer à plusieurs institutions ?",
+          "answer": [
+            "Cela est possible lorsque les rôles et les espaces de travail correspondants vous sont attribués."
+          ]
+        },
+        {
+          "id": "category-04-06",
+          "question": "Mes qualifications professionnelles seront-elles visibles publiquement ?",
+          "answer": [
+            "Certaines informations professionnelles peuvent être présentées publiquement lorsqu'elles sont destinées à cet usage. Les documents justificatifs utilisés pour la vérification restent privés."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-05",
+      "title": "Vérification et activation des comptes",
+      "questions": [
+        {
+          "id": "category-05-01",
+          "question": "Pourquoi mon compte est-il en attente de validation ?",
+          "answer": [
+            "Les demandes institutionnelles et professionnelles peuvent nécessiter une vérification de l'identité, des informations déclarées et des documents transmis."
+          ]
+        },
+        {
+          "id": "category-05-02",
+          "question": "Quels sont les différents statuts de vérification ?",
+          "answer": [
+            "Le processus de vérification prévoit notamment les situations suivantes :",
+            "Demande créée.",
+            "Documents soumis.",
+            "En attente d'examen.",
+            "Profil vérifié.",
+            "Correction demandée.",
+            "Demande refusée.",
+            "Les intitulés affichés peuvent varier selon l'interface."
+          ]
+        },
+        {
+          "id": "category-05-03",
+          "question": "L'envoi de mes documents signifie-t-il que mon compte est vérifié ?",
+          "answer": [
+            "Non. La transmission des documents constitue une étape du processus. La vérification nécessite leur examen par les personnes autorisées."
+          ]
+        },
+        {
+          "id": "category-05-04",
+          "question": "Qui valide mon inscription ?",
+          "answer": [
+            "Les administrateurs HERITIA disposant des permissions nécessaires à la vérification des institutions et des professionnels."
+          ]
+        },
+        {
+          "id": "category-05-05",
+          "question": "Que puis-je faire pendant la vérification ?",
+          "answer": [
+            "Consultez les informations relatives à votre demande et utilisez les actions disponibles pour répondre aux éventuelles demandes de correction ou de complément."
+          ]
+        },
+        {
+          "id": "category-05-06",
+          "question": "Que faire si un document est refusé ?",
+          "answer": [
+            "Consultez le motif communiqué, corrigez les informations concernées et transmettez un document conforme lorsque cette action est proposée."
+          ]
+        },
+        {
+          "id": "category-05-07",
+          "question": "Combien de temps dure la vérification ?",
+          "answer": [
+            "Le délai dépend de la nature de la demande, de la conformité des documents et des vérifications nécessaires."
+          ]
+        },
+        {
+          "id": "category-05-08",
+          "question": "Pourquoi certaines fonctionnalités restent-elles indisponibles après mon inscription ?",
+          "answer": [
+            "L'inscription, la vérification du profil et l'attribution des permissions sont des étapes distinctes. Certaines fonctionnalités nécessitent des autorisations supplémentaires."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-06",
+      "title": "Connexion et sécurité du compte",
+      "questions": [
+        {
+          "id": "category-06-01",
+          "question": "Comment me connecter à HERITIA Admin ?",
+          "answer": [
+            "Utilisez l'identifiant administratif et le mot de passe associés à votre compte."
+          ]
+        },
+        {
+          "id": "category-06-02",
+          "question": "Quelle est la différence entre mon identifiant administratif et mon adresse électronique ?",
+          "answer": [
+            "L'identifiant administratif sert à identifier votre compte dans le système. Votre adresse électronique peut être utilisée pour les communications et les procédures de vérification ou de récupération.",
+            "Utilisez le format demandé dans le formulaire de connexion."
+          ]
+        },
+        {
+          "id": "category-06-03",
+          "question": "Que faire si j'oublie mon mot de passe ?",
+          "answer": [
+            "Utilisez la procédure de récupération proposée sur la page de connexion ou contactez l'assistance HERITIA."
+          ]
+        },
+        {
+          "id": "category-06-04",
+          "question": "Puis-je partager mon compte avec un collègue ?",
+          "answer": [
+            "Non. Chaque personne doit disposer de son propre accès afin de préserver la sécurité des informations et la traçabilité des actions."
+          ]
+        },
+        {
+          "id": "category-06-05",
+          "question": "Que faire si je soupçonne un accès non autorisé à mon compte ?",
+          "answer": [
+            "Modifiez votre mot de passe lorsque cela est possible et signalez rapidement la situation à l'assistance HERITIA."
+          ]
+        },
+        {
+          "id": "category-06-06",
+          "question": "Pourquoi ma session peut-elle expirer ?",
+          "answer": [
+            "Les sessions peuvent être limitées pour des raisons de sécurité. Reconnectez-vous lorsque cela est nécessaire."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-07",
+      "title": "Rôles, permissions et espaces de travail",
+      "questions": [
+        {
+          "id": "category-07-01",
+          "question": "Qu'est-ce qu'un rôle ?",
+          "answer": [
+            "Un rôle représente une fonction ou une responsabilité attribuée à un utilisateur, par exemple Administrateur École, Historien ou Chercheur."
+          ]
+        },
+        {
+          "id": "category-07-02",
+          "question": "Qu'est-ce qu'une permission ?",
+          "answer": [
+            "Une permission détermine les actions qu'un utilisateur est autorisé à effectuer, comme consulter, créer, modifier, vérifier ou publier un contenu."
+          ]
+        },
+        {
+          "id": "category-07-03",
+          "question": "Qu'est-ce qu'un périmètre d'accès ?",
+          "answer": [
+            "Le périmètre d'accès, également appelé scope, détermine les ressources sur lesquelles un utilisateur peut exercer ses permissions.",
+            "Un administrateur d'école peut, par exemple, disposer de permissions limitées à son propre établissement."
+          ]
+        },
+        {
+          "id": "category-07-04",
+          "question": "Qu'est-ce qu'un espace de travail ou workspace ?",
+          "answer": [
+            "Un espace de travail représente l'environnement dans lequel un utilisateur exerce ses responsabilités.",
+            "Il peut correspondre à une école, une université, un musée, un parc national ou un espace professionnel personnel."
+          ]
+        },
+        {
+          "id": "category-07-05",
+          "question": "Puis-je appartenir à plusieurs espaces de travail ?",
+          "answer": [
+            "Oui, lorsque plusieurs espaces vous sont attribués. Le système prévoit un mécanisme permettant de changer d'espace de travail autorisé."
+          ]
+        },
+        {
+          "id": "category-07-06",
+          "question": "Pourquoi certaines fonctionnalités sont-elles absentes de mon tableau de bord ?",
+          "answer": [
+            "Les fonctionnalités affichées dépendent de vos rôles, de vos permissions, de votre espace de travail et du statut de votre compte."
+          ]
+        },
+        {
+          "id": "category-07-07",
+          "question": "Puis-je modifier mes propres permissions ?",
+          "answer": [
+            "Non. L'attribution des permissions relève des responsables habilités."
+          ]
+        },
+        {
+          "id": "category-07-08",
+          "question": "Pourquoi une action est-elle refusée alors que je peux consulter le contenu ?",
+          "answer": [
+            "La consultation et la modification sont deux permissions distinctes. Vous pouvez être autorisé à consulter une ressource sans pouvoir la modifier, la supprimer ou la publier."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-08",
+      "title": "Administration centrale de HERITIA",
+      "questions": [
+        {
+          "id": "category-08-01",
+          "question": "Quel est le rôle du Super Admin ?",
+          "answer": [
+            "Le Super Admin assure la supervision générale de l'écosystème, notamment la gestion des administrateurs, des institutions, des rôles, des permissions, de la sécurité et des opérations administratives autorisées."
+          ]
+        },
+        {
+          "id": "category-08-02",
+          "question": "Quel est le rôle d'un Administrateur HERITIA ?",
+          "answer": [
+            "L'Administrateur HERITIA intervient dans la gestion opérationnelle de la plateforme selon les responsabilités qui lui sont attribuées."
+          ]
+        },
+        {
+          "id": "category-08-03",
+          "question": "Tous les administrateurs HERITIA disposent-ils des mêmes permissions ?",
+          "answer": [
+            "Non. Certains administrateurs peuvent être spécialisés dans la gestion des contenus, la vérification des profils, la modération, les musées ou les communautés."
+          ]
+        },
+        {
+          "id": "category-08-04",
+          "question": "Un administrateur chargé des contenus peut-il consulter les documents privés des institutions ?",
+          "answer": [
+            "Pas automatiquement. L'accès aux documents de vérification nécessite des permissions spécifiques."
+          ]
+        },
+        {
+          "id": "category-08-05",
+          "question": "Pourquoi certaines actions nécessitent-elles une confirmation ?",
+          "answer": [
+            "Les opérations sensibles peuvent avoir des conséquences importantes sur les utilisateurs, les institutions ou les publications. Une confirmation permet de limiter les erreurs involontaires."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-09",
+      "title": "Gestion des écoles et universités",
+      "questions": [
+        {
+          "id": "category-09-01",
+          "question": "Que peut faire un administrateur d'école ?",
+          "answer": [
+            "Selon ses permissions, il peut gérer les informations de son établissement, les affiliations, les membres autorisés, les activités pédagogiques, les ressources et les expéditions éducatives."
+          ]
+        },
+        {
+          "id": "category-09-02",
+          "question": "Que peut faire un administrateur d'université ?",
+          "answer": [
+            "Son espace peut comprendre la gestion des informations institutionnelles, des étudiants, des enseignants, des chercheurs, des départements, des publications et des collaborations académiques."
+          ]
+        },
+        {
+          "id": "category-09-03",
+          "question": "Comment un élève ou un étudiant rejoint-il son établissement ?",
+          "answer": [
+            "Lors de son inscription sur HERITIA Web, il peut déclarer son institution. Cette information permet d'établir une demande d'affiliation selon le processus prévu."
+          ]
+        },
+        {
+          "id": "category-09-04",
+          "question": "Comment valider une affiliation ?",
+          "answer": [
+            "Consultez la demande reçue, vérifiez les informations du joueur et effectuez l'action de validation autorisée depuis votre espace institutionnel."
+          ]
+        },
+        {
+          "id": "category-09-05",
+          "question": "Que faire si un élève n'apparaît pas dans mon établissement ?",
+          "answer": [
+            "Vérifiez l'institution déclarée par l'élève, son statut d'affiliation, les demandes en attente et les filtres appliqués dans votre interface."
+          ]
+        },
+        {
+          "id": "category-09-06",
+          "question": "Que se passe-t-il si un élève a déclaré une école qui n'est pas encore enregistrée ?",
+          "answer": [
+            "Son affiliation ne doit pas être considérée comme officiellement validée tant que l'établissement concerné n'a pas été identifié et que les vérifications nécessaires n'ont pas été effectuées."
+          ]
+        },
+        {
+          "id": "category-09-07",
+          "question": "Puis-je consulter les élèves d'un autre établissement ?",
+          "answer": [
+            "Non, sauf autorisation spécifique et légitime. Les données institutionnelles sont limitées aux périmètres d'accès autorisés."
+          ]
+        },
+        {
+          "id": "category-09-08",
+          "question": "Puis-je consulter la progression de mes élèves ou étudiants ?",
+          "answer": [
+            "Les responsables habilités peuvent consulter les informations de progression et les résultats pédagogiques mis à leur disposition."
+          ]
+        },
+        {
+          "id": "category-09-09",
+          "question": "Puis-je organiser des activités réservées à mon établissement ?",
+          "answer": [
+            "Lorsque cette option est disponible, les activités et expéditions peuvent être associées à un public institutionnel autorisé."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-10",
+      "title": "Gestion des musées",
+      "questions": [
+        {
+          "id": "category-10-01",
+          "question": "Quel est l'objectif de l'espace Musée ?",
+          "answer": [
+            "L'espace Musée permet aux institutions culturelles de contribuer à la documentation, à la préservation et à la valorisation du patrimoine."
+          ]
+        },
+        {
+          "id": "category-10-02",
+          "question": "Quels types de ressources un musée peut-il gérer ?",
+          "answer": [
+            "Selon les modules disponibles, un musée peut gérer des collections, des objets, des œuvres, des archives, des photographies et d'autres ressources documentaires."
+          ]
+        },
+        {
+          "id": "category-10-03",
+          "question": "Puis-je créer une exposition numérique ?",
+          "answer": [
+            "Les expositions, les visites guidées et les activités culturelles font partie des fonctionnalités prévues pour les espaces muséaux. Leur disponibilité dépend des modules déployés."
+          ]
+        },
+        {
+          "id": "category-10-04",
+          "question": "Puis-je publier directement un objet ou une collection sur HERITIA Web ?",
+          "answer": [
+            "La publication dépend des permissions attribuées et du processus de validation applicable."
+          ]
+        },
+        {
+          "id": "category-10-05",
+          "question": "Puis-je ajouter des modèles 3D d'objets historiques ?",
+          "answer": [
+            "L'intégration de modèles 3D fait partie des évolutions prévues pour la valorisation numérique des collections. Elle ne doit pas être considérée comme disponible tant que le module correspondant n'est pas déployé."
+          ]
+        },
+        {
+          "id": "category-10-06",
+          "question": "Comment protéger les droits associés à une collection ?",
+          "answer": [
+            "Avant toute contribution, vérifiez les droits de reproduction, les licences, les autorisations de diffusion et les éventuelles restrictions associées aux ressources."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-11",
+      "title": "Gestion des parcs nationaux",
+      "questions": [
+        {
+          "id": "category-11-01",
+          "question": "Quel est l'objectif de l'espace Parc National ?",
+          "answer": [
+            "Cet espace permet de contribuer à la documentation et à la valorisation du patrimoine naturel et environnemental."
+          ]
+        },
+        {
+          "id": "category-11-02",
+          "question": "Quels types de contenus peuvent être proposés ?",
+          "answer": [
+            "Les contributions peuvent concerner la faune, la flore, les espèces, les habitats, les territoires naturels, les observations documentées et les programmes de conservation."
+          ]
+        },
+        {
+          "id": "category-11-03",
+          "question": "Puis-je documenter une espèce animale ou végétale ?",
+          "answer": [
+            "Les modules spécialisés prévus permettent de structurer ce type de contribution. Les informations scientifiques doivent être accompagnées de références appropriées."
+          ]
+        },
+        {
+          "id": "category-11-04",
+          "question": "Puis-je publier les coordonnées précises d'une espèce protégée ?",
+          "answer": [
+            "Les informations sensibles susceptibles de compromettre la protection d'une espèce ou d'un site doivent faire l'objet d'une attention particulière. Elles ne doivent pas être diffusées sans autorisation appropriée."
+          ]
+        },
+        {
+          "id": "category-11-05",
+          "question": "Les contributions scientifiques doivent-elles être vérifiées ?",
+          "answer": [
+            "Oui. Les informations destinées à devenir des contenus officiels de HERITIA doivent suivre le processus de validation applicable."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-12",
+      "title": "Espace Enseignant",
+      "questions": [
+        {
+          "id": "category-12-01",
+          "question": "Quel est le rôle d'un enseignant dans HERITIA Admin ?",
+          "answer": [
+            "L'enseignant participe à la transmission des connaissances et à l'accompagnement pédagogique des apprenants."
+          ]
+        },
+        {
+          "id": "category-12-02",
+          "question": "Un enseignant devient-il automatiquement administrateur de son école ?",
+          "answer": [
+            "Non. Le rôle d'enseignant est distinct du rôle d'administrateur institutionnel. Des permissions supplémentaires sont nécessaires pour gérer un établissement."
+          ]
+        },
+        {
+          "id": "category-12-03",
+          "question": "Puis-je créer des ressources pédagogiques ?",
+          "answer": [
+            "Les enseignants peuvent contribuer aux ressources pédagogiques selon les modules et permissions disponibles."
+          ]
+        },
+        {
+          "id": "category-12-04",
+          "question": "Puis-je créer des quiz et des expéditions éducatives ?",
+          "answer": [
+            "Ces fonctionnalités font partie des possibilités prévues pour les espaces enseignants. Leur utilisation dépend des autorisations et des modules effectivement disponibles."
+          ]
+        },
+        {
+          "id": "category-12-05",
+          "question": "Puis-je suivre les résultats de mes élèves ?",
+          "answer": [
+            "L'accès aux résultats dépend de votre relation avec les apprenants, de votre institution et des permissions qui vous sont attribuées."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-13",
+      "title": "Recherche et expertise professionnelle",
+      "questions": [
+        {
+          "id": "category-13-01",
+          "question": "Qu'est-ce que le portail Expert ?",
+          "answer": [
+            "Le portail Expert constitue un environnement commun destiné aux chercheurs, historiens, archéologues et autres professionnels du patrimoine, de la lecture, de l'histoire et de la culture.",
+            "Il propose une base commune et des fonctionnalités spécialisées selon le domaine professionnel."
+          ]
+        },
+        {
+          "id": "category-13-02",
+          "question": "Quelles contributions un chercheur peut-il proposer ?",
+          "answer": [
+            "Des travaux de recherche, des sources, des documents, des publications et des relations documentaires."
+          ]
+        },
+        {
+          "id": "category-13-03",
+          "question": "Quelles contributions un historien peut-il proposer ?",
+          "answer": [
+            "Des contenus relatifs aux périodes historiques, aux événements, aux personnages, aux royaumes, aux chronologies et aux relations historiques."
+          ]
+        },
+        {
+          "id": "category-13-04",
+          "question": "Quelles contributions un archéologue peut-il proposer ?",
+          "answer": [
+            "Des informations relatives aux sites archéologiques, aux découvertes, aux artefacts, aux périodes, aux rapports et aux ressources documentaires associées."
+          ]
+        },
+        {
+          "id": "category-13-05",
+          "question": "Quelles contributions un professionnel du patrimoine peut-il proposer ?",
+          "answer": [
+            "Des contenus relatifs au patrimoine matériel et immatériel, aux traditions, aux sites, aux collections et à la conservation."
+          ]
+        },
+        {
+          "id": "category-13-06",
+          "question": "Quel est le rôle des professionnels de la lecture ?",
+          "answer": [
+            "Ils peuvent participer à la valorisation des ressources documentaires, à la transmission des connaissances et à l'accessibilité des contenus selon leurs responsabilités."
+          ]
+        },
+        {
+          "id": "category-13-07",
+          "question": "Quel est le rôle des professionnels de l'histoire et de la culture ?",
+          "answer": [
+            "Ils peuvent contribuer à la documentation, à la recherche, à la valorisation et à la transmission des connaissances historiques et culturelles."
+          ]
+        },
+        {
+          "id": "category-13-08",
+          "question": "Puis-je suivre l'état de mes contributions ?",
+          "answer": [
+            "Le portail Expert prévoit un historique des soumissions et des informations relatives à leur traitement."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-14",
+      "title": "Articles, ressources et publications",
+      "questions": [
+        {
+          "id": "category-14-01",
+          "question": "Comment proposer un article ?",
+          "answer": [
+            "Accédez au module correspondant, créez votre contenu, renseignez les informations nécessaires, ajoutez vos références et soumettez-le selon vos permissions."
+          ]
+        },
+        {
+          "id": "category-14-02",
+          "question": "Quelle est la différence entre créer et publier un contenu ?",
+          "answer": [
+            "Créer un contenu permet de préparer une contribution. Publier un contenu permet de le rendre accessible au public ou aux utilisateurs autorisés.",
+            "Ces deux actions nécessitent des permissions distinctes."
+          ]
+        },
+        {
+          "id": "category-14-03",
+          "question": "Quels sont les différents états d'une publication ?",
+          "answer": [
+            "Le processus de publication prévoit notamment les états suivants :",
+            "Brouillon.",
+            "Soumis pour vérification.",
+            "En cours d'examen.",
+            "Approuvé.",
+            "Publié.",
+            "Correction demandée.",
+            "Refusé.",
+            "Archivé."
+          ]
+        },
+        {
+          "id": "category-14-04",
+          "question": "Un contenu approuvé est-il automatiquement publié ?",
+          "answer": [
+            "Non. L'approbation et la publication constituent deux étapes distinctes du processus."
+          ]
+        },
+        {
+          "id": "category-14-05",
+          "question": "Pourquoi mon contenu n'apparaît-il pas sur HERITIA Web ?",
+          "answer": [
+            "Il peut être en brouillon, en attente de vérification, approuvé mais non publié, archivé ou réservé à un public particulier."
+          ]
+        },
+        {
+          "id": "category-14-06",
+          "question": "Que faire si une correction est demandée ?",
+          "answer": [
+            "Consultez les observations reçues, apportez les modifications nécessaires et soumettez à nouveau votre contribution lorsque cette action est disponible."
+          ]
+        },
+        {
+          "id": "category-14-07",
+          "question": "Dois-je indiquer mes sources ?",
+          "answer": [
+            "Oui. Les contenus historiques, culturels et scientifiques doivent être accompagnés des références nécessaires à leur compréhension et à leur vérification."
+          ]
+        },
+        {
+          "id": "category-14-08",
+          "question": "Puis-je utiliser des images trouvées sur Internet ?",
+          "answer": [
+            "Uniquement lorsque vous disposez des droits nécessaires ou que les conditions de licence permettent leur utilisation."
+          ]
+        },
+        {
+          "id": "category-14-09",
+          "question": "Puis-je modifier une publication déjà disponible ?",
+          "answer": [
+            "Cela dépend de vos permissions et du processus de révision applicable."
+          ]
+        },
+        {
+          "id": "category-14-10",
+          "question": "Puis-je restaurer un contenu supprimé ?",
+          "answer": [
+            "Lorsque le module dispose d'une corbeille et que le contenu reste admissible à une restauration, cette action peut être effectuée par un utilisateur autorisé."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-15",
+      "title": "Expéditions HERITIA",
+      "questions": [
+        {
+          "id": "category-15-01",
+          "question": "Qu'est-ce qu'une expédition HERITIA ?",
+          "answer": [
+            "Une expédition est un parcours de découverte culturelle ou éducative permettant aux joueurs d'explorer un sujet à travers des activités structurées."
+          ]
+        },
+        {
+          "id": "category-15-02",
+          "question": "Qui peut créer une expédition ?",
+          "answer": [
+            "Les administrateurs, institutions et professionnels disposant des permissions nécessaires."
+          ]
+        },
+        {
+          "id": "category-15-03",
+          "question": "Comment préparer une expédition ?",
+          "answer": [
+            "Définissez son sujet, ses objectifs, ses ressources, ses étapes, ses activités et les conditions de participation proposées par le module."
+          ]
+        },
+        {
+          "id": "category-15-04",
+          "question": "Puis-je publier une expédition sans validation ?",
+          "answer": [
+            "La publication dépend des permissions attribuées et du processus de validation applicable."
+          ]
+        },
+        {
+          "id": "category-15-05",
+          "question": "Puis-je consulter les résultats des participants ?",
+          "answer": [
+            "Les utilisateurs habilités peuvent consulter les statistiques et résultats mis à leur disposition dans leur périmètre d'accès."
+          ]
+        },
+        {
+          "id": "category-15-06",
+          "question": "Puis-je attribuer des récompenses aux participants ?",
+          "answer": [
+            "Les récompenses doivent respecter les mécanismes et conditions prévus par le système. Elles ne doivent pas être attribuées arbitrairement."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-16",
+      "title": "Trésor de la semaine",
+      "questions": [
+        {
+          "id": "category-16-01",
+          "question": "Qu'est-ce que le trésor de la semaine ?",
+          "answer": [
+            "Le trésor de la semaine permet de mettre en valeur un élément du patrimoine, une tradition, un événement, un objet ou une connaissance culturelle."
+          ]
+        },
+        {
+          "id": "category-16-02",
+          "question": "Qui peut proposer un trésor ?",
+          "answer": [
+            "Les administrateurs, institutions et professionnels disposant des permissions nécessaires."
+          ]
+        },
+        {
+          "id": "category-16-03",
+          "question": "Comment créer un trésor de la semaine ?",
+          "answer": [
+            "Renseignez son titre, son contenu, ses illustrations, ses références et les paramètres de diffusion disponibles."
+          ]
+        },
+        {
+          "id": "category-16-04",
+          "question": "Plusieurs trésors peuvent-ils être présentés sur HERITIA Web ?",
+          "answer": [
+            "Le fonctionnement prévu permet de présenter successivement plusieurs trésors publiés et admissibles, selon leurs conditions de visibilité et de programmation."
+          ]
+        },
+        {
+          "id": "category-16-05",
+          "question": "Pourquoi mon trésor n'est-il pas encore visible ?",
+          "answer": [
+            "Vérifiez son statut de validation, son statut de publication et ses éventuelles conditions de diffusion."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-17",
+      "title": "Joueurs, progression et passeport culturel",
+      "questions": [
+        {
+          "id": "category-17-01",
+          "question": "Qu'est-ce que le passeport culturel ?",
+          "answer": [
+            "Le passeport culturel représente le parcours personnel du joueur au sein de HERITIA, à travers sa progression, ses activités et ses récompenses."
+          ]
+        },
+        {
+          "id": "category-17-02",
+          "question": "Chaque joueur possède-t-il un identifiant personnel de passeport ?",
+          "answer": [
+            "Le système de passeport culturel prévoit un identifiant unique associé au joueur."
+          ]
+        },
+        {
+          "id": "category-17-03",
+          "question": "Puis-je rechercher un joueur à partir de son identifiant de passeport ?",
+          "answer": [
+            "Lorsque cette fonctionnalité est disponible, la recherche est réservée aux utilisateurs disposant des permissions nécessaires."
+          ]
+        },
+        {
+          "id": "category-17-04",
+          "question": "Puis-je consulter le passeport culturel d'un élève ?",
+          "answer": [
+            "Seules les informations autorisées dans le cadre du suivi institutionnel peuvent être consultées."
+          ]
+        },
+        {
+          "id": "category-17-05",
+          "question": "Puis-je modifier directement les badges ou les points d'un joueur ?",
+          "answer": [
+            "Les badges, les points et la progression sont soumis aux règles du système. Ils ne doivent pas être modifiés arbitrairement."
+          ]
+        },
+        {
+          "id": "category-17-06",
+          "question": "Le passeport culturel est-il un document officiel d'identité ?",
+          "answer": [
+            "Non. Il s'agit d'un document numérique propre à HERITIA."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-18",
+      "title": "Messagerie et notifications",
+      "questions": [
+        {
+          "id": "category-18-01",
+          "question": "Avec qui puis-je communiquer ?",
+          "answer": [
+            "Les destinataires accessibles dépendent de votre rôle, de votre institution et des permissions de communication attribuées."
+          ]
+        },
+        {
+          "id": "category-18-02",
+          "question": "Puis-je communiquer avec les administrateurs HERITIA ?",
+          "answer": [
+            "Oui, lorsque cette communication est autorisée depuis votre espace."
+          ]
+        },
+        {
+          "id": "category-18-03",
+          "question": "Un administrateur d'école peut-il communiquer avec ses élèves ?",
+          "answer": [
+            "Les fonctionnalités de communication institutionnelle sont destinées à permettre les échanges autorisés avec les joueurs affiliés, dans le respect de leur protection et de leur confidentialité."
+          ]
+        },
+        {
+          "id": "category-18-04",
+          "question": "Dois-je créer un nouveau message pour chaque réponse ?",
+          "answer": [
+            "Non. Lorsque la messagerie conversationnelle est disponible, les réponses doivent être envoyées dans le fil existant."
+          ]
+        },
+        {
+          "id": "category-18-05",
+          "question": "Comment savoir si une demande nécessite mon intervention ?",
+          "answer": [
+            "Consultez les notifications, les demandes en attente et les informations affichées dans votre espace de travail."
+          ]
+        },
+        {
+          "id": "category-18-06",
+          "question": "Puis-je désactiver les sons de notification ?",
+          "answer": [
+            "Utilisez les préférences de notification proposées dans vos paramètres."
+          ]
+        },
+        {
+          "id": "category-18-07",
+          "question": "Pourquoi certaines conversations ne sont-elles pas accessibles ?",
+          "answer": [
+            "Les communications sont soumises aux règles de confidentialité et aux permissions applicables."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-19",
+      "title": "Modération, statistiques et traçabilité",
+      "questions": [
+        {
+          "id": "category-19-01",
+          "question": "Qui peut modérer les contenus et les communautés ?",
+          "answer": [
+            "Les utilisateurs disposant des permissions spécifiques de modération."
+          ]
+        },
+        {
+          "id": "category-19-02",
+          "question": "Comment signaler un contenu incorrect ou inapproprié ?",
+          "answer": [
+            "Utilisez les mécanismes de signalement disponibles ou contactez les responsables autorisés."
+          ]
+        },
+        {
+          "id": "category-19-03",
+          "question": "Les actions administratives peuvent-elles être enregistrées ?",
+          "answer": [
+            "L'architecture de HERITIA Admin prévoit des mécanismes de traçabilité pour les opérations sensibles et les événements administratifs."
+          ]
+        },
+        {
+          "id": "category-19-04",
+          "question": "Puis-je consulter les journaux d'activité ?",
+          "answer": [
+            "L'accès aux journaux d'activité est réservé aux utilisateurs disposant des permissions nécessaires."
+          ]
+        },
+        {
+          "id": "category-19-05",
+          "question": "Pourquoi mes statistiques diffèrent-elles de celles d'un autre administrateur ?",
+          "answer": [
+            "Les statistiques peuvent dépendre du rôle, du périmètre institutionnel, de la période et des filtres sélectionnés."
+          ]
+        },
+        {
+          "id": "category-19-06",
+          "question": "Puis-je exporter des données statistiques ?",
+          "answer": [
+            "Lorsque cette fonctionnalité est disponible, les exportations doivent respecter les permissions attribuées et les règles de confidentialité."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-20",
+      "title": "Confidentialité et protection des données",
+      "questions": [
+        {
+          "id": "category-20-01",
+          "question": "Mes documents de vérification sont-ils publics ?",
+          "answer": [
+            "Non. Les diplômes, certifications, documents légaux et justificatifs utilisés pour la vérification sont destinés à un traitement privé par les personnes habilitées."
+          ]
+        },
+        {
+          "id": "category-20-02",
+          "question": "Quelles informations professionnelles peuvent être publiques ?",
+          "answer": [
+            "Selon le profil et les conditions de diffusion, certaines informations comme le nom, la fonction, l'institution, le domaine professionnel, la description ou la photographie peuvent être présentées publiquement."
+          ]
+        },
+        {
+          "id": "category-20-03",
+          "question": "Puis-je télécharger ou partager les documents d'une institution ?",
+          "answer": [
+            "Uniquement lorsque vous disposez des autorisations nécessaires et que cet usage correspond à vos responsabilités."
+          ]
+        },
+        {
+          "id": "category-20-04",
+          "question": "Comment les données des élèves et des étudiants doivent-elles être utilisées ?",
+          "answer": [
+            "Elles doivent être utilisées exclusivement dans le cadre des responsabilités institutionnelles autorisées, avec une attention particulière à la protection des mineurs."
+          ]
+        },
+        {
+          "id": "category-20-05",
+          "question": "Puis-je demander la correction ou la suppression de mes données ?",
+          "answer": [
+            "Les demandes relatives aux données personnelles sont traitées conformément à la politique de confidentialité et aux obligations applicables."
+          ]
+        },
+        {
+          "id": "category-20-06",
+          "question": "Où puis-je consulter les règles relatives à mes données ?",
+          "answer": [
+            "Consultez la politique de confidentialité de HERITIA Admin."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category-21",
+      "title": "Assistance et résolution des problèmes",
+      "questions": [
+        {
+          "id": "category-21-01",
+          "question": "Que faire si une page ne se charge pas ?",
+          "answer": [
+            "Vérifiez votre connexion Internet, actualisez la page et reconnectez-vous si nécessaire.",
+            "Si le problème persiste, contactez l'assistance."
+          ]
+        },
+        {
+          "id": "category-21-02",
+          "question": "Pourquoi une action m'est-elle refusée ?",
+          "answer": [
+            "Vérifiez vos permissions, votre espace de travail, le statut de votre compte et les conditions applicables à l'action concernée."
+          ]
+        },
+        {
+          "id": "category-21-03",
+          "question": "Que faire si une publication n'apparaît pas sur HERITIA Web ?",
+          "answer": [
+            "Vérifiez son statut, ses conditions de visibilité et ses éventuels paramètres de programmation."
+          ]
+        },
+        {
+          "id": "category-21-04",
+          "question": "Comment signaler un problème technique ?",
+          "answer": [
+            "Indiquez la section concernée, l'action effectuée, le résultat attendu et le message d'erreur obtenu.",
+            "Une capture d'écran peut faciliter l'identification du problème, à condition qu'elle ne contienne aucune information confidentielle."
+          ]
+        },
+        {
+          "id": "category-21-05",
+          "question": "Dois-je communiquer mon mot de passe à l'assistance ?",
+          "answer": [
+            "Non. Ne communiquez jamais votre mot de passe, vos codes de vérification ou vos informations de session."
+          ]
+        },
+        {
+          "id": "category-21-06",
+          "question": "Où trouver des instructions détaillées ?",
+          "answer": [
+            "Consultez la documentation HERITIA Admin, organisée selon les catégories d'utilisateurs, les responsabilités et les fonctionnalités de la plateforme."
+          ]
+        },
+        {
+          "id": "category-21-07",
+          "question": "Où consulter les règles d'utilisation de HERITIA Admin ?",
+          "answer": [
+            "Les conditions d'utilisation et la politique de confidentialité sont accessibles depuis les espaces publics prévus à cet effet."
+          ]
+        },
+        {
+          "id": "category-21-08",
+          "question": "Vous n'avez pas trouvé la réponse à votre question ?",
+          "answer": [
+            "Consultez la documentation HERITIA Admin ou contactez le service d'assistance par les moyens de communication officiels mis à votre disposition."
+          ]
+        }
+      ]
+    }
+  ]
+}

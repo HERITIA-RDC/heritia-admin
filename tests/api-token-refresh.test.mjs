@@ -117,6 +117,14 @@ test("une expédition est enregistrée après renouvellement du jeton", async ()
       null,
     );
 
+    storageService.write("session", {
+      authMode: "api",
+      user: { id: "stale-admin", email: "stale@heritia.local", memberships: [] },
+      activeWorkspaceId: "heritia-platform",
+    });
+    assert.equal(authService.getSession(), null);
+    assert.equal(storageService.read("session"), null);
+
     let requestsAfterCancellation = 0;
     globalThis.fetch = async () => {
       requestsAfterCancellation += 1;
@@ -129,6 +137,51 @@ test("une expédition est enregistrée après renouvellement du jeton", async ()
     );
     assert.equal(requestsAfterCancellation, 0);
     assert.match(describeAdminMutation("/admin/expeditions/expedition-1/publish", "POST").title, /Publier/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    await server.close();
+    delete globalThis.window;
+  }
+});
+
+test("un compte joueur ne crée pas de session HERITIA Admin", async () => {
+  process.env.VITE_HERITIA_AUTH_MODE = "api";
+  const values = new Map();
+  const sessionValues = new Map();
+  globalThis.window = Object.assign(new EventTarget(), {
+    setTimeout,
+    clearTimeout,
+    localStorage: {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, value),
+      removeItem: (key) => values.delete(key),
+    },
+    sessionStorage: {
+      getItem: (key) => sessionValues.get(key) ?? null,
+      setItem: (key, value) => sessionValues.set(key, value),
+      removeItem: (key) => sessionValues.delete(key),
+    },
+  });
+  const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "silent" });
+  const originalFetch = globalThis.fetch;
+  const paths = [];
+  try {
+    globalThis.fetch = async (url) => {
+      paths.push(String(url));
+      if (String(url).endsWith("/auth/login")) {
+        return Response.json({ success: true, data: {
+          accessToken: "player-access", refreshToken: "player-refresh",
+          user: { id: "player-1", email: "player@example.test", username: "player", emailVerified: true, roles: ["LEARNER"] },
+        } });
+      }
+      if (String(url).endsWith("/auth/logout")) return Response.json({ success: true, data: null });
+      throw new Error(`Unexpected request: ${url}`);
+    };
+    const { authService } = await server.ssrLoadModule("/src/features/authentication/auth.service.ts");
+    await assert.rejects(authService.login({ identifier: "player@example.test", password: "password" }), /ne dispose pas d'un accès/);
+    assert.ok(paths.some((path) => path.endsWith("/auth/logout")));
+    assert.equal(authService.getSession(), null);
+    assert.equal(sessionValues.get("heritia-admin:refresh-token"), undefined);
   } finally {
     globalThis.fetch = originalFetch;
     await server.close();

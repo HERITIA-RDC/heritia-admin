@@ -1,14 +1,18 @@
 {
   "name": "heritia-admin",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "vite --force",
     "typecheck": "tsc -b",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node --test tests/api-token-refresh.test.mjs tests/admin-access-catalog.test.mjs tests/password-policy.test.mjs",
+    "test": "node --test tests/api-token-refresh.test.mjs tests/admin-access-catalog.test.mjs tests/password-policy.test.mjs tests/recent-bug-fixes.test.mjs tests/messaging-institutions.test.mjs tests/passport-search.test.mjs tests/institutional-documents.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -30,8 +30,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return nextSession;
   }, []);
 
-  const updateProfile = useCallback((name: string, title: string) => {
-    const nextSession = authService.updateProfile(name, title);
+  const updateProfile = useCallback((
+    name: string,
+    title: string,
+    avatarUrl?: string,
+  ) => {
+    const nextSession = authService.updateProfile(name, title, avatarUrl);
     if (nextSession) setSession(nextSession);
   }, []);
 

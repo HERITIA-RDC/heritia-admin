@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import loginVisual from "@/assets/images/Business Management.jpg";
 import heritiaLogo from "@/assets/logos/logo-Herita2.png";
 import { cn } from "@/shared/utils/cn";
+import { institutionalRoutes as routes } from "@/features/institutional/routes";
 
 interface PublicAuthLayoutProps {
   eyebrow: string;
@@ -20,6 +21,7 @@ export function PublicAuthLayout({
   children,
   wide = false,
 }: PublicAuthLayoutProps) {
+  const linkLanguage = window.localStorage.getItem("heritia:public-language") === "en" ? "en" : "fr";
   return (
     <main className="grid min-h-screen bg-card lg:grid-cols-[0.82fr_1.18fr]">
       <aside className="relative min-h-48 overflow-hidden bg-navy text-white lg:min-h-screen">
@@ -84,6 +86,14 @@ export function PublicAuthLayout({
             </p>
           </header>
           {children}
+          <nav className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-border pt-5 text-center text-[11px] leading-5 text-muted-foreground" aria-label={linkLanguage === "fr" ? "Liens institutionnels" : "Institutional links"}>
+            {routes.map((route, index) => (
+              <span key={route.key} className="inline-flex items-center gap-2">
+                {index > 0 && <span aria-hidden="true" className="text-border">·</span>}
+                <Link to={route.path} className="rounded-sm hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{route[linkLanguage]}</Link>
+              </span>
+            ))}
+          </nav>
         </div>
       </section>
     </main>

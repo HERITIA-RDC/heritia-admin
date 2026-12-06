@@ -7,13 +7,16 @@ import {
   FileText,
   MapPin,
   Search,
+  UserRound,
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/authentication/use-auth";
+import { findInstitutionAdministrator } from "@/features/institutions/institution-administrator";
 import type { InstitutionStatus } from "@/features/institutions/types";
 import { institutionService } from "@/services/institutions/institution.service";
+import { userService } from "@/services/users/user.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
@@ -40,14 +43,22 @@ export function InstitutionsPage() {
   const { session, activeMembership } = useAuth();
   const navigate = useNavigate();
   const [institutions, setInstitutions] = useState(institutionService.list());
+  const [users, setUsers] = useState(userService.list());
   const [query, setQuery] = useState("");
   const [type, setType] = useState("ALL");
   const [status, setStatus] = useState("ALL");
 
   useEffect(() => {
-    const refresh = () => setInstitutions(institutionService.list());
-    window.addEventListener("heritia:institutions-updated", refresh);
-    return () => window.removeEventListener("heritia:institutions-updated", refresh);
+    const refreshInstitutions = () => {
+      setInstitutions(institutionService.list());
+    };
+    const refreshUsers = () => setUsers(userService.list());
+    window.addEventListener("heritia:institutions-updated", refreshInstitutions);
+    window.addEventListener("heritia:users-updated", refreshUsers);
+    return () => {
+      window.removeEventListener("heritia:institutions-updated", refreshInstitutions);
+      window.removeEventListener("heritia:users-updated", refreshUsers);
+    };
   }, []);
 
   if (!session || !activeMembership) return null;
@@ -57,7 +68,7 @@ export function InstitutionsPage() {
     : institutions.filter((item) => item.id === activeMembership.workspace.id);
   const needle = normalizeSearchText(query);
   const filtered = scoped.filter((item) => normalizeSearchText(
-    `${item.name} ${item.address} ${item.registrationNumber}`,
+    `${item.name} ${item.address} ${item.registrationNumber} ${findInstitutionAdministrator(item, users)?.name ?? ""}`,
   ).includes(needle)
     && (type === "ALL" || item.type === type)
     && (status === "ALL" || item.status === status));
@@ -145,6 +156,12 @@ export function InstitutionsPage() {
                 <CardContent className="space-y-4 p-5">
                   <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0 text-primary" /><span className="truncate">{item.address}</span></div>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <UserRound className="size-4 shrink-0 text-primary" />
+                    <span className="truncate">
+                      Administrateur : {findInstitutionAdministrator(item, users)?.name ?? "Non renseigné"}
+                    </span>
+                  </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <MiniStat icon={Users} label="Membres" value={item.members} />
                     <MiniStat icon={FileText} label="Contenus" value={item.contentCount ?? item.contributions} />

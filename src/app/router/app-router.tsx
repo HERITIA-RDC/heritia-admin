@@ -13,6 +13,13 @@ import { ForgotPasswordPage } from "@/features/authentication/pages/forgot-passw
 import { ResetPasswordPage } from "@/features/authentication/pages/reset-password-page";
 import { Loader } from "@/shared/components/feedback/loader";
 
+const AboutPage = lazy(() => import("@/features/institutional/pages").then((module) => ({ default: module.AboutPage })));
+const MissionPage = lazy(() => import("@/features/institutional/pages").then((module) => ({ default: module.MissionPage })));
+const FAQPage = lazy(() => import("@/features/institutional/pages").then((module) => ({ default: module.FAQPage })));
+const DocumentationPage = lazy(() => import("@/features/institutional/pages").then((module) => ({ default: module.DocumentationPage })));
+const TermsPage = lazy(() => import("@/features/institutional/pages").then((module) => ({ default: module.TermsPage })));
+const PrivacyPage = lazy(() => import("@/features/institutional/pages").then((module) => ({ default: module.PrivacyPage })));
+
 const DashboardPage = lazy(() => import("@/features/dashboard/pages/dashboard-page").then((module) => ({ default: module.DashboardPage })));
 const UsersPage = lazy(() => import("@/features/users/pages/users-page").then((module) => ({ default: module.UsersPage })));
 const InstitutionsPage = lazy(() => import("@/features/institutions/pages/institutions-page").then((module) => ({ default: module.InstitutionsPage })));
@@ -89,6 +96,12 @@ function playerRoutes() {
 export function AppRouter() {
   return (
     <Routes>
+      <Route path="/a-propos" element={<PageSuspense><AboutPage /></PageSuspense>} />
+      <Route path="/mission" element={<PageSuspense><MissionPage /></PageSuspense>} />
+      <Route path="/faq" element={<PageSuspense><FAQPage /></PageSuspense>} />
+      <Route path="/documentation" element={<PageSuspense><DocumentationPage /></PageSuspense>} />
+      <Route path="/conditions" element={<PageSuspense><TermsPage /></PageSuspense>} />
+      <Route path="/confidentialite" element={<PageSuspense><PrivacyPage /></PageSuspense>} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />

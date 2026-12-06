@@ -11,13 +11,16 @@ import {
   MapPin,
   Phone,
   ShieldAlert,
+  UserRound,
   Users,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/features/authentication/use-auth";
+import { findInstitutionAdministrator } from "@/features/institutions/institution-administrator";
 import type { InstitutionStatus, InstitutionType } from "@/features/institutions/types";
 import { institutionService } from "@/services/institutions/institution.service";
+import { userService } from "@/services/users/user.service";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
 import { notifyError, notifySuccess } from "@/shared/components/feedback/notifications";
 import { ConfirmDialog } from "@/shared/components/overlays/confirm-dialog";
@@ -44,7 +47,23 @@ export function InstitutionDetailsPage() {
   const navigate = useNavigate();
   const { session, activeMembership } = useAuth();
   const [institution, setInstitution] = useState(() => institutionService.list().find((item) => item.id === institutionId));
+  const [users, setUsers] = useState(userService.list());
   const [suspendOpen, setSuspendOpen] = useState(false);
+
+  useEffect(() => {
+    const refreshInstitution = () => {
+      setInstitution(
+        institutionService.list().find((item) => item.id === institutionId),
+      );
+    };
+    const refreshUsers = () => setUsers(userService.list());
+    window.addEventListener("heritia:institutions-updated", refreshInstitution);
+    window.addEventListener("heritia:users-updated", refreshUsers);
+    return () => {
+      window.removeEventListener("heritia:institutions-updated", refreshInstitution);
+      window.removeEventListener("heritia:users-updated", refreshUsers);
+    };
+  }, [institutionId]);
 
   if (!session || !activeMembership) return null;
   if (!institution) {
@@ -52,6 +71,7 @@ export function InstitutionDetailsPage() {
   }
 
   const isSuperAdmin = activeMembership.permissions.includes("security.manage");
+  const administrator = findInstitutionAdministrator(institution, users);
 
   async function changeStatus(status: InstitutionStatus, justification: string, confirmationHandled = false) {
     if (!institution) return;
@@ -94,7 +114,7 @@ export function InstitutionDetailsPage() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <main className="space-y-5">
-          <section className="rounded-2xl border bg-card p-5"><h2 className="text-lg font-semibold">Identité institutionnelle</h2><dl className="mt-5 grid gap-5 sm:grid-cols-2"><Detail icon={MapPin} label="Adresse" value={institution.address} /><Detail icon={FileText} label="Numéro d’enregistrement" value={institution.registrationNumber} /><Detail icon={CalendarDays} label="Fondation" value={`${institution.foundedYear} · ${Math.max(0, new Date().getFullYear() - institution.foundedYear)} ans`} /><Detail icon={Building2} label="Boîte postale" value={institution.postalBox ?? "Non renseignée"} /><Detail icon={Mail} label="E-mail public" value={institution.publicEmail} /><Detail icon={Phone} label="Téléphone" value={institution.phone} /><Detail icon={Globe} label="Site web" value={institution.website} /><Detail icon={CalendarDays} label="Dernière activité" value={institution.lastActivityAt ?? "Non renseignée"} /></dl></section>
+          <section className="rounded-2xl border bg-card p-5"><h2 className="text-lg font-semibold">Identité institutionnelle</h2><dl className="mt-5 grid gap-5 sm:grid-cols-2"><Detail icon={UserRound} label="Administrateur responsable" value={administrator?.name ?? "Non renseigné"} /><Detail icon={MapPin} label="Adresse" value={institution.address} /><Detail icon={FileText} label="Numéro d'enregistrement" value={institution.registrationNumber} /><Detail icon={CalendarDays} label="Fondation" value={`${institution.foundedYear} · ${Math.max(0, new Date().getFullYear() - institution.foundedYear)} ans`} /><Detail icon={Building2} label="Boîte postale" value={institution.postalBox ?? "Non renseignée"} /><Detail icon={Mail} label="E-mail public" value={institution.publicEmail} /><Detail icon={Phone} label="Téléphone" value={institution.phone} /><Detail icon={Globe} label="Site web" value={institution.website} /><Detail icon={CalendarDays} label="Dernière activité" value={institution.lastActivityAt ?? "Non renseignée"} /></dl></section>
           <section className="rounded-2xl border bg-card p-5"><div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Documents privés</h2><p className="mt-1 text-sm text-muted-foreground">Les documents restent séparés des informations publiques.</p></div><Badge variant="warning"><LockKeyhole className="size-3" />Accès restreint</Badge></div>{isSuperAdmin ? <div className="mt-5 space-y-2">{institution.legalDocuments.length ? institution.legalDocuments.map((document) => <div key={document.id} className="flex items-center justify-between gap-3 rounded-xl border p-3"><span className="min-w-0 truncate text-sm font-medium">{document.name}</span><Badge variant="outline">{document.status === "VERIFIED" ? "Vérifié" : document.status === "REVISION_REQUIRED" ? "Révision demandée" : "En attente"}</Badge></div>) : <p className="rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">Aucun document transmis.</p>}</div> : <p className="mt-5 text-sm leading-6 text-muted-foreground">Leur existence et leur statut sont visibles, mais leur contenu n’est pas nécessaire à votre mission.</p>}</section>
         </main>
         <aside className="space-y-4"><section className="rounded-2xl border border-info/20 bg-petrol-soft p-5"><p className="text-xs font-semibold tracking-[0.1em] text-petrol uppercase">Responsabilité</p><h2 className="mt-2 font-semibold">Validation centrale HERITIA</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">L’institution produit et soumet ses données. HERITIA conserve la responsabilité de la validation et de la publication officielle lorsque le circuit l’exige.</p></section><section className="rounded-2xl border bg-card p-5"><h2 className="font-semibold">État du dossier</h2><div className="mt-4"><InstitutionStatusBadge status={institution.status} /></div><p className="mt-4 text-sm leading-6 text-muted-foreground">Toutes les décisions sont conservées dans l’historique d’audit.</p></section></aside>

@@ -29,6 +29,12 @@ function emit(): void {
 }
 
 export const governanceService = {
+  async refreshMessages(): Promise<void> {
+    const messages = await apiRequest<PaginatedMessages>("/admin/messages?pageSize=100");
+    messageCache = messages.items;
+    emit();
+  },
+
   async refresh(
     userId: string,
     workspaceIds: readonly string[],
@@ -112,12 +118,9 @@ export const governanceService = {
     userId: string,
     workspaceIds: readonly string[],
   ): readonly AdministrativeMessage[] {
+    void workspaceIds;
     return messageCache
-      .filter((item) => item.recipientIds.includes(userId)
-        || (
-          item.senderId === userId
-          && workspaceIds.includes(item.workspaceId)
-        ))
+      .filter((item) => item.recipientIds.includes(userId) || item.senderId === userId)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
 
@@ -137,6 +140,7 @@ export const governanceService = {
   }): Promise<AdministrativeMessage> {
     const item = await apiRequest<AdministrativeMessage>("/admin/messages", {
       method: "POST",
+      confirmationHandled: true,
       body: {
         actor: requireApiActor(),
         threadId: input.threadId,
@@ -158,6 +162,7 @@ export const governanceService = {
     await apiRequest(`/admin/messages/${messageId}/read`, {
       method: "POST",
       body: { userId },
+      confirmationHandled: true,
     });
     const timestamp = new Date().toISOString();
     messageCache = messageCache.map((item) => item.id === messageId

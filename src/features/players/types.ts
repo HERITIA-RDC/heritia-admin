@@ -23,10 +23,16 @@ export interface Player {
   levelName: string;
   levelProgress: number;
   culturalPassport: {
+    passportNumber?: string | null;
+    issuedAt?: string | null;
     stamps: number;
     regionsExplored: number;
     periodsExplored: number;
   };
+  passportNumber?: string | null;
+  passportIssuedAt?: string | null;
+  playerMode?: "EXPLORER" | "PLAYER";
+  affiliationStatus?: string;
   badges: readonly string[];
   expeditionsCompleted: number;
   activeExpeditions: number;

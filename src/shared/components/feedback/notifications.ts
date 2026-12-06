@@ -1,5 +1,10 @@
 import { toast } from "sonner";
-export const notifySuccess = (message: string, description?: string) => toast.success(message, { description });
+import { notificationSoundService } from "@/services/notifications/notification-sound.service";
+
+export const notifySuccess = (message: string, description?: string) => {
+  notificationSoundService.playAction();
+  return toast.success(message, { description });
+};
 export const notifyError = (message: string, description?: string) => {
   if (description === "Action annulée.") return;
   toast.error(message, { description });

@@ -18,6 +18,8 @@ import {
 } from "@/services/players/player.service";
 import { AvatarDisplay } from "@/shared/components/data-display/avatar-display";
 import { EmptyState } from "@/shared/components/feedback/empty-state";
+import { ErrorState } from "@/shared/components/feedback/error-state";
+import { ListSkeleton } from "@/shared/components/feedback/skeleton";
 import { PageHeader } from "@/shared/components/navigation/page-header";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -50,13 +52,13 @@ export function PlayersPage() {
     return () => window.removeEventListener("heritia:players-updated", refresh);
   }, []);
 
-  const players = !session || !activeMembership
-    ? []
-    : activeMembership.workspace.type === "HERITIA"
-      ? playerService.list()
-      : session.user.id === "demo-teacher"
-        ? playerService.list("school-lukaya-demo")
-        : playerService.list(activeMembership.workspace.id);
+  const workspaceId = activeMembership?.workspace.type === "HERITIA"
+    ? undefined
+    : activeMembership?.workspace.id;
+  const players = activeMembership
+    ? playerService.list(workspaceId)
+    : [];
+  const dataState = playerService.state(workspaceId);
 
   if (!session || !activeMembership) return null;
   const needle = normalizeSearchText(query);
@@ -75,7 +77,7 @@ export function PlayersPage() {
         description="Consultez la progression des membres de votre scope sans classement public ni exposition de données privées."
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {dataState.status === "ready" ? <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric label="Joueurs visibles" value={String(players.length)} icon={Users} />
         <Metric label="Quiz moyen" value={`${averageQuiz}%`} icon={Target} />
         <Metric
@@ -88,7 +90,7 @@ export function PlayersPage() {
           value={String(players.reduce((sum, item) => sum + item.badges.length, 0))}
           icon={Award}
         />
-      </section>
+      </section> : null}
 
       <Card>
         <CardContent className="p-4">
@@ -108,7 +110,15 @@ export function PlayersPage() {
         </CardContent>
       </Card>
 
-      {filtered.length ? (
+      {dataState.status === "loading" ? (
+        <ListSkeleton rows={3} />
+      ) : dataState.status === "error" ? (
+        <ErrorState
+          title="Impossible de charger les joueurs"
+          description={dataState.error}
+          onRetry={() => { void playerService.refresh(workspaceId).catch(() => undefined); }}
+        />
+      ) : filtered.length ? (
         <div className="grid gap-4 xl:grid-cols-2">
           {filtered.map((player) => (
             <PlayerCard
@@ -122,12 +132,16 @@ export function PlayersPage() {
         <EmptyState
           icon={Users}
           title="Aucun joueur"
-          description="Aucun joueur autorisé ne correspond à cette recherche."
+          description={query
+            ? "Aucun joueur ne correspond à cette recherche."
+            : "Aucun joueur n’est actuellement rattaché à cet espace."}
         />
       )}
 
       <PlayerDialog
-        player={selected}
+        player={selected && players.some((player) => player.id === selected.id)
+          ? selected
+          : null}
         groupAverage={averageQuiz}
         onOpenChange={(open) => !open && setSelected(null)}
       />
