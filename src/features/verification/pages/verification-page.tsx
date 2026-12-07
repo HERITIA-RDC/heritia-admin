@@ -10,7 +10,7 @@ import {
   RotateCcw,
   XCircle,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getAdminAccessDefinition } from "@/features/authentication/admin-access-catalog";
 import {
@@ -64,7 +64,7 @@ const documentStatusLabels = {
 export function VerificationPage() {
   const location = useLocation();
   const requestedApplicationId = new URLSearchParams(location.search).get("applicationId");
-  const openedLink = useRef<string | null>(null);
+  const [openedLink, setOpenedLink] = useState<string | null>(null);
   const canReview = usePermission("verification.review");
   const [applications, setApplications] = useState<readonly AccessApplicationSummary[]>([]);
   const [filter, setFilter] = useState<StatusFilter>("ALL");
@@ -124,37 +124,86 @@ export function VerificationPage() {
     [applications, filter],
   );
 
-  const openApplication = useCallback(async (application: AccessApplicationSummary) => {
+  // La sélection issue d'un lien est ajustée avant le rendu des enfants.
+  const linkedApplication = !loading && requestedApplicationId
+    ? applications.find((item) => item.id === requestedApplicationId)
+    : undefined;
+
+  if (requestedApplicationId === null && openedLink !== null) {
+    setOpenedLink(null);
+  } else if (linkedApplication && requestedApplicationId !== openedLink) {
+    setOpenedLink(requestedApplicationId);
+    setSelected({
+      ...linkedApplication,
+      documents: linkedApplication.documents ?? [],
+    });
+    setLoadingDetails(true);
+    setDecision(null);
+    setNote("");
+    setDocumentInReview(null);
+    setDocumentNote("");
+  }
+
+  function openApplication(application: AccessApplicationSummary) {
     setSelected({
       ...application,
       documents: application.documents ?? [],
     });
     setLoadingDetails(true);
-    try {
-      setSelected(await adminAccessService.getApplication(application.id));
-    } catch (detailsError) {
-      notifyError(
-        "Les pièces n'ont pas pu être chargées",
-        detailsError instanceof Error ? detailsError.message : undefined,
-      );
-    } finally {
-      setLoadingDetails(false);
-    }
-  }, []);
+    setDecision(null);
+    setNote("");
+    setDocumentInReview(null);
+    setDocumentNote("");
+  }
 
+  function closeApplication() {
+    setSelected(null);
+    setLoadingDetails(false);
+    setDecision(null);
+    setNote("");
+    setDocumentInReview(null);
+    setDocumentNote("");
+  }
+
+  const selectedId = selected?.id;
+
+  // L'effet charge uniquement les détails du dossier sélectionné.
   useEffect(() => {
-    if (!requestedApplicationId || loading || openedLink.current === requestedApplicationId) return;
-    const application = applications.find((item) => item.id === requestedApplicationId);
-    if (!application) return;
-    openedLink.current = requestedApplicationId;
-    void openApplication(application);
-  }, [applications, loading, openApplication, requestedApplicationId]);
+    if (!selectedId || !loadingDetails) return;
+
+    let cancelled = false;
+
+    void adminAccessService.getApplication(selectedId)
+      .then((result) => {
+        if (cancelled) return;
+
+        setSelected((current) => (
+          current?.id === selectedId ? result : current
+        ));
+      })
+      .catch((detailsError: unknown) => {
+        if (cancelled) return;
+
+        notifyError(
+          "Les pièces n'ont pas pu être chargées",
+          detailsError instanceof Error ? detailsError.message : undefined,
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingDetails(false);
+      });
+
+    // Ignore les réponses obsolètes après fermeture ou changement de dossier.
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, loadingDetails]);
 
   async function reviewDocument(
     document: AccessApplicationDocument,
     decision: "APPROVE" | "REQUEST_REPLACEMENT" | "REJECT",
   ) {
-    if (!selected) return;
+    if (!selected || loadingDetails) return;
     if (decision !== "APPROVE" && documentNote.trim().length < 10) {
       notifyError(
         "Observation requise",
@@ -171,7 +220,7 @@ export function VerificationPage() {
         decision,
         documentNote,
       );
-      setSelected((current) => current
+      setSelected((current) => current?.id === selected.id
         ? {
             ...current,
             documents: current.documents.map((item) => (
@@ -197,7 +246,7 @@ export function VerificationPage() {
   }
 
   async function submitDecision() {
-    if (!selected || !decision) return;
+    if (!selected || !decision || loadingDetails) return;
     if (decision !== "APPROVE" && note.trim().length < 10) {
       notifyError("Observation requise", "Expliquez la décision en au moins 10 caractères.");
       return;
@@ -213,13 +262,13 @@ export function VerificationPage() {
       setApplications((current) => current.map((application) => (
         application.id === updated.id ? updated : application
       )));
-      setSelected((current) => current
+      setSelected((current) => current?.id === selected.id
         ? {
             ...current,
             ...updated,
             documents: updated.documents ?? current.documents,
           }
-        : null);
+        : current);
       setDecision(null);
       setNote("");
       notifySuccess(
@@ -311,7 +360,7 @@ export function VerificationPage() {
                     {statusLabels[application.status]}
                   </Badge>
                   <p className="text-sm font-medium">{application.approvals.length}/{application.requiredApprovals}</p>
-                  <Button variant="outline" size="sm" onClick={() => void openApplication(application)}>
+                  <Button variant="outline" size="sm" onClick={() => openApplication(application)}>
                     <Eye /> Examiner
                   </Button>
                 </article>
@@ -321,7 +370,7 @@ export function VerificationPage() {
         </div>
       ) : null}
 
-      <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) { setSelected(null); setDecision(null); setNote(""); setDocumentInReview(null); setDocumentNote(""); } }}>
+      <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) closeApplication(); }}>
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
           {selected ? (
             <>
@@ -393,7 +442,7 @@ export function VerificationPage() {
                                   type="button"
                                   variant="outline"
                                   size="sm"
-                                  disabled={saving}
+                                  disabled={saving || loadingDetails}
                                   onClick={() => void reviewDocument(document, "APPROVE")}
                                 >
                                   <CheckCircle2 /> Approuver
@@ -486,8 +535,8 @@ export function VerificationPage() {
               </div>
 
               <DialogFooter>
-                <Button variant="outline" onClick={() => setSelected(null)}>Fermer</Button>
-                {canReview ? <Button onClick={() => void submitDecision()} disabled={!decision} loading={saving} loadingLabel="Enregistrement">Enregistrer la décision</Button> : null}
+                <Button variant="outline" onClick={closeApplication}>Fermer</Button>
+                {canReview ? <Button onClick={() => void submitDecision()} disabled={!decision || loadingDetails} loading={saving} loadingLabel="Enregistrement">Enregistrer la décision</Button> : null}
               </DialogFooter>
             </>
           ) : null}
